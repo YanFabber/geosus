@@ -90,7 +90,8 @@ function Actions({ unidade, comoChegarUrl, onShowOnMap, highlighted }: UnitCardP
         Como chegar
         <span className="sr-only"> a {unidade.nome} (abre o Google Maps)</span>
       </PrimaryButton>
-      <div className="flex gap-2">
+      {/* flex-wrap: em tela muito estreita (zoom de 200%) os dois botões ficam um embaixo do outro. */}
+      <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => void onCopy()} className={SECONDARY_BUTTON}>
           {copied ? <Check aria-hidden="true" className="size-5" /> : <Copy aria-hidden="true" className="size-5" />}
           {copied ? "Endereço copiado" : "Copiar endereço"}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  QUEUE_TIME_OPTIONS,
   isSimulatedQueue,
   queueLevelLabel,
   queueLevelPeople,
@@ -82,5 +83,16 @@ describe("shouldShowQueue", () => {
   it("nunca mostra para emergência ou SAMU", () => {
     expect(shouldShowQueue({ abertaAgora: true, urgencia: "emergencia", servico: "hospital" })).toBe(false);
     expect(shouldShowQueue({ abertaAgora: true, urgencia: "urgente", servico: "samu" })).toBe(false);
+  });
+});
+
+describe("QUEUE_TIME_OPTIONS", () => {
+  it("lista as 4 faixas de tempo na ordem da tela, com os valores que o backend aceita", () => {
+    expect(QUEUE_TIME_OPTIONS).toEqual([
+      { value: "menos_de_30_min", label: "Menos de 30 min" },
+      { value: "30_a_59_min", label: "30 a 59 min" },
+      { value: "1_a_2_horas", label: "1 a 2 horas" },
+      { value: "2_horas_ou_mais", label: "2 horas ou mais" },
+    ]);
   });
 });

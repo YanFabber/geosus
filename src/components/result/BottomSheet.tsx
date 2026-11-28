@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
-import { Dialog, DialogDescription, DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 
 interface BottomSheetProps {
   open: boolean;
@@ -37,7 +37,8 @@ export function BottomSheet({ open, onOpenChange, title, description, children }
             </DialogPrimitive.Close>
           </div>
           {description ? (
-            <DialogDescription className="text-small text-meta">{description}</DialogDescription>
+            // Direto do base-ui: o DialogDescription do shadcn traz `text-sm` (14px), que ganhava do `text-small` (15px).
+            <DialogPrimitive.Description className="text-small text-meta">{description}</DialogPrimitive.Description>
           ) : null}
           {children}
         </DialogPrimitive.Popup>

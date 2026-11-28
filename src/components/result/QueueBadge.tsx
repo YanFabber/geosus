@@ -20,9 +20,11 @@ interface QueueBadgeProps {
 export function QueueBadge({ status }: QueueBadgeProps) {
   return (
     <div className="rounded-xl bg-surface p-3">
-      <div className="flex items-start gap-2">
+      {/* Abaixo de 15rem (zoom de 200% no celular) os bonecos sobem para cima do texto: lado a lado,
+          a palavra "Movimento:" não cabia e a página ganhava rolagem horizontal. */}
+      <div className="flex items-start gap-2 [@media(max-width:15rem)]:flex-col">
         <PeopleIcons status={status} />
-        <p className="font-medium text-ink">{queueLine(status)}</p>
+        <p className="min-w-0 font-medium text-ink">{queueLine(status)}</p>
       </div>
       {isSimulatedQueue(status) ? <SimulationTag /> : null}
       <p className="mt-2 text-small text-meta">{QUEUE_PRIORITY_NOTE}</p>

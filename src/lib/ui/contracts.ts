@@ -1,5 +1,7 @@
 // Espelho de docs/api.md. Quando src/lib/triage/schema.ts existir, trocar por re-export
 // (`export type { ... } from "../triage/schema"`): não manter duas fontes.
+import type { TempoNaUnidade } from "./backend-types";
+
 export type Urgencia = "nao_urgente" | "urgente" | "emergencia";
 export type Servico = "usf" | "upa" | "hospital" | "pediatria" | "maternidade" | "samu";
 export type TipoUnidade = "usf" | "upa" | "hospital";
@@ -89,6 +91,8 @@ export interface QueueReportRequest {
   unitId: string;
   servico: ServicoFila;
   nivel: NivelFila;
+  /** Tempo até ser atendido (2º passo do relato); null quando a pessoa toca em "Pular". */
+  tempoNaUnidade: TempoNaUnidade | null;
   deviceId: string;
 }
 

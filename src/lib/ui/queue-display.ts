@@ -1,3 +1,4 @@
+import type { TempoNaUnidade } from "./backend-types";
 import type {
   NivelFila,
   Perfil,
@@ -24,6 +25,17 @@ const LEVEL_LABEL: Record<NivelFila, string> = {
 };
 
 const LEVEL_PEOPLE: Record<NivelFila, 1 | 2 | 3> = { curta: 1, media: 2, longa: 3 };
+
+/**
+ * Faixas do 2º passo do relato ("Quanto tempo levou até ser atendido?"), na ordem da tela.
+ * `value` é o `tempoNaUnidade` do POST /api/queue (docs/proposta-refinada.md, item 3: o tempo é mais útil que "cheio ou vazio").
+ */
+export const QUEUE_TIME_OPTIONS: readonly { value: TempoNaUnidade; label: string }[] = [
+  { value: "menos_de_30_min", label: "Menos de 30 min" },
+  { value: "30_a_59_min", label: "30 a 59 min" },
+  { value: "1_a_2_horas", label: "1 a 2 horas" },
+  { value: "2_horas_ou_mais", label: "2 horas ou mais" },
+];
 
 /** Rótulo do nível. Ex.: queueLevelLabel("media") -> "Normal". */
 export function queueLevelLabel(nivel: NivelFila): string {

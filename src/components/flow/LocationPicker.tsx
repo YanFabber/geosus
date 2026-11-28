@@ -72,14 +72,18 @@ export function LocationPicker({ value, onChange, variant }: LocationPickerProps
     return <CurrentOrigin value={value} onChangeRequest={startEditing} buttonRef={changeButtonRef} />;
   }
 
+  // Em "full" (/resultado) o seletor aparece dentro de blocos que já têm o seu h2 ("Escolha o seu bairro"):
+  // um h2 aqui ficaria aninhado no outro. O rótulo vira parágrafo e continua nomeando a região.
+  const TitleTag = variant === "full" ? "p" : "h2";
+
   return (
     <section aria-labelledby={`${selectId}-titulo`} className="space-y-1.5">
-      <h2
+      <TitleTag
         id={`${selectId}-titulo`}
         className={variant === "full" ? "text-lg font-semibold text-ink" : "text-base font-medium text-ink"}
       >
         Onde você está?
-      </h2>
+      </TitleTag>
       {variant === "full" ? (
         <p className="text-base text-ink">Assim achamos a unidade aberta mais perto de você.</p>
       ) : null}

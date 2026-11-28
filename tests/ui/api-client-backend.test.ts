@@ -7,6 +7,7 @@ import {
   postQueueReport,
 } from "../../src/lib/ui/api-client";
 import { IdempotencyKeys } from "../../src/lib/ui/backend-adapter";
+import type { QueueReportRequest } from "../../src/lib/ui/contracts";
 import { MOCK_QUEUE, MOCK_UNITS } from "../../src/lib/ui/mocks";
 import { BAIRROS_JSON, FILA_JSON, busca, unidade } from "./backend-fixtures";
 import { FakeFetch } from "./fakes";
@@ -129,10 +130,17 @@ class FakeSubtle {
 }
 
 describe("postQueueReport", () => {
-  const report = { unitId: "upa-bancarios:upa", servico: "clinica_geral", nivel: "media", deviceId: "d1" } as const;
-  const send = (fake: FakeFetch, keys = new IdempotencyKeys(() => "key-1")) =>
-    postQueueReport(report, fake.fetch, keys, new FakeSubtle());
+  const report: QueueReportRequest = {
+    unitId: "upa-bancarios:upa",
+    servico: "clinica_geral",
+    nivel: "media",
+    tempoNaUnidade: null,
+    deviceId: "d1",
+  };
+  const send = (fake: FakeFetch, keys = new IdempotencyKeys(() => "key-1"), sent: QueueReportRequest = report) =>
+    postQueueReport(sent, fake.fetch, keys, new FakeSubtle());
   const keyOf = (fake: FakeFetch): string | null => new Headers(fake.calls[0].init?.headers).get("Idempotency-Key");
+  const bodyOf = (fake: FakeFetch): unknown => JSON.parse(String(fake.calls[0].init?.body));
 
   it("envia corpo do backend com hash do dispositivo e Idempotency-Key", async () => {
     const fake = new FakeFetch().replyJson(201, {});
@@ -144,9 +152,29 @@ describe("postQueueReport", () => {
       ofertaId: "upa-bancarios:upa",
       categoria: "normal",
       statusAtendimento: "atendido",
+      tempoNaUnidade: null,
       deviceHash: "02".repeat(32),
     });
     expect(String(call.init?.body)).not.toContain('"d1"');
+  });
+
+  it("manda movimento e tempo até o atendimento num único POST", async () => {
+    const fake = new FakeFetch().replyJson(201, {});
+    expect(await send(fake, undefined, { ...report, nivel: "longa", tempoNaUnidade: "2_horas_ou_mais" })).toBe("ok");
+    expect(fake.calls).toHaveLength(1);
+    expect(bodyOf(fake)).toMatchObject({ categoria: "muito_cheia", tempoNaUnidade: "2_horas_ou_mais" });
+    expect(keyOf(fake)).toBe("key-1");
+  });
+
+  it("trocar o tempo depois de uma falha de rede usa chave nova (mesma chave com corpo diferente dá 409)", async () => {
+    let n = 0;
+    const keys = new IdempotencyKeys(() => `key-${++n}`);
+    await send(new FakeFetch().replyError(new Error("offline")), keys, { ...report, tempoNaUnidade: "30_a_59_min" });
+    const changed = new FakeFetch().replyJson(201, {});
+    await send(changed, keys, { ...report, tempoNaUnidade: "1_a_2_horas" });
+    const sameAsFirst = new FakeFetch().replyJson(201, {});
+    await send(sameAsFirst, keys, { ...report, tempoNaUnidade: "30_a_59_min" });
+    expect([keyOf(changed), keyOf(sameAsFirst)]).toEqual(["key-2", "key-1"]);
   });
 
   it("mapeia 200, 429, 409, 503 e rede", async () => {
