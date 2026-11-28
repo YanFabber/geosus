@@ -31,6 +31,11 @@ export function AlarmScreen({ sinal, motivo, showCvv, nearest }: AlarmScreenProp
         </div>
       </section>
       <main className="mx-auto w-full max-w-[420px] flex-1 space-y-5 px-4 pb-12 pt-6">
+        {/* O botão vem primeiro: a faixa vermelha acima parece clicável, então a ação fica logo embaixo dela. */}
+        <PrimaryButton tone="alarm" asLink={{ href: `tel:${SAMU_PHONE}` }}>
+          <Phone aria-hidden="true" className="size-5" />
+          Ligar {SAMU_PHONE}
+        </PrimaryButton>
         <p className="text-lg text-ink">O que você contou pode ser grave. Não espere melhorar.</p>
         {sinal ? (
           <p className="text-lg text-ink">
@@ -38,11 +43,6 @@ export function AlarmScreen({ sinal, motivo, showCvv, nearest }: AlarmScreenProp
           </p>
         ) : null}
         {motivo && motivo !== sinal ? <p className="text-base text-meta">{motivo}</p> : null}
-
-        <PrimaryButton tone="alarm" asLink={{ href: `tel:${SAMU_PHONE}` }}>
-          <Phone aria-hidden="true" className="size-5" />
-          Ligar {SAMU_PHONE}
-        </PrimaryButton>
         <p className="text-lg font-medium text-ink">Não vá dirigindo sozinho.</p>
 
         {showCvv ? <CvvBlock /> : null}
@@ -85,9 +85,9 @@ function HospitalFallback({ nearest }: { nearest: UnitsResponse | null }) {
           href={nearest.comoChegarUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-12 items-center text-base font-semibold text-brand underline underline-offset-4"
+          className="flex min-h-12 w-full items-center justify-center rounded-xl border-[1.5px] border-brand bg-white px-4 text-base font-semibold text-brand"
         >
-          Como chegar<span className="sr-only"> (abre o Google Maps)</span>
+          Como chegar ao hospital<span className="sr-only"> (abre o Google Maps)</span>
         </a>
       ) : null}
     </div>
