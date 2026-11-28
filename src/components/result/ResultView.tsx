@@ -8,7 +8,7 @@ import type { FlowState, Origem, TriageResultado } from "@/lib/ui/contracts";
 import { clearFlow, sessionFlowStorage, useClientReady, useFlowState, writeFlow } from "@/lib/ui/flow-store";
 import { alarmFromResult, routeForFlow } from "@/lib/ui/result-route";
 import { DECISION_FOOTER, resultTitle, SAFE_FALLBACK_SUBTITLE } from "@/lib/ui/result-copy";
-import { OriginPrompt } from "./OriginPrompt";
+import { LocationPicker } from "@/components/flow/LocationPicker";
 import { ResultActions } from "./ResultActions";
 import { UnitsSection } from "./UnitsSection";
 import { useResultData } from "./useResultData";
@@ -47,6 +47,11 @@ function ResultBody({ flow, resultado }: { flow: FlowState; resultado: TriageRes
   );
   const [activeId, setActiveId] = useState<string | null>(null);
 
+  function changeOrigin(origem: Origem): void {
+    writeFlow(sessionFlowStorage(), { origem });
+    setActiveId(null);
+  }
+
   function restart(): void {
     clearFlow(sessionFlowStorage());
     router.push("/");
@@ -61,6 +66,7 @@ function ResultBody({ flow, resultado }: { flow: FlowState; resultado: TriageRes
       ) : null}
       <ResultHeader flow={flow} resultado={resultado} />
       <WarningSigns servico={resultado.servico} />
+      <LocationPicker value={flow.origem} onChange={changeOrigin} variant="full" />
       {flow.origem ? (
         <UnitsSection
           data={data}
@@ -69,11 +75,8 @@ function ResultBody({ flow, resultado }: { flow: FlowState; resultado: TriageRes
           activeId={activeId}
           onActivate={setActiveId}
           onRetry={retry}
-          onChangeOrigin={() => writeFlow(sessionFlowStorage(), { origem: null })}
         />
-      ) : (
-        <OriginPrompt onChange={(origem: Origem) => writeFlow(sessionFlowStorage(), { origem })} />
-      )}
+      ) : null}
       <ResultActions
         data={data}
         resultado={resultado}

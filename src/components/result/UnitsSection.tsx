@@ -15,38 +15,9 @@ interface UnitsSectionProps {
   activeId: string | null;
   onActivate: (id: string) => void;
   onRetry: () => void;
-  onChangeOrigin: () => void;
 }
 
-export function UnitsSection({ data, resultado, origem, activeId, onActivate, onRetry, onChangeOrigin }: UnitsSectionProps) {
-  return (
-    <div className="space-y-4">
-      <OriginLine origem={origem} onChange={onChangeOrigin} />
-      <UnitsBody
-        data={data}
-        resultado={resultado}
-        origem={origem}
-        activeId={activeId}
-        onActivate={onActivate}
-        onRetry={onRetry}
-      />
-    </div>
-  );
-}
-
-function OriginLine({ origem, onChange }: { origem: Origem; onChange: () => void }) {
-  const place = origem.tipo === "gps" ? "sua localização" : origem.bairro;
-  return (
-    <p className="flex flex-wrap items-center gap-x-2 text-base text-ink">
-      Perto de: {place}
-      <button type="button" onClick={onChange} className="min-h-12 px-1 font-medium text-brand underline underline-offset-2">
-        Trocar
-      </button>
-    </p>
-  );
-}
-
-function UnitsBody({ data, resultado, origem, activeId, onActivate, onRetry }: Omit<UnitsSectionProps, "onChangeOrigin">) {
+export function UnitsSection({ data, resultado, origem, activeId, onActivate, onRetry }: UnitsSectionProps) {
   if (data.status === "loading") {
     return <LoadingState message="Procurando a unidade aberta mais perto…" />;
   }
