@@ -195,6 +195,18 @@ describe("achados da revisão", () => {
     expect((await responder(["Sim", "Não", "Sim"])).tipo).toBe("alarme");
   });
 
+  it('demo: alarme sai logo após o "sim", sem mais perguntas', async () => {
+    const r = await runTriage(
+      { relato: cabeca, turnos: [{ pergunta: "A dor começou de repente e muito forte?", resposta: "Sim" }] },
+      { demo: true },
+    );
+    expect(r.tipo).toBe("alarme");
+  });
+
+  it.each(["Sim", "Normal", "normal"])('demo: visão normal ("%s") continua não urgente', async (visao) => {
+    expect(await responder(["Não", "Não", visao])).toMatchObject({ urgencia: "nao_urgente", servico: "usf" });
+  });
+
   it.each(["Não", "Não sei"])('demo: visão não normal ("%s") escala para UPA', async (visao) => {
     expect(await responder(["Não", "Não", visao])).toMatchObject({ urgencia: "urgente", servico: "upa" });
   });

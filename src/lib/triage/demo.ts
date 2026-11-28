@@ -136,18 +136,13 @@ export function demoTriage(req: TriageRequest): PassoDemo {
   const relato = normalizar(req.relato);
   const caso = CASOS_DEMO.find((c) => c.chaves.some((k) => k.test(relato))) ?? GENERICO;
   const n = req.turnos.length;
-  if (n < caso.passos.length) {
-    const { pergunta, opcoes } = caso.passos[n];
-    return { tipo: "pergunta", pergunta, opcoes };
-  }
-
   // Sem IA não dá para interpretar respostas: "sim"/"não sei" em caso não urgente escala.
-  // Em perguntas cujo "sim" é tranquilizador (ex.: "visão está normal?"), escala tudo que não for "sim".
+  // Em perguntas cujo "sim" é tranquilizador (ex.: "visão está normal?"), escala o que não for resposta tranquilizadora.
   const deAlerta = (t: { pergunta: string; resposta: string }) => {
     const r = normalizar(t.resposta);
-    return /normal|consegu|parou/.test(normalizar(t.pergunta)) ? !/^sim\b/.test(r) : RESPOSTA_DE_ALERTA.test(r);
+    return /normal|consegu|parou/.test(normalizar(t.pergunta)) ? !/^(sim|normal|esta normal|consigo|parou)\b/.test(r) : RESPOSTA_DE_ALERTA.test(r);
   };
-  if (caso.passos.some((p, i) => p.emergencia && deAlerta(req.turnos[i]))) {
+  if (caso.passos.some((p, i) => p.emergencia && req.turnos[i] && deAlerta(req.turnos[i]))) {
     return {
       tipo: "resultado",
       urgencia: "emergencia",
@@ -156,6 +151,11 @@ export function demoTriage(req: TriageRequest): PassoDemo {
       cuidado: null,
     };
   }
+  if (n < caso.passos.length) {
+    const { pergunta, opcoes } = caso.passos[n];
+    return { tipo: "pergunta", pergunta, opcoes };
+  }
+
   const alerta = req.turnos.some(deAlerta);
   if (caso.resultado.urgencia === "nao_urgente" && alerta) {
     return {
