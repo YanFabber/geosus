@@ -200,7 +200,8 @@ export function toUiUnit(raw: UnidadeBackend, servico: Servico, agora: Date): Un
     lat: raw.lat,
     lng: raw.lng,
     horario: collapseHorario(oferta.horario, agora),
-    fonte: oferta.fonte || raw.fonte,
+    // `raw.fonte` é texto legível; `oferta.fonte` costuma ser uma URL longa.
+    fonte: raw.fonte || oferta.fonte,
     verificado: !raw.dadosPendentes && oferta.verificadaEm !== null,
   };
 }
