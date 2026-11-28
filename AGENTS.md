@@ -16,7 +16,7 @@ Assistente web (PWA mobile-first) que ajuda pessoas com sintomas a decidir **a q
 src/
   app/
     page.tsx                 # relato (texto/voz) + localização
-    triagem/page.tsx         # perguntas da IA (máx. 3)
+    triagem/page.tsx         # perguntas da IA (máx. 10)
     resultado/page.tsx       # unidade, mapa, "Como chegar", fila, resumo
     alarme/page.tsx          # "Ligue 192" (tela cheia, botão tel:192)
     api/triage/route.ts      # POST: sinais de alarme -> IA -> pergunta|resultado

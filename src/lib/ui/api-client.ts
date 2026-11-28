@@ -187,11 +187,12 @@ export async function lookupUnits(
   };
   const outcome = await searchOffers(servico, place.bairroId, fetchImpl);
   if (outcome === "mock") return { value: { kind: "ok", units: mockUnits(servico) }, source: "mock" };
-  if (outcome === "none") return { value: { kind: "none" }, source: "api" };
-  const lookup = toUnitsLookup(outcome, ctx);
-  if (lookup.kind === "need_bairro" && origem.tipo === "gps") return { value: { kind: "none" }, source: "api" };
-  const canFallBack = lookup.kind === "none" && servico !== "upa" && servico !== "samu";
-  if (!canFallBack) return { value: lookup, source: "api" };
+  const canFallBack = servico !== "upa" && servico !== "samu";
+  // GPS sem bairro reconhecido não tem como "pedir bairro" de novo: trata como sem oferta e cai na UPA.
+  const lookup: UnitsLookup = outcome === "none" ? { kind: "none" } : toUnitsLookup(outcome, ctx);
+  const noOffer = lookup.kind === "none" || (lookup.kind === "need_bairro" && origem.tipo === "gps");
+  if (!noOffer) return { value: lookup, source: "api" };
+  if (!canFallBack) return { value: { kind: "none" }, source: "api" };
   return { value: await upaFallback(ctx, place.bairroId, fetchImpl), source: "api" };
 }
 
@@ -200,19 +201,20 @@ export async function lookupUnits(
  * Devolve null quando a rota não existe (o chamador usa os dados de exemplo). Lança UnitsLoadError em falha.
  */
 export async function lookupCatalog(
-  origem: Origem,
+  origem: Origem | null,
   fetchImpl: Fetcher = fetch,
   agora: Date = new Date(),
 ): Promise<Array<{ unidade: Unidade; distanciaKm: number }> | null> {
   const [place, res] = await Promise.all([
-    resolvePlace(origem, "upa", fetchImpl),
+    origem ? resolvePlace(origem, "upa", fetchImpl) : null,
     request("/api/units", {}, UNITS_TIMEOUT_MS, fetchImpl),
   ]);
   if (isMissingRoute(res)) return null;
   const body: unknown = res.ok ? await readJson(res) : null;
   const raw = body && typeof body === "object" ? (body as { unidades?: unknown }).unidades : null;
   if (!Array.isArray(raw)) throw new UnitsLoadError(`status ${res.status}, formato inesperado`);
-  const from = originCoords(origem, place.coords);
+  // Sem local escolhido, o mapa mostra a cidade inteira e a distância fica sem cálculo.
+  const from = origem && place ? originCoords(origem, place.coords) : null;
   return (raw as UnidadeBackend[])
     .flatMap((u) => {
       const servico = Array.isArray(u?.ofertas) ? u.ofertas[0]?.servico : undefined;

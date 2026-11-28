@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_PERGUNTAS } from "@/lib/triage/schema";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Phone, RotateCcw, SendHorizontal } from "lucide-react";
@@ -22,7 +23,7 @@ const MIN_CHARS = 3;
 const MAX_RELATO = 1000;
 const MAX_ANSWER = 300;
 
-/** Conversa única: relato, até 3 perguntas, local e orientação. O histórico vem do flow-store. */
+/** Conversa única: relato, até 10 perguntas, local e orientação. O histórico vem do flow-store. */
 export function Chat() {
   const router = useRouter();
   const ready = useClientReady();
@@ -112,7 +113,7 @@ export function Chat() {
 
           {pergunta && !sending ? (
             <>
-              <BotBubble meta={`Pergunta ${Math.min(turnos.length + 1, 3)} de até 3`}>{pergunta.pergunta}</BotBubble>
+              <BotBubble meta={`Pergunta ${Math.min(turnos.length + 1, MAX_PERGUNTAS)} de até ${MAX_PERGUNTAS}`}>{pergunta.pergunta}</BotBubble>
               <div className="ml-10 flex flex-wrap gap-2">
                 {withUnsureOption(pergunta.opcoes).map((label) => (
                   <QuickReply key={label} label={label} onSelect={() => send(label)} />
@@ -257,8 +258,8 @@ function BotBubble({ children, meta }: { children: ReactNode; meta?: string }) {
       >
         <BrandMark size={20} />
       </span>
-      <div className="max-w-[85%] rounded-2xl rounded-bl-md border border-divider bg-card px-4 py-2.5 shadow-sm">
-        {meta ? <p className="text-small font-medium text-meta">{meta}</p> : null}
+      <div className="max-w-[85%] rounded-2xl rounded-bl-sm border border-divider bg-card px-4 py-2.5">
+        {meta ? <p className="gs-label mb-1 text-brand">{meta}</p> : null}
         <p className="text-lg text-ink">
           <span className="sr-only">GeoSUS: </span>
           {children}
@@ -270,7 +271,7 @@ function BotBubble({ children, meta }: { children: ReactNode; meta?: string }) {
 
 function UserBubble({ children }: { children: ReactNode }) {
   return (
-    <p className="ml-auto max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-brand px-4 py-2.5 text-lg text-brand-fg motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1">
+    <p className="ml-auto max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-sm bg-brand px-4 py-2.5 text-lg font-medium text-brand-fg motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1">
       <span className="sr-only">Você: </span>
       {children}
     </p>

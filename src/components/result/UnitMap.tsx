@@ -12,6 +12,8 @@ export interface MapPin {
   lat: number;
   lng: number;
   name: string;
+  /** Cor do pino (CSS). Padrão: cor da marca. */
+  color?: string;
 }
 
 export interface MapOrigin {
@@ -35,14 +37,14 @@ export interface UnitMapProps {
 const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const PIN_TOUCH = 44;
 
-function pinIcon(index: number, active: boolean): L.DivIcon {
+function pinIcon(index: number, active: boolean, color = "var(--brand)"): L.DivIcon {
   const size = active ? 40 : 34;
   const colors = active
-    ? "background:var(--brand);color:var(--brand-fg);"
-    : "background:var(--card);color:var(--brand);";
+    ? `background:${color};color:var(--brand-fg);`
+    : `background:var(--card);color:${color};`;
   const circle =
-    `${colors}width:${size}px;height:${size}px;border:3px solid var(--brand);border-radius:9999px;` +
-    "display:flex;align-items:center;justify-content:center;font:700 18px/1 system-ui,sans-serif;" +
+    `${colors}width:${size}px;height:${size}px;border:2.5px solid ${color};border-radius:9999px;` +
+    "display:flex;align-items:center;justify-content:center;font:700 17px/1 var(--font-sans);" +
     "box-shadow:0 2px 6px rgba(0,0,0,.35);";
   return L.divIcon({
     className: "",
@@ -135,7 +137,7 @@ export default function UnitMap({
         {origin && selected && !overview ? (
           <Polyline
             positions={[[origin.lat, origin.lng], [selected.lat, selected.lng]]}
-            pathOptions={{ color: "#3d8fb8", dashArray: "5 7", opacity: 0.8, weight: 3 }}
+            pathOptions={{ color: "#22b8ac", dashArray: "5 7", opacity: 0.8, weight: 3 }}
             interactive={false}
           />
         ) : null}
@@ -155,7 +157,7 @@ export default function UnitMap({
           <Marker
             key={pin.id}
             position={[pin.lat, pin.lng]}
-            icon={pinIcon(pin.index, pin.id === selected?.id)}
+            icon={pinIcon(pin.index, pin.id === selected?.id, pin.color)}
             title={`${pin.index}. ${pin.name}`}
             alt={`Unidade ${pin.index}: ${pin.name}`}
             zIndexOffset={pin.id === selected?.id ? 1000 : 0}

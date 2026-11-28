@@ -13,7 +13,7 @@ const DOT: Record<Occupancy["nivel"], string> = {
 
 function SimulationTag() {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-warn-bg px-2 py-0.5 text-small font-medium text-warn">
+    <span className="gs-pill text-warn">
       <FlaskConical aria-hidden="true" className="size-3.5" />
       {SIMULATION_LABEL}
     </span>

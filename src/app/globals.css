@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  /* Source Sans 3 (Figma) via next/font em layout.tsx, que define --font-source-sans; sem ela, fonte do sistema. */
-  --font-sans: var(--font-source-sans, ui-sans-serif), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Inter (texto) e JetBrains Mono (dados) via next/font em layout.tsx; sem elas, fontes do sistema. */
+  --font-sans: var(--font-inter, ui-sans-serif), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-jetbrains, ui-monospace), ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-brand: var(--brand);
   --color-brand-fg: var(--brand-fg);
   --color-brand-leaf: var(--brand-leaf);
@@ -66,23 +66,27 @@
 }
 
 :root {
+  --glow: 0 0 0 1px rgb(0 117 108 / 40%), 0 6px 22px rgb(0 117 108 / 14%);
   /* marca */
-  --brand: #164a68; /* botão principal, foco, links: branco sobre ele 9,49:1 */
+  --brand: #00756c; /* botão principal, foco, links: branco sobre ele 9,49:1 */
   --brand-fg: #ffffff;
-  --brand-leaf: #35623b; /* verde da marca ("SUS" e folha): 7,09:1 sobre branco */
-  --ink: #234353; /* texto: 9,97:1 sobre --surface */
-  --surface: #f5faf9; /* fundo da página */
-  --meta: #526a76; /* metadados: 5,7:1 sobre branco, 5,41:1 sobre --surface */
-  --ok: #35623b;
-  --ok-bg: #eaf5e7;
-  --warn: #86461c;
-  --warn-bg: #fff2e2;
+  --cat-usf: #1f7a3f; /* cor por categoria de unidade: filtro, pino e lista do mapa */
+  --cat-upa: #a8500a;
+  --cat-hospital: #6a2fa0;
+  --brand-leaf: #00756c; /* verde da marca ("SUS" e folha): 7,09:1 sobre branco */
+  --ink: #0c2230; /* texto: 9,97:1 sobre --surface */
+  --surface: #f3f7f9; /* fundo da página */
+  --meta: #4d6876; /* metadados: 5,7:1 sobre branco, 5,41:1 sobre --surface */
+  --ok: #1f7a3f;
+  --ok-bg: #e6f4ea;
+  --warn: #8a5a00;
+  --warn-bg: #fff4dc;
   /* vermelho SÓ para 192/alarme */
-  --alarm: #b42318;
+  --alarm: #c0261a;
   --alarm-fg: #ffffff;
-  --alarm-bg: #fef3f2;
+  --alarm-bg: #fdf1ef;
   --line: #7a8f99; /* borda de controles: 3,38:1 (WCAG 1.4.11) */
-  --divider: #d8e3e6; /* separador decorativo */
+  --divider: #d3e0e6; /* separador decorativo */
 
   /* mapeamento shadcn */
   --background: var(--surface);
@@ -121,26 +125,30 @@
 
 .dark {
   color-scheme: dark;
+  --glow: 0 0 0 1px rgb(34 211 197 / 35%), 0 0 24px rgb(34 211 197 / 18%);
   /* marca no escuro: contraste AA sobre --surface e --card */
-  --brand: #8fd0ee;
-  --brand-fg: #0b1f2a;
-  --brand-leaf: #8fd39a;
-  --ink: #e8f1f4;
-  --surface: #0e1a21;
-  --meta: #a3b8c2;
-  --ok: #8fd39a;
-  --ok-bg: #17301c;
-  --warn: #f5b27a;
-  --warn-bg: #3a2513;
-  --alarm: #d6392c;
-  --alarm-fg: #ffffff;
-  --alarm-bg: #3a1614;
-  --line: #6f8793;
-  --divider: #29404b;
+  --brand: #22d3c5;
+  --brand-fg: #04211f;
+  --cat-usf: #5ee08a;
+  --cat-upa: #ffa64d;
+  --cat-hospital: #c08bff;
+  --brand-leaf: #22d3c5;
+  --ink: #e8f1f5;
+  --surface: #060d14;
+  --meta: #8ea6b4;
+  --ok: #5ee08a;
+  --ok-bg: #0f2a1c;
+  --warn: #ffc24d;
+  --warn-bg: #2b2210;
+  --alarm: #ff5a4d;
+  --alarm-fg: #2a0503;
+  --alarm-bg: #2a1210;
+  --line: #3f6078;
+  --divider: #1f3648;
 
   --background: var(--surface);
   --foreground: var(--ink);
-  --card: #16262f;
+  --card: #0f1d29;
   --card-foreground: var(--ink);
   --popover: var(--card);
   --popover-foreground: var(--ink);
@@ -213,9 +221,9 @@
   width: 48px;
   height: 48px;
   place-items: center;
-  border: 2px solid #126781;
+  border: 2px solid var(--brand);
   border-radius: 50%;
-  background-color: rgb(24 133 167 / 22%);
+  background-color: color-mix(in srgb, var(--brand) 20%, transparent);
 }
 
 .result-map-origin--approximate {
@@ -225,10 +233,10 @@
 .result-map-origin-dot {
   width: 16px;
   height: 16px;
-  border: 3px solid white;
+  border: 3px solid var(--card);
   border-radius: 50%;
-  background-color: #126781;
-  box-shadow: 0 0 0 1px #126781;
+  background-color: var(--brand);
+  box-shadow: 0 0 0 1px var(--brand);
 }
 
 /* Modo escuro: o OpenStreetMap só tem azulejos claros, então invertemos as cores do mapa. */
@@ -237,5 +245,49 @@
 }
 
 .dark .leaflet-container {
-  background: #0e1a21;
+  background: #060d14;
+}
+
+/* Etiqueta de dado, na cor do texto (text-ok, text-warn...). */
+.gs-pill {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.375rem;
+  border: 1px solid currentColor;
+  border-radius: 9999px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  padding: 0.25rem 0.625rem;
+  font: 600 0.875rem/1.2 var(--font-sans);
+}
+
+.gs-dot {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: currentColor;
+  animation: gs-pulse 1.8s infinite;
+}
+
+@keyframes gs-pulse {
+  0% { box-shadow: 0 0 0 0 currentColor; }
+  70% { box-shadow: 0 0 0 7px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+.gs-label {
+  font: 600 0.875rem/1.3 var(--font-sans);
+  letter-spacing: 0.01em;
+}
+
+.gs-glow {
+  box-shadow: var(--glow);
+}
+
+/* Capa da unidade: faixa suave na cor da categoria (--cover), com um ícone de saúde. */
+.gs-cover {
+  position: relative;
+  border-bottom: 1px solid var(--divider);
+  background-color: var(--card);
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--cover) 30%, transparent), color-mix(in srgb, var(--cover) 6%, transparent));
 }

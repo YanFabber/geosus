@@ -5,9 +5,11 @@ import { LoadingState } from "@/components/base/LoadingState";
 import { haversineKm } from "@/lib/ui/backend-adapter";
 import type { Origem, TriageResultado } from "@/lib/ui/contracts";
 import { useOccupancy } from "@/components/occupancy/useOccupancy";
+import { CATEGORY_COLOR } from "@/lib/ui/map-units";
 import { preferLessCrowded } from "@/lib/ui/occupancy";
 import { shouldShowQueue } from "@/lib/ui/queue-display";
 import { FallbackNotice, NoUnitsState, UnitsErrorState } from "./ResultStates";
+import { UnitDetail } from "@/components/map/UnitDetail";
 import { UnitCard } from "./UnitCard";
 import type { MapOrigin } from "./UnitMap";
 import UnitMapLazy from "./UnitMapLazy";
@@ -57,6 +59,7 @@ function AvailableUnits({ data, resultado, origem, origemBusca, tracking, active
   }));
   const current = cards.find((card) => card.unidade.id === activeId)?.unidade.id ?? cards[0].unidade.id;
   const [overview, setOverview] = useState(false);
+  const [detailId, setDetailId] = useState<string | null>(null);
   const [fitRevision, setFitRevision] = useState(0);
   const mapRegion = useRef<HTMLElement>(null);
 
@@ -66,6 +69,7 @@ function AvailableUnits({ data, resultado, origem, origemBusca, tracking, active
     lat: card.unidade.lat,
     lng: card.unidade.lng,
     name: card.unidade.nome,
+    color: CATEGORY_COLOR[card.unidade.tipo],
   })), [cards]);
 
   const origin = useMemo<MapOrigin | null>(() => {
@@ -84,6 +88,8 @@ function AvailableUnits({ data, resultado, origem, origemBusca, tracking, active
 
   const exampleDistance = source === "mock" && origem.tipo !== "gps";
   const distanceOrigin = origem.tipo === "bairro" ? `do centro de ${origem.bairro}` : "da sua localização";
+
+  const detail = cards.find((card) => card.unidade.id === detailId) ?? null;
 
   function selectUnit(id: string) {
     onActivate(id);
@@ -106,7 +112,10 @@ function AvailableUnits({ data, resultado, origem, origemBusca, tracking, active
             origin={origin}
             fitOrigin={fitOrigin}
             activeId={current}
-            onPinClick={selectUnit}
+            onPinClick={(id) => {
+              selectUnit(id);
+              setDetailId(id);
+            }}
             overview={overview}
             fitRevision={fitRevision}
             onOverviewChange={setOverview}
@@ -139,6 +148,10 @@ function AvailableUnits({ data, resultado, origem, origemBusca, tracking, active
           })}
         </section>
       </div>
+      <UnitDetail
+        unit={detail ? { unidade: detail.unidade, distanciaKm: origem.tipo === "gps" ? haversineKm(origem, detail.unidade) : detail.distanciaKm } : null}
+        onClose={() => setDetailId(null)}
+      />
     </>
   );
 }

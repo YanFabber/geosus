@@ -111,10 +111,10 @@ describe("IA real (simulada)", () => {
     expect(posChecagem({ ...ok, urgencia: "urgente" }, 0, false)).toMatchObject({ servico: "upa" });
   });
 
-  it("4ª pergunta é recusada → urgente/UPA", () => {
+  it("11ª pergunta é recusada → urgente/UPA", () => {
     const pergunta = { ...ok, tipo: "pergunta", pergunta: "Tem febre?", opcoes: ["Sim", "Não"], urgencia: null, servico: null };
-    expect(posChecagem(pergunta, 2, false).tipo).toBe("pergunta");
-    expect(posChecagem(pergunta, 3, false)).toMatchObject({ tipo: "resultado", urgencia: "urgente" });
+    expect(posChecagem(pergunta, 9, false).tipo).toBe("pergunta");
+    expect(posChecagem(pergunta, 10, false)).toMatchObject({ tipo: "resultado", urgencia: "urgente" });
   });
 
   it("cuidados vêm da tabela fixa", () => {

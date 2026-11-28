@@ -100,7 +100,8 @@ export function agoLabel(minutos: number): string {
   return m === 0 ? `há ${h} h` : `há ${h} h ${m} min`;
 }
 
-function durationLabel(minutos: number): string {
+/** Ex.: durationLabel(95) -> "1 h 35 min". */
+export function durationLabel(minutos: number): string {
   const h = Math.floor(minutos / 60);
   const m = minutos % 60;
   if (h === 0) return `${m} min`;
