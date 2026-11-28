@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { ApiResult, TriageRequest, TriageResponse } from "../../src/lib/ui/contracts";
-import { alarmTextOf, evaluateTriage } from "../../src/lib/ui/triage-flow";
+import { postTriage } from "../../src/lib/ui/api-client";
+import { alarmTextOf, evaluateTriage, isMockStep } from "../../src/lib/ui/triage-flow";
+import { FakeFetch } from "./fakes";
 
 class FakeTriagePost {
   calls: TriageRequest[] = [];
@@ -67,5 +69,26 @@ describe("alarmTextOf", () => {
     expect(text).toContain("febre");
     expect(text).toContain("Não");
     expect(text).not.toContain("sangramento");
+  });
+});
+
+describe("faixa de dados de exemplo na triagem", () => {
+  const post = (fake: FakeFetch) => (req: TriageRequest) => postTriage(req, fake.fetch);
+
+  it("rota ainda inexistente (404 sem JSON) grava source mock e a tela avisa", async () => {
+    const out = await evaluateTriage({ relato: "nariz escorrendo", turnos: [] }, post(new FakeFetch().replyHtml(404)));
+    expect(out.route).toBe("/triagem");
+    expect(out.patch.source).toBe("mock");
+    expect(isMockStep({ source: out.patch.source ?? "api" })).toBe(true);
+  });
+
+  it("resposta real da API não mostra a faixa", async () => {
+    const body = { tipo: "pergunta", pergunta: "Tem febre?", opcoes: ["Sim", "Não"] };
+    const out = await evaluateTriage({ relato: "nariz escorrendo", turnos: [] }, post(new FakeFetch().replyJson(200, body)));
+    expect(isMockStep({ source: out.patch.source ?? "mock" })).toBe(false);
+  });
+
+  it("sem estado salvo não mostra a faixa", () => {
+    expect(isMockStep(null)).toBe(false);
   });
 });
