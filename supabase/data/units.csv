@@ -1,0 +1,25 @@
+nome,tipo,perfil,endereco,bairro,lat,lng,horario,fonte,verificar
+UPA Oceania,upa,geral,"Av. Gov. Flávio Ribeiro Coutinho (Retão de Manaíra), 70",Jardim Oceania,-7.09684,-34.83980,24h,Jornal da Paraíba (endereço); OpenStreetMap (coordenadas),
+UPA Bancários (Dr. Luiz Lindbergh Farias),upa,geral,"R. Empresário João Rodrigues Alves, s/n",Bancários,-7.14829,-34.84237,24h,Nota UFPB / Jornal da Paraíba (endereço); OpenStreetMap (coordenadas),verificar: ala pediátrica já foi interditada pelo CRM-PB (notícia)
+UPA Cruz das Armas (Augusto Almeida Filho),upa,geral,"Av. Cruz das Armas, 1296",Cruz das Armas,-7.14331,-34.89119,24h,Jornal da Paraíba (endereço); OpenStreetMap (coordenadas),
+UPA Valentina (Célio Pires de Sá),upa,geral,"R. Estevão Lopes Galvão, s/n",Valentina Figueiredo,-7.19854,-34.84621,24h,Jornal da Paraíba (endereço); OpenStreetMap (coordenadas),
+Hospital de Emergência e Trauma Senador Humberto Lucena,hospital,trauma,"Av. Orestes Lisboa, s/n",Pedro Gondim,-7.11643,-34.84299,24h,OpenStreetMap (coordenadas; endereço OSM: Rod. Gov. Antônio Mariz),verificar: endereço exato (OSM e memória divergem)
+Complexo Hospitalar de Mangabeira Gov. Tarcísio Burity (Ortotrauma),hospital,trauma,"R. Agente Fiscal José da Costa Duarte, s/n",Mangabeira,-7.17571,-34.83738,24h,OpenStreetMap (endereço e coordenadas); Jornal da Paraíba (perfil),
+Hospital Municipal Santa Isabel,hospital,geral,"Praça Caldas Brandão, s/n",Tambiá,-7.11731,-34.86897,24h,OpenStreetMap,verificar: se mantém porta aberta para urgência
+Hospital Gen. Edson Ramalho,hospital,geral,"R. Eugênio Lucena Neiva, s/n",Centro,-7.11781,-34.86671,24h,OpenStreetMap,verificar: porta aberta e bairro
+Hospital Infantil Arlinda Marques,hospital,pediatria,"R. Alberto de Brito, s/n",Jaguaribe,-7.12972,-34.87502,24h,OpenStreetMap,verificar: horário da urgência pediátrica
+Instituto Cândida Vargas (maternidade),hospital,obstetricia,"Av. Coremas, 865",Jaguaribe,-7.12709,-34.87565,24h,OpenStreetMap (24/7 e emergency=yes),
+Maternidade Frei Damião,hospital,obstetricia,"Av. Cruz das Armas, s/n",Cruz das Armas,-7.14600,-34.89169,24h,OpenStreetMap,verificar: número
+USF Integrada Cruz das Armas II,usf,geral,R. Tomás Gomes da Silva,Cruz das Armas,-7.15631,-34.88836,seg-sex 07:00-17:00,OpenStreetMap (inclui horário),
+USF Vila Saúde,usf,geral,R. Eng. Sérgio Rubens de Albuquerque,Cristo Redentor,-7.16118,-34.87692,seg-sex 08:00-17:00,OpenStreetMap (inclui horário),
+USF Colibris I,usf,geral,R. José Cândido da Silva,José Américo,-7.16513,-34.84801,seg-sex 08:00-16:00,OpenStreetMap (inclui horário),verificar: bairro
+USF Mandacaru VII,usf,geral,"R. Melvin Jones, 382",Bairro dos Ipês,-7.10118,-34.85927,seg-sex 07:00-17:00,OpenStreetMap,verificar: horário
+USF Integrada Santa Clara,usf,geral,—,Castelo Branco,-7.13066,-34.84968,seg-sex 07:00-17:00,OpenStreetMap,verificar: endereço e horário
+USF São José,usf,geral,—,São José,-7.10913,-34.83781,seg-sex 07:00-17:00,OpenStreetMap,verificar: endereço e horário
+USF Estação Saúde,usf,geral,—,Ernesto Geisel,-7.17794,-34.87151,seg-sex 07:00-17:00,OpenStreetMap,verificar: endereço e horário
+USF Integrando Vidas,usf,geral,—,João Paulo II,-7.18034,-34.87685,seg-sex 07:00-17:00,OpenStreetMap,verificar: endereço e horário
+USF Grotão,usf,geral,R. Severino Bento de Morais,Grotão,-7.18550,-34.88001,seg-sex 07:00-17:00,OpenStreetMap,verificar: horário
+USF Rosa de Fátima,usf,geral,—,Valentina Figueiredo,-7.20965,-34.83935,seg-sex 07:00-17:00,OpenStreetMap,verificar: endereço; bairro; horário
+USF da Penha,usf,geral,R. Santos Coelho,Penha,-7.16530,-34.79884,seg-sex 07:00-17:00,OpenStreetMap,verificar: horário
+USF Salinas Ribamar,usf,geral,—,Mandacaru,-7.09375,-34.85679,seg-sex 07:00-17:00,OpenStreetMap,verificar: endereço; bairro; horário
+Unidade de Saúde das Praias,usf,geral,Av. Olinda,Tambaú,-7.11223,-34.82449,seg-sex 07:00-17:00,OpenStreetMap,verificar: tipo (USF?) e horário
