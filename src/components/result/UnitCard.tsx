@@ -55,8 +55,10 @@ export function UnitCard(props: UnitCardProps) {
       <article
         aria-labelledby={titleId}
         aria-current={highlighted ? "true" : undefined}
-        className={cn("rounded-2xl border bg-card p-4", highlighted ? "border-brand ring-2 ring-brand" : "border-divider")}
+        className={cn("overflow-hidden rounded-2xl border bg-card", highlighted ? "border-brand ring-2 ring-brand" : "border-divider")}
       >
+        <Poster tipo={unidade.tipo} className="h-24" />
+        <div className="p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-small font-semibold text-meta">Outra opção · {unitTypeLabel(unidade.tipo)}</p>
@@ -91,6 +93,7 @@ export function UnitCard(props: UnitCardProps) {
             </button>
           ) : null}
         </div>
+        </div>
       </article>
     );
   }
@@ -99,8 +102,10 @@ export function UnitCard(props: UnitCardProps) {
     <article
       aria-labelledby={titleId}
       aria-current={highlighted ? "true" : undefined}
-      className={cn("space-y-3 rounded-2xl border-2 bg-card p-4", highlighted ? "border-brand" : "border-ok")}
+      className={cn("overflow-hidden rounded-2xl border-2 bg-card", highlighted ? "border-brand" : "border-ok")}
     >
+      <Poster tipo={unidade.tipo} className="h-36" />
+      <div className="space-y-3 p-4">
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-small font-semibold text-brand">Opção sugerida · {unitTypeLabel(unidade.tipo)}</p>
@@ -136,7 +141,21 @@ export function UnitCard(props: UnitCardProps) {
       {unidade.verificado ? null : <p className="text-small font-medium text-warn">{UNVERIFIED_NOTE}</p>}
       <Actions {...props} />
       <p className="text-small text-meta">{sourceLine(unidade.fonte)}</p>
+      </div>
     </article>
+  );
+}
+
+function Poster({ tipo, className }: { tipo: Unidade["tipo"]; className: string }) {
+  return (
+    <div className={cn("relative overflow-hidden", className)}>
+      {/* Ilustração por tipo de unidade: ainda não há foto real de cada uma. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/posters/${tipo}.svg`} alt="" className="size-full object-cover" />
+      <span className="absolute bottom-2 left-3 rounded-full bg-card/90 px-2 py-0.5 text-small font-medium text-ink">
+        Imagem ilustrativa
+      </span>
+    </div>
   );
 }
 
