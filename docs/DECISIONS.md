@@ -6,7 +6,7 @@ Formato: data/hora · decisão · por quê · alternativa descartada.
 2. **IA classifica, código escolhe a unidade.** Endereço/horário/distância são fatos; IA não deve inventá-los. Auditável e testável.
 3. **Sinais de alarme determinísticos antes da IA.** Não depende de rede/modelo; latência zero; explicável aos jurados. Sem tratamento de negação (na dúvida, escalar).
 4. **Falha da IA → `urgente`/UPA.** Erro nunca pode rebaixar o cuidado.
-5. **Máximo 3 perguntas, controlado pelo código.** Evita loop e mantém a demo em < 90 s.
+5. **Máximo 10 perguntas (mínimo 4 antes de concluir sem emergência), controlado pelo código.** Evita loop e mantém a demo em < 90 s.
 6. **Saída estruturada com Zod (AI SDK + Groq, JSON Schema strict).** Contrato tipado entre IA e código. *(28/11, manhã: provedor trocado de Anthropic para Groq por decisão do time.)*
 7. **Modelo padrão `openai/gpt-oss-120b` na Groq, configurável por `GROQ_MODEL`.** Suporta strict mode de JSON Schema e bom português; `openai/gpt-oss-20b` como plano B de velocidade/limite. Objeto único com campos `nullable` em vez de união discriminada (exigência do strict).
 8. **App roda com zero env vars (DEMO_MODE + JSON local + fila em memória).** Jurados rodam o repo sem nossas chaves.

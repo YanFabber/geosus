@@ -20,7 +20,9 @@ export type Perfil = "geral" | "trauma" | "pediatria" | "obstetricia";
 export type NivelFila = "curta" | "media" | "longa";
 export type ServicoFila = "clinica_geral" | "pediatria" | "obstetricia" | "trauma";
 
-export const MAX_PERGUNTAS = 3;
+export const MAX_PERGUNTAS = 10;
+/** A IA só conclui um caso sem emergência depois deste número de perguntas (exceto sem perguntas restantes). */
+export const MIN_PERGUNTAS = 4;
 
 export const TurnoSchema = z.object({
   pergunta: z.string().min(1).max(300),

@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_PERGUNTAS } from "@/lib/triage/schema";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Phone, RotateCcw, SendHorizontal } from "lucide-react";
@@ -22,7 +23,7 @@ const MIN_CHARS = 3;
 const MAX_RELATO = 1000;
 const MAX_ANSWER = 300;
 
-/** Conversa única: relato, até 3 perguntas, local e orientação. O histórico vem do flow-store. */
+/** Conversa única: relato, até 10 perguntas, local e orientação. O histórico vem do flow-store. */
 export function Chat() {
   const router = useRouter();
   const ready = useClientReady();
@@ -112,7 +113,7 @@ export function Chat() {
 
           {pergunta && !sending ? (
             <>
-              <BotBubble meta={`Pergunta ${Math.min(turnos.length + 1, 3)} de até 3`}>{pergunta.pergunta}</BotBubble>
+              <BotBubble meta={`Pergunta ${Math.min(turnos.length + 1, MAX_PERGUNTAS)} de até ${MAX_PERGUNTAS}`}>{pergunta.pergunta}</BotBubble>
               <div className="ml-10 flex flex-wrap gap-2">
                 {withUnsureOption(pergunta.opcoes).map((label) => (
                   <QuickReply key={label} label={label} onSelect={() => send(label)} />
