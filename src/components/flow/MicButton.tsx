@@ -74,7 +74,6 @@ export function MicButton({ onTranscript, onStart, onUnavailable }: MicButtonPro
       <button
         type="button"
         onClick={toggle}
-        aria-pressed={listening}
         className={cn(
           "flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand px-4 text-lg font-semibold",
           listening ? "bg-brand text-brand-fg" : "bg-white text-brand",

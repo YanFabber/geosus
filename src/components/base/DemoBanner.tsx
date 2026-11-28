@@ -24,7 +24,7 @@ export function DemoBanner({ kind }: { kind: "demo" | "mock" }) {
   if (kind === "demo" && mockOnScreen) return null;
   return (
     <div className="bg-warn-bg text-warn">
-      <p className="mx-auto flex max-w-[420px] items-center gap-2 px-4 py-2 text-small font-medium">
+      <p className="mx-auto flex max-w-[420px] items-center gap-2 px-4 py-1.5 text-small font-medium">
         <Info aria-hidden="true" className="size-4 shrink-0" />
         {MESSAGES[kind]}
       </p>

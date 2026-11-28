@@ -15,7 +15,7 @@ export function OptionButton({ label, onSelect, selected, disabled }: OptionButt
       type="button"
       onClick={onSelect}
       disabled={disabled}
-      aria-pressed={selected}
+      aria-pressed={selected ? true : undefined}
       className={cn(
         "flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border-[1.5px] border-line bg-white px-4 py-3 text-left text-lg text-ink",
         "disabled:opacity-60",
