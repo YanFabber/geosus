@@ -52,9 +52,10 @@ describe("requestPosition", () => {
 });
 
 describe("mensagens e bairros", () => {
-  it("usa o texto do plano para negado e para os demais erros", () => {
-    expect(geoErrorMessage("negado")).toBe("Sem acesso à localização. Escolha seu bairro.");
-    expect(geoErrorMessage("timeout")).toBe("Não achamos sua localização. Escolha seu bairro.");
+  it("distingue permissão negada, prazo esgotado e posição indisponível", () => {
+    expect(geoErrorMessage("negado")).toContain("permissões do navegador");
+    expect(geoErrorMessage("timeout")).toContain("demorou a responder");
+    expect(geoErrorMessage("indisponivel")).toContain("ajustes do dispositivo");
     expect(mapGeoError(99)).toBe("indisponivel");
   });
 

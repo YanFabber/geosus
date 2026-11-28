@@ -30,8 +30,9 @@ export function mapGeoError(code: number): GeoErrorKind {
 }
 
 export function geoErrorMessage(kind: GeoErrorKind): string {
-  if (kind === "negado") return "Sem acesso à localização. Escolha seu bairro.";
-  return "Não achamos sua localização. Escolha seu bairro.";
+  if (kind === "negado") return "Libere a localização nas permissões do navegador ou escolha seu bairro.";
+  if (kind === "timeout") return "A localização demorou a responder. Tente de novo ou escolha seu bairro.";
+  return "A localização está indisponível. Confira os ajustes do dispositivo ou escolha seu bairro.";
 }
 
 /** Pede a posição. Só chamar depois de um toque da pessoa (consentimento). Nunca lança. */
