@@ -1,16 +1,11 @@
 # Contrato de API — GeoSUS
 
-Todos os corpos JSON, validados com Zod no servidor. Tipos abaixo vão em `src/lib/triage/schema.ts` (e `src/lib/types.ts`) assim que o projeto for criado.
+Todos os corpos JSON, validados com Zod no servidor. Os tipos da triagem ficam com o papel C. As rotas de unidades e fila usam os tipos em `src/lib/units/types.ts` e `src/lib/queue/types.ts`.
 
 ## Tipos
 ```ts
 export type Urgencia = "nao_urgente" | "urgente" | "emergencia";
 export type Servico = "usf" | "upa" | "hospital" | "pediatria" | "maternidade" | "samu";
-export type TipoUnidade = "usf" | "upa" | "hospital";
-export type Perfil = "geral" | "trauma" | "pediatria" | "obstetricia";
-export type NivelFila = "curta" | "media" | "longa";
-export type ServicoFila = "clinica_geral" | "pediatria" | "obstetricia" | "trauma";
-
 export interface Turno { pergunta: string; resposta: string }
 
 export interface TriageRequest {
@@ -24,28 +19,6 @@ export type TriageResponse =
   | { tipo: "alarme"; motivo: string; sinal: string }                    // sinais de alarme (determinístico)
   | { tipo: "pergunta"; pergunta: string; opcoes?: string[] }            // opcoes: 2..4 respostas rápidas
   | { tipo: "resultado"; urgencia: Urgencia; servico: Servico; justificativa: string; demo: boolean };
-
-export interface Unidade {
-  id: string; nome: string; tipo: TipoUnidade; perfil: Perfil;
-  endereco: string; bairro: string; lat: number; lng: number;
-  horario: { "24h": true } | { dias: number[]; abre: string; fecha: string }; // dias 0=dom
-  fonte: string; verificado: boolean;
-}
-
-export interface UnitsResponse {
-  unidade: Unidade;
-  distanciaKm: number;          // Haversine, 1 casa decimal
-  abertaAgora: boolean;
-  motivo: string;               // gerado pelo código, ex.: "UPA aberta 24h mais próxima (2,3 km)"
-  fallback?: string;            // ex.: "Nenhuma USF aberta agora; indicamos a UPA."
-  comoChegarUrl: string;
-  alternativas: Array<Pick<UnitsResponse, "unidade" | "distanciaKm">>; // até 2
-}
-
-export type QueueStatus =
-  | { estado: "recente"; nivel: NivelFila; relatos: number; simulacao: boolean } // "N relatos nos últimos 30 min"
-  | { estado: "historico"; nivel: NivelFila; simulacao: boolean }               // "Geralmente: …"
-  | { estado: "indisponivel" };
 
 export interface SummaryRequest { relato: string; turnos: Turno[]; urgencia: Urgencia }
 export interface SummaryResponse { resumo: string; demo: boolean } // texto curto, sem diagnóstico
@@ -61,19 +34,37 @@ Entrada `TriageRequest` → saída `TriageResponse`.
 - `urgencia === "emergencia"` → servidor converte para `alarme`.
 - 400 se entrada inválida.
 
-### `GET /api/units?servico=upa&lat=-7.12&lng=-34.86` ou `&bairro=Bancários`
-Saída `UnitsResponse`. 400 sem origem; 404 se nada compatível (não deve ocorrer com fallback).
-Parâmetro opcional `agora=ISO` para testes/demo.
+### `GET /api/neighborhoods`
+Retorna `{ bairros: [{ id, nome, lat, lng }], precisao: "aproximada" }`. As coordenadas representam o centro do bairro.
 
-### `GET /api/queue?unitId=…&servico=clinica_geral`
-Saída `QueueStatus`.
+### `GET /api/units?tipo=upa&bairroId=bancarios`
+Exploração do mapa. Os filtros são opcionais. Tipos aceitos: `usf`, `upa`, `hospital`, `caps`.
+Retorna `{ unidades: [...] }`. Cada unidade tem `id`, `nome`, `tipo`, `naturezaJuridica` (`publica`, `privada` ou `null`), `endereco`, `bairro`, `bairroId`, `lat`, `lng`, `fonte`, `dadosPendentes`, `comoChegarUrl` e `ofertas`. Uma oferta traz `id`, `servico`, `perfil`, `acesso`, `atendeSUS`, `bairrosCobertos`, `horario`, `fonte` e `verificadaEm`. Campos ainda desconhecidos podem vir como `null`. O horário pode ser `{ "24h": true }` ou `{ faixas: [{ dias, abre, fecha }] }` (dias 0=domingo). Filtro inválido ou bairro desconhecido retorna 400.
+
+### `GET /api/units/recommendations?servico=upa&bairroId=bancarios`
+Aceita `usf`, `upa`, `hospital`, `trauma`, `pediatria`, `maternidade`, `caps` e `samu`. Considera somente ofertas SUS verificadas, abertas e compatíveis com o acesso. USF exige cobertura confirmada para o bairro.
+
+Retorna `{ motivo, limiteDestaques: 2, criterioOrdenacao, candidatos: [{ unidade, distanciaKm, movimentoRecente }] }`. Cada unidade inclui somente suas ofertas elegíveis. Com bairro válido, `distanciaKm` é aproximada a partir do centróide. Sem bairro, vem `null` e o navegador pode calcular a distância com o GPS consentido. O cliente destaca até duas unidades. Busca válida sem oferta retorna 200 com candidatos vazios e um motivo: `bairro_necessario`, `sem_oferta_confirmada` ou `fluxo_alarme` para `samu`. Filtros inválidos retornam 400. Para `usf` com bairro informado e sem oferta confirmada, a resposta inclui `confirmacaoTerritorial: { titulo, mensagem, url }` com a orientação oficial da Prefeitura.
+
+`movimentoRecente` é `null` ou `{ ofertaId, fonte: "relatos_usuarios", agregado }`. Quando pelo menos duas unidades elegíveis têm categorias recentes diferentes, `criterioOrdenacao` é `movimento_recente`. As opções com amostra ficam em ordem de movimento, com distância no desempate. As opções sem amostra aparecem a seguir, mantendo a ordem por distância. Se a comparação não for possível, a ordem usa `proximidade` quando há distância ou `sem_dados_para_ordenar` quando o cliente ainda precisa determinar a distância. O serviço `samu` segue para o alarme, sem consulta da fila.
+
+### `GET /api/queue?ofertaId=…`
+Retorna `{ agregado, relatos }`. O agregado inclui `estado` (`recente`, `historico`, `indisponivel`), `categoria` (ou `null`), `amostra`, `janela` (`ultimos_30_min` ou `mesma_faixa_8_semanas`), `atualizadoEm` e `simulacao`. O feed inclui até 20 relatos dos últimos 30 minutos, cada um com `id`, `ofertaId`, `apelido`, `categoria`, `statusAtendimento`, `tempoNaUnidade`, `criadoEm` e `statusAtualizadoEm`. Horários estão em ISO 8601. Oferta desconhecida retorna 404.
 
 ### `POST /api/queue`
-Entrada `{ unitId: string; servico: ServicoFila; nivel: NivelFila; deviceId: string }` (servidor faz hash).
-Saídas: 201 `{ok:true}`; 429 `{erro:"Você já relatou esta unidade nos últimos 30 minutos."}`.
+Recebe o cabeçalho `Idempotency-Key` (UUID) e o corpo `{ ofertaId, categoria, statusAtendimento?, tempoNaUnidade?, deviceHash }`.
 
-### (opcional, cortar primeiro) `POST /api/queue/text`
-Entrada `{ texto: string }` → IA → `{ nivel: NivelFila }`.
+- `categoria`: `pouca_gente`, `normal` ou `muito_cheia`.
+- `statusAtendimento`: `aguardando`, `atendido` ou `nao_informado` (padrão).
+- `tempoNaUnidade`: `menos_de_30_min`, `30_a_59_min`, `1_a_2_horas`, `2_horas_ou_mais` ou `null` (padrão).
+- `deviceHash`: SHA-256 em hexadecimal minúsculo de um identificador aleatório mantido no navegador.
+
+Retorna `{ relato, agregado, relatos }` com 201 na publicação ou 200 no reenvio da mesma tentativa. A chave é vinculada à oferta, ao dispositivo e ao ambiente. Mudança no conteúdo original com a mesma chave retorna 409. Nova tentativa do mesmo dispositivo para a oferta em 30 minutos retorna 429. Dados inválidos retornam 400. Oferta desconhecida retorna 404.
+
+### `PATCH /api/queue/:relatoId`
+Recebe `{ statusAtendimento: "atendido", deviceHash }` e devolve `{ relato, agregado, relatos }` com 200. Requer o mesmo hash usado para publicar. A atualização preserva o voto e a hora de publicação. Retorna 404 se o relato não for encontrado para esse dispositivo e ambiente, ou 400 se os dados forem inválidos.
+
+As rotas de fila retornam 503 se o armazenamento estiver indisponível. Ao reenviar um POST após falha de rede, reutilize a chave original.
 
 ### `POST /api/summary`
 Entrada `SummaryRequest` → `SummaryResponse`.
@@ -84,6 +75,18 @@ Início: …
 Informações relatadas: • … • …
 Classificação sugerida pelo app: urgente (não é diagnóstico)
 ```
+
+## Integração do cliente
+
+A fundação do frontend na master (`0e733b3`) usa o contrato anterior. Para conectar às rotas atuais:
+
+| Operação | Contrato atual |
+|---|---|
+| Destinos sugeridos | Usar `GET /api/units/recommendations` com `servico` e `bairroId` opcional. O navegador mantém o GPS. Se calcular distâncias com `haversineKm`, pode reaplicar `orderCandidates` de `src/lib/units/rank.ts` para preservar a prioridade do movimento. Uma lista vazia com status 200 representa busca sem oferta. |
+| Consulta de movimento | Usar o ID de `unidade.ofertas` em `GET /api/queue?ofertaId=…`. O cartão usa `agregado` para o indicador e `relatos` para o histórico curto do pino. |
+| Publicação e atualização | Enviar o hash do identificador local com uma chave UUID por tentativa, reutilizada em reenvios. Atualizar o mesmo relato com `PATCH` para preservar o voto. |
+
+O cliente pode importar apenas os tipos de resposta de `src/lib/units/types.ts` (`BairrosResponse`, `CatalogoResponse`, `BuscaOfertasResponse`) e `src/lib/queue/types.ts` (`ConsultaFilaResponse`, `MutacaoFilaResponse`) com `import type`. O fluxo de alarme segue direto para 192. A ordenação usa somente o movimento recente das ofertas já elegíveis.
 
 ## Schema Zod da saída da IA (triagem) — Groq strict mode
 Strict mode da Groq (`openai/gpt-oss-120b`) exige **todos os campos `required`** e `additionalProperties: false`; por isso: objeto único, campos ausentes como `null` (não `.optional()`), sem união na raiz. O servidor converte para `TriageResponse` depois.

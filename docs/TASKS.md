@@ -7,25 +7,25 @@ Regra: cada um trabalha em arquivos próprios (ver AGENTS.md › Pastas). Todo c
 ## 09:20–09:50 — Setup (D lidera, todos assistem 5 min)
 - **D**: executar RUNBOOK-0920 (repo, scaffold, drafts, env, primeiro deploy). Link público no grupo às 09:50.
 - **A**: shadcn init + componentes (button, card, textarea, badge, dialog, select, sonner); layout mobile base.
-- **B**: projeto Supabase, rodar `schema.sql`; converter `drafts/units.csv`/`neighborhoods.csv` → `seed.sql` + `lib/data/*.json`.
+- **B**: catálogo JSON de unidades/ofertas e bairros concluído. Migration da fila pronta. Aplicação no Supabase da equipe pendente.
 - **C**: `lib/triage/schema.ts` (tipos do api.md) **primeiro** e push — todos dependem disso.
 
 ## 09:50–11:20 — Esqueleto ponta a ponta
 - **A**: tela relato (textarea + botão mic com Web Speech pt-BR, esconder se indisponível) → tela perguntas (opções rápidas + texto) → tela resultado (dados mockados) → tela alarme (tel:192). Botão "Usar minha localização" + seletor de bairro.
-- **B**: `haversine.ts`, `units/select.ts` + testes (casos 4/5 extras de horário/bairro); `/api/units`.
+- **B**: Haversine, seleção por oferta, testes de horário/bairro e rotas de bairros, catálogo e recomendação concluídos.
 - **C**: `redflags.ts` + testes dos casos 1–3 e robustez; `/api/triage` com DEMO_MODE funcionando primeiro, depois IA real.
 - **D**: `.env` na Vercel, checar deploy a cada push, testar no celular real (Android e iPhone); começar README.
 - **11:20 CHECK (todos, 10 min)**: caso 4 e caso 1 no celular pelo link da Vercel. Se falhar: tudo para até funcionar.
 
 ## 11:20–13:00 — Funcionalidade real
 - **A**: mapa Leaflet (dynamic import, ssr:false) + "Como chegar"; PWA (manifest, ícones, standalone); estados de loading/erro.
-- **B**: `/api/queue` GET/POST, `queue/rule.ts` + testes; limite 30 min por device_hash; seed de histórico simulado (8 semanas, ~400 relatos `simulado=true`).
+- **B**: consulta, publicação e atualização do relato no pino, agregação da fila, limite de 30 min e idempotência concluídos. A busca por oferta prioriza movimento recente comparável. Preparar cenário de dados simulados para a demo integrada.
 - **C**: prompt final + 3 perguntas; pós-checagem (emergencia→alarme, falha→urgente); `/api/summary` + template DEMO; rodar os 10 casos contra a IA real e ajustar prompt.
 - **D**: documento do projeto (rascunho), roteiro da demo ensaiado 1x, lista de perguntas dos jurados.
 
 ## 13:00–14:50 — Polimento e casos
 - **A**: UI fila (badge + "Simulação" + botões curta/média/longa); "Resumo para a recepção" (copiar/compartilhar, fonte grande); acessibilidade (contraste, foco, tamanho).
-- **B**: validação de dados (marcar `verificado`), alternativas (2 próximas), parâmetro `agora` para demo; ajudar A na integração.
+- **B**: validar mais ofertas e a cobertura das USFs. A busca já oferece a orientação oficial de confirmação territorial quando faltar uma oferta de USF confirmada. Integrar com A os dois destaques no mapa, a confirmação da visita e a apresentação dos relatos. Os tipos e a transição do cliente legado estão no contrato da API. Revisar com o time a proposta de coletar espera após atendimento antes de alterar o fluxo do pino.
 - **C**: testes automatizados dos 10 casos em DEMO_MODE (CI local); opcional *texto livre → categoria de fila* — **cortar primeiro se atrasar**.
 - **D**: README completo (rodar sem chave), documento final, slides/roteiro do pitch, gravar vídeo de backup **às 14:30** com a versão atual.
 
