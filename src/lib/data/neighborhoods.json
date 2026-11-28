@@ -1,0 +1,200 @@
+[
+  {
+    "id": "centro",
+    "nome": "Centro",
+    "lat": -7.1195,
+    "lng": -34.882
+  },
+  {
+    "id": "tambia",
+    "nome": "Tambiá",
+    "lat": -7.113,
+    "lng": -34.873
+  },
+  {
+    "id": "jaguaribe",
+    "nome": "Jaguaribe",
+    "lat": -7.129,
+    "lng": -34.874
+  },
+  {
+    "id": "torre",
+    "nome": "Torre",
+    "lat": -7.127,
+    "lng": -34.857
+  },
+  {
+    "id": "tambauzinho",
+    "nome": "Tambauzinho",
+    "lat": -7.12,
+    "lng": -34.84
+  },
+  {
+    "id": "miramar",
+    "nome": "Miramar",
+    "lat": -7.118,
+    "lng": -34.836
+  },
+  {
+    "id": "tambau",
+    "nome": "Tambaú",
+    "lat": -7.115,
+    "lng": -34.823
+  },
+  {
+    "id": "cabo-branco",
+    "nome": "Cabo Branco",
+    "lat": -7.13,
+    "lng": -34.822
+  },
+  {
+    "id": "manaira",
+    "nome": "Manaíra",
+    "lat": -7.1,
+    "lng": -34.832
+  },
+  {
+    "id": "jardim-oceania",
+    "nome": "Jardim Oceania",
+    "lat": -7.095,
+    "lng": -34.838
+  },
+  {
+    "id": "bessa",
+    "nome": "Bessa",
+    "lat": -7.085,
+    "lng": -34.833
+  },
+  {
+    "id": "sao-jose",
+    "nome": "São José",
+    "lat": -7.109,
+    "lng": -34.838
+  },
+  {
+    "id": "bairro-dos-estados",
+    "nome": "Bairro dos Estados",
+    "lat": -7.108,
+    "lng": -34.848
+  },
+  {
+    "id": "pedro-gondim",
+    "nome": "Pedro Gondim",
+    "lat": -7.117,
+    "lng": -34.848
+  },
+  {
+    "id": "mandacaru",
+    "nome": "Mandacaru",
+    "lat": -7.105,
+    "lng": -34.86
+  },
+  {
+    "id": "bairro-dos-ipes",
+    "nome": "Bairro dos Ipês",
+    "lat": -7.101,
+    "lng": -34.859
+  },
+  {
+    "id": "castelo-branco",
+    "nome": "Castelo Branco",
+    "lat": -7.138,
+    "lng": -34.845
+  },
+  {
+    "id": "altiplano",
+    "nome": "Altiplano",
+    "lat": -7.136,
+    "lng": -34.827
+  },
+  {
+    "id": "bancarios",
+    "nome": "Bancários",
+    "lat": -7.148,
+    "lng": -34.842
+  },
+  {
+    "id": "jose-americo",
+    "nome": "José Américo",
+    "lat": -7.165,
+    "lng": -34.85
+  },
+  {
+    "id": "mangabeira",
+    "nome": "Mangabeira",
+    "lat": -7.172,
+    "lng": -34.835
+  },
+  {
+    "id": "valentina-figueiredo",
+    "nome": "Valentina Figueiredo",
+    "lat": -7.2,
+    "lng": -34.845
+  },
+  {
+    "id": "penha",
+    "nome": "Penha",
+    "lat": -7.165,
+    "lng": -34.8
+  },
+  {
+    "id": "cruz-das-armas",
+    "nome": "Cruz das Armas",
+    "lat": -7.144,
+    "lng": -34.89
+  },
+  {
+    "id": "oitizeiro",
+    "nome": "Oitizeiro",
+    "lat": -7.15,
+    "lng": -34.905
+  },
+  {
+    "id": "alto-do-mateus",
+    "nome": "Alto do Mateus",
+    "lat": -7.134,
+    "lng": -34.9
+  },
+  {
+    "id": "rangel",
+    "nome": "Rangel",
+    "lat": -7.155,
+    "lng": -34.873
+  },
+  {
+    "id": "cristo-redentor",
+    "nome": "Cristo Redentor",
+    "lat": -7.16,
+    "lng": -34.876
+  },
+  {
+    "id": "ernesto-geisel",
+    "nome": "Ernesto Geisel",
+    "lat": -7.178,
+    "lng": -34.871
+  },
+  {
+    "id": "joao-paulo-ii",
+    "nome": "João Paulo II",
+    "lat": -7.18,
+    "lng": -34.877
+  },
+  {
+    "id": "grotao",
+    "nome": "Grotão",
+    "lat": -7.185,
+    "lng": -34.88
+  },
+  {
+    "id": "funcionarios",
+    "nome": "Funcionários",
+    "lat": -7.172,
+    "lng": -34.895
+  },
+  {
+    "id": "gramame",
+    "nome": "Gramame",
+    "lat": -7.23,
+    "lng": -34.88
+  }
+]
