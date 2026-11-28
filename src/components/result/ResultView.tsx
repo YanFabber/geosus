@@ -1,0 +1,108 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { LoadingState } from "@/components/base/LoadingState";
+import { DemoBanner } from "@/components/base/DemoBanner";
+import type { FlowState, Origem, TriageResultado } from "@/lib/ui/contracts";
+import { clearFlow, sessionFlowStorage, useClientReady, useFlowState, writeFlow } from "@/lib/ui/flow-store";
+import { alarmFromResult, routeForFlow } from "@/lib/ui/result-route";
+import { DECISION_FOOTER, resultTitle, SAFE_FALLBACK_SUBTITLE } from "@/lib/ui/result-copy";
+import { OriginPrompt } from "./OriginPrompt";
+import { ResultActions } from "./ResultActions";
+import { UnitsSection } from "./UnitsSection";
+import { useResultData } from "./useResultData";
+import { WarningSigns } from "./WarningSigns";
+
+/** Orquestra /resultado a partir do estado do fluxo (sessionStorage). */
+export function ResultView() {
+  const ready = useClientReady();
+  const flow = useFlowState();
+  const router = useRouter();
+  const route = ready ? routeForFlow(flow) : null;
+
+  useEffect(() => {
+    if (route === "inicio") router.replace("/");
+    if (route !== "alarme") return;
+    if (flow?.resultado && !flow.alarme) writeFlow(sessionFlowStorage(), { alarme: alarmFromResult(flow.resultado) });
+    router.replace("/alarme");
+  }, [route, flow, router]);
+
+  if (route !== "resultado" || !flow?.resultado) {
+    return <LoadingState message="Montando sua orientação…" />;
+  }
+  return <ResultBody flow={flow} resultado={flow.resultado} />;
+}
+
+function ResultBody({ flow, resultado }: { flow: FlowState; resultado: TriageResultado }) {
+  const router = useRouter();
+  const { data, retry } = useResultData({
+    servico: resultado.servico,
+    urgencia: resultado.urgencia,
+    origem: flow.origem,
+  });
+  const summaryRequest = useMemo(
+    () => ({ relato: flow.relato, turnos: flow.turnos, urgencia: resultado.urgencia }),
+    [flow.relato, flow.turnos, resultado.urgencia],
+  );
+  const [activeId, setActiveId] = useState<string | null>(null);
+
+  function restart(): void {
+    clearFlow(sessionFlowStorage());
+    router.push("/");
+  }
+
+  return (
+    <div className="space-y-6">
+      {data.status === "ok" && data.source === "mock" ? (
+        <div className="-mx-4 -mt-6">
+          <DemoBanner kind="mock" />
+        </div>
+      ) : null}
+      <ResultHeader flow={flow} resultado={resultado} />
+      <WarningSigns servico={resultado.servico} />
+      {flow.origem ? (
+        <UnitsSection
+          data={data}
+          resultado={resultado}
+          origem={flow.origem}
+          activeId={activeId}
+          onActivate={setActiveId}
+          onRetry={retry}
+          onChangeOrigin={() => writeFlow(sessionFlowStorage(), { origem: null })}
+        />
+      ) : (
+        <OriginPrompt onChange={(origem: Origem) => writeFlow(sessionFlowStorage(), { origem })} />
+      )}
+      <ResultActions
+        data={data}
+        resultado={resultado}
+        summaryRequest={summaryRequest}
+        activeId={activeId}
+        onRestart={restart}
+      />
+      <p className="text-base font-medium text-ink">{DECISION_FOOTER}</p>
+    </div>
+  );
+}
+
+function ResultHeader({ flow, resultado }: { flow: FlowState; resultado: TriageResultado }) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => headingRef.current?.focus(), []);
+  const safeFallback = flow.source === "fallback_seguro";
+  const title = resultTitle(resultado.servico);
+  return (
+    <header className="space-y-2">
+      <h1 ref={headingRef} tabIndex={-1} className="text-2xl leading-tight font-semibold text-ink outline-none">
+        {title.titulo}
+      </h1>
+      <p className="text-lg text-ink">{safeFallback ? SAFE_FALLBACK_SUBTITLE : title.subtitulo}</p>
+      {safeFallback ? null : (
+        <p className="text-base text-ink">
+          <span className="font-semibold">Por que esta orientação: </span>
+          {resultado.justificativa}
+        </p>
+      )}
+    </header>
+  );
+}

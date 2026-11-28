@@ -73,7 +73,8 @@ export default function UnitMap({ pins, origin, activeId, onPinClick }: UnitMapP
     <div
       role="region"
       aria-label="Mapa das unidades"
-      className="overflow-hidden rounded-[var(--radius)] border border-divider bg-card"
+      // `isolate`: os painéis do Leaflet usam z-index até 1000 e cobririam as folhas (Dialog z-50) e a barra 192.
+      className="isolate overflow-hidden rounded-[var(--radius)] border border-divider bg-card"
     >
       <MapContainer
         center={points[0] ?? [-7.1195, -34.845]}
