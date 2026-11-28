@@ -179,3 +179,28 @@ describe("piso determinístico de urgência", () => {
     expect(posChecagem(leve, 3, false, relato)).toMatchObject({ urgencia: "nao_urgente", servico: "usf" });
   });
 });
+
+describe("achados da revisão", () => {
+  const cabeca = "Tô com dor de cabeça faz 3 dias, não passa com dipirona";
+  const responder = async (respostas: string[]) => {
+    const turnos: Turno[] = [];
+    for (;;) {
+      const r = await runTriage({ relato: cabeca, turnos }, { demo: true });
+      if (r.tipo !== "pergunta") return r;
+      turnos.push({ pergunta: r.pergunta, resposta: respostas[turnos.length] });
+    }
+  };
+
+  it('demo: "sim" para dor súbita e muito forte vira alarme', async () => {
+    expect((await responder(["Sim", "Não", "Sim"])).tipo).toBe("alarme");
+  });
+
+  it.each(["Não", "Não sei"])('demo: visão não normal ("%s") escala para UPA', async (visao) => {
+    expect(await responder(["Não", "Não", visao])).toMatchObject({ urgencia: "urgente", servico: "upa" });
+  });
+
+  it("perfil gestante com sangramento vira alarme sem a palavra no relato", async () => {
+    const r = await runTriage({ relato: "Estou com sangramento vaginal", turnos: [], gestante: true }, { demo: true });
+    expect(r.tipo).toBe("alarme");
+  });
+});

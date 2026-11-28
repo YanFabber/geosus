@@ -86,7 +86,8 @@ export async function runTriage(
   req: TriageRequest,
   opts: { demo: boolean; ai?: TriageAi },
 ): Promise<TriageResponse> {
-  const flag = checkRedFlags([req.relato, ...req.turnos.map((t) => t.resposta)].join(" . "));
+  // O perfil entra no texto para que os sinais de alarme da gravidez valham mesmo sem a palavra no relato.
+  const flag = checkRedFlags([req.gestante ? "gestante" : "", req.relato, ...req.turnos.map((t) => t.resposta)].join(" . "));
   if (flag) return alarme(flag.sinal, flag.motivo, flag.cvv);
 
   if (opts.demo || !opts.ai) {
