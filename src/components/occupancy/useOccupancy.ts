@@ -1,14 +1,8 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
-import {
-  browserOccupancyStore,
-  type Lotacao,
-  type Occupancy,
-  OCCUPANCY_STORAGE_KEY,
-  occupancyOf,
-  saveOccupancy,
-} from "@/lib/ui/occupancy";
+import { type SourcedOccupancy, sourcedOccupancyOf } from "@/lib/ui/lotacao-fontes";
+import { browserOccupancyStore, type Lotacao, OCCUPANCY_STORAGE_KEY, saveOccupancy } from "@/lib/ui/occupancy";
 
 const listeners = new Set<() => void>();
 
@@ -30,7 +24,8 @@ export function useOccupancy() {
   const raw = useSyncExternalStore(subscribe, snapshot, () => null);
 
   const get = useCallback(
-    (unitId: string): Occupancy | null => (raw === null ? null : occupancyOf(unitId, browserOccupancyStore(), Date.now())),
+    (unitId: string): SourcedOccupancy | null =>
+      raw === null ? null : sourcedOccupancyOf(unitId, browserOccupancyStore(), Date.now()),
     [raw],
   );
 
