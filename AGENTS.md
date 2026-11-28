@@ -94,7 +94,7 @@ A `master` é protegida: **ninguém dá push direto**. Todo código entra por pu
 4. `git push -u origin HEAD` e `gh pr create --fill`. A Vercel comenta o **link de preview** no PR — teste no celular.
 5. CI verde (lint + testes + build) + preview ok → **o próprio autor faz o merge** (squash). O branch é apagado automaticamente.
 6. Branch vive no máximo ~1 h. Integre cedo e várias vezes; os marcos (11:20, 13:00) são checagens no celular, não o momento de juntar código.
-7. A partir das **14:50 (congelamento)**, só o Yan (papel D) faz merge, e só de `fix/`.
+7. Não há congelamento: o mesmo fluxo vale até o envio (15:45). Perto do fim, PRs pequenos e sempre testados no preview — a `master` é o que os jurados abrem.
 8. Conflito em arquivo de outra frente: chame o dono do arquivo antes de resolver.
 - Não adicionar dependências sem avisar o papel D.
 
