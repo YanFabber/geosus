@@ -11,7 +11,7 @@ import UnitMapLazy from "@/components/result/UnitMapLazy";
 import { lookupCatalog, lookupUnits } from "@/lib/ui/api-client";
 import type { Origem, TipoUnidade, Unidade } from "@/lib/ui/contracts";
 import { sessionFlowStorage, useClientReady, useFlowState, writeFlow } from "@/lib/ui/flow-store";
-import { collectUnits, filterUnits, MAP_FILTERS, type MapFilter, type MapUnit } from "@/lib/ui/map-units";
+import { collectUnits, filterUnits, MAP_FILTERS, type MapFilter, type MapUnit, CATEGORY_COLOR } from "@/lib/ui/map-units";
 import { formatDistance, isOpenNow, openingLine } from "@/lib/ui/result-copy";
 import { cn } from "@/lib/utils";
 import { UnitDetail } from "./UnitDetail";
@@ -100,9 +100,14 @@ export function MapaView() {
                   setFilter(f.id);
                   setActiveId(null);
                 }}
+                style={
+                  filter === f.id
+                    ? { background: CATEGORY_COLOR[f.id], borderColor: CATEGORY_COLOR[f.id] }
+                    : { color: CATEGORY_COLOR[f.id], borderColor: CATEGORY_COLOR[f.id] }
+                }
                 className={cn(
                   "min-h-12 flex-1 rounded-xl border-[1.5px] px-1 text-[15px] font-semibold whitespace-nowrap",
-                  filter === f.id ? "border-brand bg-brand text-brand-fg" : "border-divider bg-card text-brand",
+                  filter === f.id ? "text-brand-fg" : "bg-card",
                 )}
               >
                 {f.label}
@@ -131,6 +136,7 @@ export function MapaView() {
                   lat: u.unidade.lat,
                   lng: u.unidade.lng,
                   name: u.unidade.nome,
+                  color: CATEGORY_COLOR[u.unidade.tipo],
                 }))}
                 origin={origem.tipo === "gps" ? { lat: origem.lat, lng: origem.lng, tipo: "gps", label: "Você está aqui" } : null}
                 fitOrigin={origem.tipo === "gps" ? { lat: origem.lat, lng: origem.lng } : null}
@@ -191,7 +197,8 @@ function UnitRow(props: { index: number; unit: MapUnit; active: boolean; onSelec
       <button type="button" onClick={onSelect} aria-pressed={active} className="flex w-full items-start gap-3 text-left">
         <span
           aria-hidden="true"
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-lg font-bold text-brand-fg"
+          style={{ background: CATEGORY_COLOR[u.tipo] }}
+          className="flex size-9 shrink-0 items-center justify-center rounded-full text-lg font-bold text-brand-fg"
         >
           {index}
         </span>

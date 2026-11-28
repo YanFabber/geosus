@@ -69,6 +69,9 @@
   /* marca */
   --brand: #164a68; /* botão principal, foco, links: branco sobre ele 9,49:1 */
   --brand-fg: #ffffff;
+  --cat-usf: #35623b; /* cor por categoria de unidade: filtro, pino e lista do mapa */
+  --cat-upa: #9a4a10;
+  --cat-hospital: #5b2a6b;
   --brand-leaf: #35623b; /* verde da marca ("SUS" e folha): 7,09:1 sobre branco */
   --ink: #234353; /* texto: 9,97:1 sobre --surface */
   --surface: #f5faf9; /* fundo da página */
@@ -124,6 +127,9 @@
   /* marca no escuro: contraste AA sobre --surface e --card */
   --brand: #8fd0ee;
   --brand-fg: #0b1f2a;
+  --cat-usf: #8fd39a;
+  --cat-upa: #f5b27a;
+  --cat-hospital: #d3a6e3;
   --brand-leaf: #8fd39a;
   --ink: #e8f1f4;
   --surface: #0e1a21;

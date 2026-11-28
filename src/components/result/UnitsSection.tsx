@@ -5,6 +5,7 @@ import { LoadingState } from "@/components/base/LoadingState";
 import { haversineKm } from "@/lib/ui/backend-adapter";
 import type { Origem, TriageResultado } from "@/lib/ui/contracts";
 import { useOccupancy } from "@/components/occupancy/useOccupancy";
+import { CATEGORY_COLOR } from "@/lib/ui/map-units";
 import { preferLessCrowded } from "@/lib/ui/occupancy";
 import { shouldShowQueue } from "@/lib/ui/queue-display";
 import { FallbackNotice, NoUnitsState, UnitsErrorState } from "./ResultStates";
@@ -68,6 +69,7 @@ function AvailableUnits({ data, resultado, origem, origemBusca, tracking, active
     lat: card.unidade.lat,
     lng: card.unidade.lng,
     name: card.unidade.nome,
+    color: CATEGORY_COLOR[card.unidade.tipo],
   })), [cards]);
 
   const origin = useMemo<MapOrigin | null>(() => {

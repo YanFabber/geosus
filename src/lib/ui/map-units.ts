@@ -32,3 +32,11 @@ export function collectUnits(responses: UnitsResponse[]): MapUnit[] {
 export function filterUnits(units: MapUnit[], filter: MapFilter): MapUnit[] {
   return filter === "todas" ? units : units.filter((u) => u.unidade.tipo === filter);
 }
+
+/** Cor de cada categoria (variável CSS, muda com o tema). "todas" usa a cor da marca. */
+export const CATEGORY_COLOR: Record<MapFilter, string> = {
+  todas: "var(--brand)",
+  usf: "var(--cat-usf)",
+  upa: "var(--cat-upa)",
+  hospital: "var(--cat-hospital)",
+};
