@@ -55,7 +55,7 @@ export function LocationPicker({ value, onChange, variant }: LocationPickerProps
   if (value && !editing) return <CurrentOrigin value={value} onChangeRequest={() => setEditing(true)} />;
 
   return (
-    <section aria-labelledby={`${selectId}-titulo`} className="space-y-3">
+    <section aria-labelledby={`${selectId}-titulo`} className="space-y-2">
       <h2
         id={`${selectId}-titulo`}
         className={variant === "full" ? "text-lg font-semibold text-ink" : "text-base font-medium text-ink"}

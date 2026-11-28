@@ -119,9 +119,51 @@ export const MOCK_UNITS: Record<ServicoMock, UnitsResponse> = {
   hospital: buildUnits(HOSPITAL_TRAUMA, 3.5, "Hospital aberto 24h mais próximo (3,5 km)"),
 };
 
-/** pediatria/maternidade usam o hospital geral no mock; samu cai em UPA (a tela vai para /alarme). */
-export function mockUnits(servico: Servico): UnitsResponse {
-  if (servico === "usf") return MOCK_UNITS.usf;
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+function minutesOf(hhmm: string): number {
+  const [hours, minutes] = hhmm.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+/** Dia da semana (0=dom) e minutos desde 00:00 em America/Recife. */
+function recifeClock(now: Date): { day: number; minutes: number } {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Recife",
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(now);
+  const pick = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return {
+    day: WEEKDAYS.indexOf(pick("weekday")),
+    minutes: Number(pick("hour")) * 60 + Number(pick("minute")),
+  };
+}
+
+/** Aberta agora segundo o horário da unidade, no fuso de Recife. */
+export function isOpenAt(horario: Unidade["horario"], now: Date): boolean {
+  if ("24h" in horario) return true;
+  const { day, minutes } = recifeClock(now);
+  return (
+    horario.dias.includes(day) &&
+    minutes >= minutesOf(horario.abre) &&
+    minutes < minutesOf(horario.fecha)
+  );
+}
+
+const USF_CLOSED_FALLBACK = "Nenhuma USF aberta agora; indicamos a UPA.";
+
+/**
+ * pediatria/maternidade usam o hospital geral no mock; samu cai em UPA (a tela vai para /alarme).
+ * USF fechada vira UPA com aviso, como o servidor faria (docs/api.md), em vez de "Aberto" num sábado.
+ */
+export function mockUnits(servico: Servico, now: Date = new Date()): UnitsResponse {
+  if (servico === "usf") {
+    if (isOpenAt(USF_COLIBRIS.horario, now)) return MOCK_UNITS.usf;
+    return { ...MOCK_UNITS.upa, fallback: USF_CLOSED_FALLBACK };
+  }
   if (servico === "upa" || servico === "samu") return MOCK_UNITS.upa;
   return MOCK_UNITS.hospital;
 }

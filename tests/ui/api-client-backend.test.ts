@@ -84,8 +84,8 @@ describe("getUnits / lookupUnits", () => {
   });
 
   it("404 sem JSON usa o mock do serviço", async () => {
-    const result = await getUnits("usf", GPS, new FakeFetch().replyHtml(404).fetch);
-    expect(result).toEqual({ value: MOCK_UNITS.usf, source: "mock" });
+    const result = await getUnits("upa", GPS, new FakeFetch().replyHtml(404).fetch);
+    expect(result).toEqual({ value: MOCK_UNITS.upa, source: "mock" });
   });
 
   it("lança UnitsLoadError em 500, formato inválido e rede", async () => {

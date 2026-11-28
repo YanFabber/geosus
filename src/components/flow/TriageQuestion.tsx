@@ -6,6 +6,7 @@ import { DecisionFooter } from "@/components/base/DecisionFooter";
 import { LoadingState } from "@/components/base/LoadingState";
 import { OptionButton } from "@/components/base/OptionButton";
 import { PrimaryButton } from "@/components/base/PrimaryButton";
+import { useFocusHeading } from "@/components/base/useFocusHeading";
 import { postTriage } from "@/lib/ui/api-client";
 import type { FlowState, TriagePergunta } from "@/lib/ui/contracts";
 import { sessionFlowStorage, useClientReady, useFlowState, writeFlow } from "@/lib/ui/flow-store";
@@ -54,6 +55,7 @@ function QuestionView({ flow, pergunta }: QuestionViewProps) {
   const [selected, setSelected] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [freeText, setFreeText] = useState(false);
+  const headingRef = useFocusHeading<HTMLHeadingElement>();
   const number = Math.min(flow.turnos.length + 1, MAX_QUESTIONS);
 
   async function answer(resposta: string) {
@@ -69,7 +71,7 @@ function QuestionView({ flow, pergunta }: QuestionViewProps) {
   return (
     <div>
       <p className="text-small font-medium text-meta">Pergunta {number} de até {MAX_QUESTIONS}</p>
-      <h1 className="mb-6 mt-2 text-2xl font-semibold text-ink">{pergunta.pergunta}</h1>
+      <h1 ref={headingRef} tabIndex={-1} className="mb-6 mt-2 text-2xl font-semibold text-ink outline-none">{pergunta.pergunta}</h1>
       <div className="space-y-3">
         {withUnsureOption(pergunta.opcoes).map((label) => (
           <OptionButton

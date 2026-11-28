@@ -67,9 +67,9 @@ function RelatoFields({ initial, initialOrigem }: { initial: string; initialOrig
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4" noValidate>
+    <form onSubmit={submit} className="space-y-3" noValidate>
       <div>
-        <label htmlFor={fieldId} className="mb-2 block text-lg font-medium text-ink">
+        <label htmlFor={fieldId} className="mb-1 block text-lg font-medium text-ink">
           O que você está sentindo?
         </label>
         <textarea
@@ -77,7 +77,7 @@ function RelatoFields({ initial, initialOrigem }: { initial: string; initialOrig
           id={fieldId}
           value={relato}
           maxLength={MAX_CHARS}
-          rows={5}
+          rows={4}
           onChange={(e) => {
             setRelato(e.target.value);
             if (tooShort) setTooShort(false);
@@ -86,7 +86,7 @@ function RelatoFields({ initial, initialOrigem }: { initial: string; initialOrig
           aria-invalid={tooShort || undefined}
           aria-describedby={tooShort ? errorId : undefined}
           disabled={sending}
-          className="min-h-36 w-full resize-y rounded-xl border-[1.5px] border-line bg-white p-3 text-lg text-ink placeholder:text-meta"
+          className="min-h-28 w-full resize-y rounded-xl border-[1.5px] border-line bg-white p-3 text-lg text-ink placeholder:text-meta"
         />
         {tooShort ? (
           <p id={errorId} className="mt-2 flex items-start gap-2 text-small font-medium text-warn">
