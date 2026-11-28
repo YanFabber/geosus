@@ -42,7 +42,7 @@ export function ManagerPanel() {
           {DEMO_UNITS.map((u) => (
             <li key={u.id} className="space-y-1 py-2">
               <p className="text-base font-semibold text-ink">{u.nome}</p>
-              {ready ? <OccupancyLine occupancy={get(u.id)} /> : null}
+              {ready ? <OccupancyLine occupancy={get(u.id)} tipo={u.tipo} /> : null}
             </li>
           ))}
         </ul>

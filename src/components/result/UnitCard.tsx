@@ -61,7 +61,7 @@ export function UnitCard(props: UnitCardProps) {
         <p className="text-base font-medium text-ink">{formatDistance(distanciaKm)}</p>
         {motivo ? <p className="text-small text-meta">{motivo}</p> : null}
       </div>
-      {props.showOccupancy ? <OccupancySection unitId={unidade.id} /> : null}
+      {props.showOccupancy ? <OccupancySection unitId={unidade.id} tipo={unidade.tipo} /> : null}
       <p className="text-small text-meta">{sourceLine(unidade.fonte)}</p>
       {unidade.verificado ? null : <p className="text-small font-medium text-warn">{UNVERIFIED_NOTE}</p>}
       <Actions {...props} />
@@ -69,12 +69,12 @@ export function UnitCard(props: UnitCardProps) {
   );
 }
 
-function OccupancySection({ unitId }: { unitId: string }) {
+function OccupancySection({ unitId, tipo }: { unitId: string; tipo: Unidade["tipo"] }) {
   const { ready, get } = useOccupancy();
   if (!ready) return null;
   return (
     <div className="rounded-xl bg-surface p-3">
-      <OccupancyLine occupancy={get(unitId)} />
+      <OccupancyLine occupancy={get(unitId)} tipo={tipo} />
     </div>
   );
 }

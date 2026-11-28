@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { agoLabel, NO_OCCUPANCY_LINE, occupancyLine, occupancyOf, saveOccupancy } from "@/lib/ui/occupancy";
+import {
+  agoLabel,
+  careTimeLine,
+  type Lotacao,
+  MAX_DETOUR_KM,
+  NO_OCCUPANCY_LINE,
+  occupancyLine,
+  occupancyOf,
+  preferLessCrowded,
+  saveOccupancy,
+} from "@/lib/ui/occupancy";
 
 function memoryStore() {
   const data = new Map<string, string>();
@@ -46,5 +56,35 @@ describe("occupancy", () => {
     expect(occupancyLine({ nivel: "lotado", minutosAtras: 40, simulacao: true })).toBe(
       "Lotação: Lotado · informado pela unidade há 40 min",
     );
+  });
+});
+
+describe("preferLessCrowded", () => {
+  const card = (id: string, distanciaKm: number, abertaAgora = true) => ({ unidade: { id }, distanciaKm, abertaAgora });
+  const levels = (m: Record<string, Lotacao>) => (id: string) => m[id] ?? null;
+
+  it("promove a alternativa menos cheia dentro do desvio máximo", () => {
+    const out = preferLessCrowded([card("a", 2.1), card("b", 6.8)], levels({ a: "lotado", b: "moderado" }));
+    expect(out.cards.map((c) => c.unidade.id)).toEqual(["b", "a"]);
+    expect(out.promovida).toBe("b");
+  });
+
+  it("mantém a mais próxima se o desvio passa do máximo", () => {
+    const out = preferLessCrowded([card("a", 2), card("b", 2 + MAX_DETOUR_KM + 0.1)], levels({ a: "lotado", b: "tranquilo" }));
+    expect(out.promovida).toBeNull();
+  });
+
+  it("não troca sem lotação conhecida, com lotação igual ou para unidade fechada", () => {
+    expect(preferLessCrowded([card("a", 1), card("b", 2)], levels({ b: "tranquilo" })).promovida).toBeNull();
+    expect(preferLessCrowded([card("a", 1), card("b", 2)], levels({ a: "lotado" })).promovida).toBeNull();
+    expect(preferLessCrowded([card("a", 1), card("b", 2)], levels({ a: "moderado", b: "moderado" })).promovida).toBeNull();
+    expect(preferLessCrowded([card("a", 1), card("b", 2, false)], levels({ a: "lotado", b: "tranquilo" })).promovida).toBeNull();
+  });
+});
+
+describe("careTimeLine", () => {
+  it("formata o tempo estimado", () => {
+    expect(careTimeLine("lotado", "upa")).toBe("Tempo estimado de atendimento: cerca de 3 h");
+    expect(careTimeLine("tranquilo", "usf")).toBe("Tempo estimado de atendimento: cerca de 25 min");
   });
 });

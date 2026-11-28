@@ -185,7 +185,7 @@ function UnitRow(props: { index: number; unit: MapUnit; active: boolean; onSelec
             <MapPin aria-hidden="true" className="mt-1 size-4 shrink-0" />
             {u.endereco} · {u.bairro}
           </span>
-          <OccupancyLine occupancy={occupancy.get(u.id)} />
+          <OccupancyLine occupancy={occupancy.get(u.id)} tipo={u.tipo} />
         </span>
       </button>
       {active ? (

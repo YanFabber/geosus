@@ -86,6 +86,56 @@ export function agoLabel(minutos: number): string {
   return m === 0 ? `há ${h} h` : `há ${h} h ${m} min`;
 }
 
+function durationLabel(minutos: number): string {
+  const h = Math.floor(minutos / 60);
+  const m = minutos % 60;
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+}
+
+// Simulação: no produto, este tempo viria de visitas anônimas (chegada e saída) cruzadas com a lotação da hora.
+const CARE_MIN: Record<"usf" | "upa" | "hospital", Record<Lotacao, number>> = {
+  usf: { tranquilo: 25, moderado: 50, lotado: 90 },
+  upa: { tranquilo: 40, moderado: 90, lotado: 180 },
+  hospital: { tranquilo: 60, moderado: 120, lotado: 240 },
+};
+
+/** Ex.: careTimeLine("lotado", "upa") -> "Tempo estimado de atendimento: cerca de 3 h". Sempre simulado no MVP. */
+export function careTimeLine(nivel: Lotacao, tipo: keyof typeof CARE_MIN): string {
+  return `Tempo estimado de atendimento: cerca de ${durationLabel(CARE_MIN[tipo][nivel])}`;
+}
+
+/** Desvio máximo aceito para trocar a unidade mais próxima por uma menos cheia. */
+export const MAX_DETOUR_KM = 5;
+const RANK: Record<Lotacao, number> = { tranquilo: 0, moderado: 1, lotado: 2 };
+
+interface Rankable {
+  unidade: { id: string };
+  distanciaKm: number;
+  abertaAgora: boolean;
+}
+
+/**
+ * Põe na frente a alternativa aberta e menos cheia, se ficar até MAX_DETOUR_KM mais longe que a primeira.
+ * Sem lotação conhecida nas duas, a ordem por distância não muda. Devolve o id promovido, ou null.
+ */
+export function preferLessCrowded<T extends Rankable>(
+  cards: readonly T[],
+  levelOf: (unitId: string) => Lotacao | null,
+): { cards: T[]; promovida: string | null } {
+  const [first, ...rest] = cards;
+  const base = first ? levelOf(first.unidade.id) : null;
+  if (!first || base === null) return { cards: [...cards], promovida: null };
+  const better = rest.find((c) => {
+    const nivel = levelOf(c.unidade.id);
+    return (
+      c.abertaAgora && nivel !== null && RANK[nivel] < RANK[base] && c.distanciaKm - first.distanciaKm <= MAX_DETOUR_KM
+    );
+  });
+  if (!better) return { cards: [...cards], promovida: null };
+  return { cards: [better, first, ...rest.filter((c) => c !== better)], promovida: better.unidade.id };
+}
+
 export const NO_OCCUPANCY_LINE = "Lotação: sem informação recente da unidade";
 
 /** Ex.: "Lotação: Lotado · informado pela unidade há 40 min". */
