@@ -201,19 +201,20 @@ export async function lookupUnits(
  * Devolve null quando a rota não existe (o chamador usa os dados de exemplo). Lança UnitsLoadError em falha.
  */
 export async function lookupCatalog(
-  origem: Origem,
+  origem: Origem | null,
   fetchImpl: Fetcher = fetch,
   agora: Date = new Date(),
 ): Promise<Array<{ unidade: Unidade; distanciaKm: number }> | null> {
   const [place, res] = await Promise.all([
-    resolvePlace(origem, "upa", fetchImpl),
+    origem ? resolvePlace(origem, "upa", fetchImpl) : null,
     request("/api/units", {}, UNITS_TIMEOUT_MS, fetchImpl),
   ]);
   if (isMissingRoute(res)) return null;
   const body: unknown = res.ok ? await readJson(res) : null;
   const raw = body && typeof body === "object" ? (body as { unidades?: unknown }).unidades : null;
   if (!Array.isArray(raw)) throw new UnitsLoadError(`status ${res.status}, formato inesperado`);
-  const from = originCoords(origem, place.coords);
+  // Sem local escolhido, o mapa mostra a cidade inteira e a distância fica sem cálculo.
+  const from = origem && place ? originCoords(origem, place.coords) : null;
   return (raw as UnidadeBackend[])
     .flatMap((u) => {
       const servico = Array.isArray(u?.ofertas) ? u.ofertas[0]?.servico : undefined;

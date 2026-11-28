@@ -21,25 +21,26 @@ const TIPO_LABEL: Record<TipoUnidade, string> = { usf: "USF", upa: "UPA", hospit
 
 type Loaded = { key: string; units: MapUnit[]; mock: boolean; failed: boolean };
 
-function origemKey(origem: Origem): string {
+function origemKey(origem: Origem | null): string {
+  if (!origem) return "cidade";
   return origem.tipo === "gps" ? `gps:${origem.lat},${origem.lng}` : `bairro:${origem.bairro}`;
 }
 
-/** Aba Mapa: unidades perto do local escolhido, com filtro por tipo. O local é o mesmo do chat. */
+/** Aba Mapa: todas as unidades de João Pessoa, com filtro por tipo e por bairro. O local (opcional) dá a distância. */
 export function MapaView() {
   const ready = useClientReady();
   const flow = useFlowState();
   const origem = flow?.origem ?? null;
-  const key = origem ? origemKey(origem) : null;
+  const key = origemKey(origem);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [filter, setFilter] = useState<MapFilter>("todas");
+  const [bairro, setBairro] = useState("");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!origem || !key) return;
     let cancelled = false;
-    const fromExamples = () => Promise.allSettled(SERVICOS.map((s) => lookupUnits(s, origem)));
+    const fromExamples = () => Promise.allSettled(origem ? SERVICOS.map((s) => lookupUnits(s, origem)) : []);
     lookupCatalog(origem)
       .then(async (catalog) => {
         if (catalog) {
@@ -67,7 +68,14 @@ export function MapaView() {
   }, [key]);
 
   const current = loaded && loaded.key === key ? loaded : null;
-  const visible = useMemo(() => filterUnits(current?.units ?? [], filter), [current, filter]);
+  const bairros = useMemo(
+    () => [...new Set((current?.units ?? []).map((u) => u.unidade.bairro))].sort((a, b) => a.localeCompare(b, "pt-BR")),
+    [current],
+  );
+  const visible = useMemo(
+    () => filterUnits(current?.units ?? [], filter).filter((u) => !bairro || u.unidade.bairro === bairro),
+    [current, filter, bairro],
+  );
   const active = visible.find((u) => u.unidade.id === activeId) ?? null;
   const detail = visible.find((u) => u.unidade.id === detailId) ?? null;
   const openDetail = (id: string) => {
@@ -84,11 +92,9 @@ export function MapaView() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold text-ink">Unidades perto de você</h1>
-      <LocationPicker value={origem} onChange={changeOrigem} variant={origem ? "compact" : "full"} />
+      <h1 className="text-2xl font-semibold text-ink">Unidades de saúde em João Pessoa</h1>
 
-      {origem ? (
-        <>
+      <>
           {current?.mock ? <DemoBanner kind="mock" /> : null}
           <div role="group" aria-label="Filtrar por tipo de unidade" className="flex gap-1.5">
             {MAP_FILTERS.map((f) => (
@@ -114,6 +120,22 @@ export function MapaView() {
               </button>
             ))}
           </div>
+          <label className="block text-base font-medium text-ink">
+            Bairro da unidade
+            <select
+              value={bairro}
+              onChange={(e) => {
+                setBairro(e.target.value);
+                setActiveId(null);
+              }}
+              className="mt-1 block min-h-12 w-full rounded-xl border-[1.5px] border-line bg-card px-3 text-base text-ink"
+            >
+              <option value="">Todos os bairros</option>
+              {bairros.map((b) => (
+                <option key={b} value={b}>{b}</option>
+              ))}
+            </select>
+          </label>
 
           {!current ? (
             <p role="status" className="py-8 text-center text-base text-meta">
@@ -125,7 +147,7 @@ export function MapaView() {
             </p>
           ) : visible.length === 0 ? (
             <p className="rounded-2xl border border-divider bg-card p-4 text-base text-ink">
-              Nenhuma unidade deste tipo encontrada perto deste local.
+              Nenhuma unidade encontrada com estes filtros.
             </p>
           ) : (
             <>
@@ -138,8 +160,8 @@ export function MapaView() {
                   name: u.unidade.nome,
                   color: CATEGORY_COLOR[u.unidade.tipo],
                 }))}
-                origin={origem.tipo === "gps" ? { lat: origem.lat, lng: origem.lng, tipo: "gps", label: "Você está aqui" } : null}
-                fitOrigin={origem.tipo === "gps" ? { lat: origem.lat, lng: origem.lng } : null}
+                origin={origem?.tipo === "gps" ? { lat: origem.lat, lng: origem.lng, tipo: "gps", label: "Você está aqui" } : null}
+                fitOrigin={origem?.tipo === "gps" && !bairro ? { lat: origem.lat, lng: origem.lng } : null}
                 activeId={active?.unidade.id ?? visible[0].unidade.id}
                 overview={active === null}
                 fitRevision={0}
@@ -163,8 +185,9 @@ export function MapaView() {
               </ul>
             </>
           )}
-        </>
-      ) : null}
+      </>
+
+      <LocationPicker value={origem} onChange={changeOrigem} variant={origem ? "compact" : "full"} />
 
       <a
         href="tel:192"
@@ -204,7 +227,8 @@ function UnitRow(props: { index: number; unit: MapUnit; active: boolean; onSelec
         </span>
         <span className="min-w-0">
           <span className="block text-small font-medium text-meta">
-            {TIPO_LABEL[u.tipo]} · {openingLine(u, isOpenNow(u, agora), agora)} · {formatDistance(unit.distanciaKm)}
+            {TIPO_LABEL[u.tipo]} · {openingLine(u, isOpenNow(u, agora), agora)}
+            {Number.isFinite(unit.distanciaKm) ? ` · ${formatDistance(unit.distanciaKm)}` : ""}
           </span>
           <span className="block text-lg leading-snug font-semibold text-ink">{u.nome}</span>
           <span className="flex items-start gap-1 text-base text-ink">

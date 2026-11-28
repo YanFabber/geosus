@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Copy, FlaskConical, Navigation } from "lucide-react";
 import { PrimaryButton } from "@/components/base/PrimaryButton";
 import { OccupancyBadge } from "@/components/occupancy/OccupancyBadge";
+import { MovementToday } from "@/components/occupancy/MovementToday";
 import { OccupancyLine } from "@/components/occupancy/OccupancyLine";
 import { useOccupancy } from "@/components/occupancy/useOccupancy";
 import type { Unidade } from "@/lib/ui/contracts";
@@ -131,6 +132,7 @@ export function UnitCard(props: UnitCardProps) {
           <OccupancyLine occupancy={occupancy} tipo={unidade.tipo} />
         </div>
       ) : null}
+      {props.showOccupancy ? <MovementToday unitId={unidade.id} tipo={unidade.tipo} /> : null}
       <p className="flex items-start gap-2 text-small text-meta">
         <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ok" />
         <span>

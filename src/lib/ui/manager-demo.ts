@@ -35,3 +35,13 @@ export function unitDemand(unitId: string): UnitDemand {
     pico: porHora.findIndex((h) => h.pessoas === max),
   };
 }
+
+const STAY_BASE_MIN = { usf: 45, upa: 95, hospital: 140 } as const;
+
+/**
+ * Tempo médio de permanência simulado (da chegada à saída), em minutos, estável por unidade.
+ * No produto, viria de visitas anônimas. Ex.: averageStayMin("upa-oceania:upa", "upa") -> entre 95 e 120.
+ */
+export function averageStayMin(unitId: string, tipo: keyof typeof STAY_BASE_MIN): number {
+  return STAY_BASE_MIN[tipo] + (hash(unitId.split(":")[0]) % 6) * 5;
+}

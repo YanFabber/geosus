@@ -1,17 +1,15 @@
 "use client";
 
-import { FlaskConical, MapPin, Navigation } from "lucide-react";
+import { MapPin, Navigation } from "lucide-react";
 import { BottomSheet } from "@/components/result/BottomSheet";
 import { OccupancyBadge } from "@/components/occupancy/OccupancyBadge";
+import { MovementToday } from "@/components/occupancy/MovementToday";
 import { OccupancyLine } from "@/components/occupancy/OccupancyLine";
 import { useOccupancy } from "@/components/occupancy/useOccupancy";
 import type { TipoUnidade } from "@/lib/ui/contracts";
-import { unitDemand } from "@/lib/ui/manager-demo";
 import type { MapUnit } from "@/lib/ui/map-units";
 import { directionsUrl } from "@/lib/ui/maps-url";
-import { SIMULATION_LABEL } from "@/lib/ui/queue-display";
 import { formatDistance, isOpenNow, openingLine } from "@/lib/ui/result-copy";
-import { cn } from "@/lib/utils";
 
 const TIPO_LABEL: Record<TipoUnidade, string> = { usf: "USF", upa: "UPA", hospital: "Hospital" };
 
@@ -28,8 +26,6 @@ function UnitDetailBody({ unit }: { unit: MapUnit }) {
   const u = unit.unidade;
   const occupancy = useOccupancy().get(u.id);
   const agora = new Date();
-  const demand = unitDemand(u.id);
-  const max = Math.max(...demand.porHora.map((h) => h.pessoas));
 
   return (
     <>
@@ -44,7 +40,8 @@ function UnitDetailBody({ unit }: { unit: MapUnit }) {
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
           <p className="min-w-0 text-small text-meta">
-            {TIPO_LABEL[u.tipo]} · {openingLine(u, isOpenNow(u, agora), agora)} · {formatDistance(unit.distanciaKm)}
+            {TIPO_LABEL[u.tipo]} · {openingLine(u, isOpenNow(u, agora), agora)}
+            {Number.isFinite(unit.distanciaKm) ? ` · ${formatDistance(unit.distanciaKm)}` : ""}
           </p>
           <OccupancyBadge occupancy={occupancy} />
         </div>
@@ -54,33 +51,7 @@ function UnitDetailBody({ unit }: { unit: MapUnit }) {
         </p>
         <OccupancyLine occupancy={occupancy} tipo={u.tipo} />
 
-        <div className="rounded-xl bg-surface p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-semibold text-ink">Movimento hoje</h3>
-            <span className="inline-flex items-center gap-1 rounded-full bg-warn-bg px-2 py-0.5 text-small font-medium text-warn">
-              <FlaskConical aria-hidden="true" className="size-3.5" />
-              {SIMULATION_LABEL}
-            </span>
-          </div>
-          <div aria-hidden="true" className="mt-3 flex h-20 items-end gap-2">
-            {demand.porHora.map((h, i) => (
-              <span
-                key={h.hora}
-                className={cn("flex-1 rounded-t-md", i === demand.pico ? "bg-alarm" : "bg-line/50")}
-                style={{ height: `${Math.max(8, Math.round((h.pessoas / max) * 100))}%` }}
-              />
-            ))}
-          </div>
-          <div aria-hidden="true" className="mt-1 flex gap-2 text-small text-meta">
-            {demand.porHora.map((h) => (
-              <span key={h.hora} className="flex-1 text-center">{h.hora}</span>
-            ))}
-          </div>
-          <p className="mt-2 text-small text-meta">
-            Mais movimento por volta das {demand.porHora[demand.pico].hora}. {demand.orientacoes} pessoas orientadas pelo
-            GeoSUS para esta unidade hoje.
-          </p>
-        </div>
+        <MovementToday unitId={u.id} tipo={u.tipo} />
 
         <a
           href={directionsUrl(u.lat, u.lng)}
