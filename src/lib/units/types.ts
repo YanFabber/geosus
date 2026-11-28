@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { AgregadoFila, Category } from "../queue/types";
 
 export const tipoUnidade = z.enum(["usf", "upa", "hospital", "caps"]);
 export const servicoBusca = z.enum([
@@ -48,9 +49,22 @@ export type UnidadeMapa = Omit<Unidade, "pendencia"> & {
 };
 export type CatalogoResponse = { unidades: UnidadeMapa[] };
 
+export type MovimentoRecente = {
+  ofertaId: string;
+  fonte: "relatos_usuarios";
+  agregado: AgregadoFila & { estado: "recente"; categoria: Category };
+};
+
+export type CandidatoBusca = {
+  unidade: UnidadeMapa;
+  distanciaKm: number | null;
+  movimentoRecente: MovimentoRecente | null;
+};
+
 export type BuscaOfertasResponse = {
   motivo: "ofertas_elegiveis" | "fluxo_alarme" | "bairro_necessario" | "sem_oferta_confirmada";
   limiteDestaques: 2;
-  candidatos: { unidade: UnidadeMapa; distanciaKm: number | null }[];
+  criterioOrdenacao: "movimento_recente" | "proximidade" | "sem_dados_para_ordenar";
+  candidatos: CandidatoBusca[];
   confirmacaoTerritorial?: { titulo: string; mensagem: string; url: string };
 };

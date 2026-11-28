@@ -1,8 +1,8 @@
 import "server-only";
 import { supabase } from "../supabase/server";
 import { memoryQueue } from "./memory";
-import { historyWindowMs, queueSnapshot } from "./rule";
-import type { QueueReport, ReportInput, WriteResult } from "./types";
+import { aggregateRecent, historyWindowMs, queueSnapshot, recentWindowMs } from "./rule";
+import type { Category, QueueReport, ReportInput, WriteResult } from "./types";
 
 export const simulacao = !supabase || process.env.DEMO_MODE === "true" || !process.env.GROQ_API_KEY;
 
@@ -55,6 +55,38 @@ export async function readQueue(ofertaId: string, now: Date) {
     if (data.length < pageSize) break;
   }
   return queueSnapshot(reports, now, simulacao);
+}
+
+export async function readRecentMovements(offerIds: string[], now: Date) {
+  const ids = [...new Set(offerIds)];
+  const votes = new Map<string, { categoria: Category }[]>(ids.map((id) => [id, []]));
+  if (supabase && ids.length > 0) {
+    const start = new Date(now.getTime() - recentWindowMs).toISOString();
+    const signal = AbortSignal.timeout(2500);
+    const pageSize = 250;
+
+    for (let offset = 0; ; offset += pageSize) {
+      const { data, error } = await supabase.from("queue_reports")
+        .select("oferta_id,categoria")
+        .in("oferta_id", ids)
+        .eq("simulado", simulacao)
+        .gt("criado_em", start)
+        .lte("criado_em", now.toISOString())
+        .order("criado_em")
+        .order("id")
+        .range(offset, offset + pageSize - 1)
+        .abortSignal(signal);
+      if (error) throw error;
+      for (const vote of data) votes.get(vote.oferta_id)?.push(vote);
+      if (data.length < pageSize) break;
+    }
+  } else if (ids.length > 0) {
+    for (const vote of memoryQueue.recentVotes(ids, now)) {
+      votes.get(vote.ofertaId)?.push(vote);
+    }
+  }
+
+  return new Map([...votes.entries()].map(([id, recent]) => [id, aggregateRecent(recent, now, simulacao)]));
 }
 
 export async function recordQueueReport(input: ReportInput, now: Date): Promise<WriteResult> {

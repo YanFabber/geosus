@@ -21,3 +21,5 @@ Formato: data/hora · decisão · por quê · alternativa descartada.
 16. **28/11 · Catálogo por unidade e oferta.** Natureza jurídica na unidade. Vínculo SUS, acesso, território e horário por oferta. A busca filtra ofertas confirmadas e o mapa pode exibir dados pendentes.
 17. **28/11 · Relato no pino aparece imediatamente.** O agregado é recente com pelo menos 4 votos em 30 min e maioria estrita. Com amostra recente insuficiente, o histórico exige pelo menos 8 votos em 3 datas. Um relato pode informar situação de atendimento e tempo aproximado na unidade. Reenvio e atualização preservam o voto original.
 18. **28/11 · Bairro opcional e GPS local ao navegador.** A busca por oferta retorna candidatos e até duas unidades são destacadas no cliente. O servidor calcula distância aproximada quando dispõe do centróide do bairro.
+
+19. **28/11 · Movimento decide entre destinos elegíveis quando há dados recentes comparáveis.** A origem inicial é o relato de usuários por oferta, com distância no desempate e quando falta amostra suficiente. O histórico continua no cartão. Dados oficiais da Secretaria poderão ser adicionados quando houver acesso.

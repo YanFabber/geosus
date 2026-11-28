@@ -44,7 +44,9 @@ Retorna `{ unidades: [...] }`. Cada unidade tem `id`, `nome`, `tipo`, `naturezaJ
 ### `GET /api/units/recommendations?servico=upa&bairroId=bancarios`
 Aceita `usf`, `upa`, `hospital`, `trauma`, `pediatria`, `maternidade`, `caps` e `samu`. Considera somente ofertas SUS verificadas, abertas e compatíveis com o acesso. USF exige cobertura confirmada para o bairro.
 
-Retorna `{ motivo, limiteDestaques: 2, candidatos: [{ unidade, distanciaKm }] }`. Cada unidade inclui somente suas ofertas elegíveis. Com bairro válido, `distanciaKm` é aproximada a partir do centróide. Sem bairro, vem `null` e o navegador pode calcular a distância com o GPS consentido. O cliente destaca até duas unidades. Busca válida sem oferta retorna 200 com candidatos vazios e um motivo: `bairro_necessario`, `sem_oferta_confirmada` ou `fluxo_alarme` para `samu`. Filtros inválidos retornam 400. Para `usf` com bairro informado e sem oferta confirmada, a resposta inclui `confirmacaoTerritorial: { titulo, mensagem, url }` com a orientação oficial da Prefeitura.
+Retorna `{ motivo, limiteDestaques: 2, criterioOrdenacao, candidatos: [{ unidade, distanciaKm, movimentoRecente }] }`. Cada unidade inclui somente suas ofertas elegíveis. Com bairro válido, `distanciaKm` é aproximada a partir do centróide. Sem bairro, vem `null` e o navegador pode calcular a distância com o GPS consentido. O cliente destaca até duas unidades. Busca válida sem oferta retorna 200 com candidatos vazios e um motivo: `bairro_necessario`, `sem_oferta_confirmada` ou `fluxo_alarme` para `samu`. Filtros inválidos retornam 400. Para `usf` com bairro informado e sem oferta confirmada, a resposta inclui `confirmacaoTerritorial: { titulo, mensagem, url }` com a orientação oficial da Prefeitura.
+
+`movimentoRecente` é `null` ou `{ ofertaId, fonte: "relatos_usuarios", agregado }`. Quando pelo menos duas unidades elegíveis têm categorias recentes diferentes, `criterioOrdenacao` é `movimento_recente`. As opções com amostra ficam em ordem de movimento, com distância no desempate. As opções sem amostra aparecem a seguir, mantendo a ordem por distância. Se a comparação não for possível, a ordem usa `proximidade` quando há distância ou `sem_dados_para_ordenar` quando o cliente ainda precisa determinar a distância. O serviço `samu` segue para o alarme, sem consulta da fila.
 
 ### `GET /api/queue?ofertaId=…`
 Retorna `{ agregado, relatos }`. O agregado inclui `estado` (`recente`, `historico`, `indisponivel`), `categoria` (ou `null`), `amostra`, `janela` (`ultimos_30_min` ou `mesma_faixa_8_semanas`), `atualizadoEm` e `simulacao`. O feed inclui até 20 relatos dos últimos 30 minutos, cada um com `id`, `ofertaId`, `apelido`, `categoria`, `statusAtendimento`, `tempoNaUnidade`, `criadoEm` e `statusAtualizadoEm`. Horários estão em ISO 8601. Oferta desconhecida retorna 404.
@@ -80,11 +82,11 @@ A fundação do frontend na master (`0e733b3`) usa o contrato anterior. Para con
 
 | Operação | Contrato atual |
 |---|---|
-| Destinos sugeridos | Usar `GET /api/units/recommendations` com `servico` e `bairroId` opcional. O navegador mantém o GPS e pode usar `haversineKm` de `src/lib/geo/haversine.ts`. Uma lista vazia com status 200 representa busca sem oferta. |
+| Destinos sugeridos | Usar `GET /api/units/recommendations` com `servico` e `bairroId` opcional. O navegador mantém o GPS. Se calcular distâncias com `haversineKm`, pode reaplicar `orderCandidates` de `src/lib/units/rank.ts` para preservar a prioridade do movimento. Uma lista vazia com status 200 representa busca sem oferta. |
 | Consulta de movimento | Usar o ID de `unidade.ofertas` em `GET /api/queue?ofertaId=…`. O cartão usa `agregado` para o indicador e `relatos` para o histórico curto do pino. |
 | Publicação e atualização | Enviar o hash do identificador local com uma chave UUID por tentativa, reutilizada em reenvios. Atualizar o mesmo relato com `PATCH` para preservar o voto. |
 
-O cliente pode importar apenas os tipos de resposta de `src/lib/units/types.ts` (`BairrosResponse`, `CatalogoResponse`, `BuscaOfertasResponse`) e `src/lib/queue/types.ts` (`ConsultaFilaResponse`, `MutacaoFilaResponse`) com `import type`. O fluxo de alarme segue direto para 192. Movimento é um dado informativo após a seleção por oferta.
+O cliente pode importar apenas os tipos de resposta de `src/lib/units/types.ts` (`BairrosResponse`, `CatalogoResponse`, `BuscaOfertasResponse`) e `src/lib/queue/types.ts` (`ConsultaFilaResponse`, `MutacaoFilaResponse`) com `import type`. O fluxo de alarme segue direto para 192. A ordenação usa somente o movimento recente das ofertas já elegíveis.
 
 ## Schema Zod da saída da IA (triagem) — Groq strict mode
 Strict mode da Groq (`openai/gpt-oss-120b`) exige **todos os campos `required`** e `additionalProperties: false`; por isso: objeto único, campos ausentes como `null` (não `.optional()`), sem união na raiz. O servidor converte para `TriageResponse` depois.

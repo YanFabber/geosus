@@ -5,13 +5,27 @@ export const recentWindowMs = 30 * 60 * 1000;
 // Include the entire two-hour slot on the earliest matching day.
 export const historyWindowMs = (8 * 7 * 24 + 2) * 60 * 60 * 1000;
 
-function majority(reports: QueueReport[]): Category | null {
+type Vote = Pick<QueueReport, "categoria">;
+
+function majority(reports: Vote[]): Category | null {
   const counts: Record<Category, number> = { pouca_gente: 0, normal: 0, muito_cheia: 0 };
   for (const report of reports) {
     counts[report.categoria]++;
     if (counts[report.categoria] > reports.length / 2) return report.categoria;
   }
   return null;
+}
+
+export function aggregateRecent(votes: Vote[], now: Date, simulacao: boolean): AgregadoFila {
+  const categoria = votes.length >= 4 ? majority(votes) : null;
+  return {
+    estado: categoria ? "recente" : "indisponivel",
+    categoria,
+    amostra: votes.length,
+    janela: "ultimos_30_min",
+    atualizadoEm: now.toISOString(),
+    simulacao,
+  };
 }
 
 export function publicReport(report: QueueReport): RelatoPublico {
@@ -35,15 +49,9 @@ export function queueSnapshot(reports: QueueReport[], now: Date, simulacao: bool
   });
 
   const latest = recent.toSorted((a, b) => b.criadoEm.localeCompare(a.criadoEm) || a.id.localeCompare(b.id));
-  let estado: AgregadoFila["estado"] = "indisponivel";
-  let categoria: Category | null = null;
-  let amostra = recent.length;
-  let janela: AgregadoFila["janela"] = "ultimos_30_min";
+  const agregado = aggregateRecent(recent, now, simulacao);
 
-  if (recent.length >= 4) {
-    categoria = majority(recent);
-    if (categoria) estado = "recente";
-  } else {
+  if (recent.length < 4) {
     const local = recifeTime(now);
     const dates = new Set<string>();
     const historical = reports.filter(({ criadoEm }) => {
@@ -58,15 +66,15 @@ export function queueSnapshot(reports: QueueReport[], now: Date, simulacao: bool
     });
 
     if (historical.length >= 8 && dates.size >= 3) {
-      categoria = majority(historical);
-      janela = "mesma_faixa_8_semanas";
-      amostra = historical.length;
-      if (categoria) estado = "historico";
+      agregado.categoria = majority(historical);
+      agregado.janela = "mesma_faixa_8_semanas";
+      agregado.amostra = historical.length;
+      if (agregado.categoria) agregado.estado = "historico";
     }
   }
 
   return {
-    agregado: { estado, categoria, amostra, janela, atualizadoEm: now.toISOString(), simulacao },
+    agregado,
     relatos: latest.slice(0, 20).map(publicReport),
   };
 }

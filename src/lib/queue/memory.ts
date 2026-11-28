@@ -6,6 +6,16 @@ const scope = globalThis as typeof globalThis & { geoSusDemoReports?: Map<string
 const reports = scope.geoSusDemoReports ??= new Map();
 
 export const memoryQueue = {
+  recentVotes(offerIds: string[], now: Date) {
+    const ids = new Set(offerIds);
+    const end = now.getTime();
+    const start = end - recentWindowMs;
+    return Array.from(reports.values()).filter((report) => {
+      const createdAt = Date.parse(report.criadoEm);
+      return ids.has(report.ofertaId) && createdAt > start && createdAt <= end;
+    });
+  },
+
   list(ofertaId: string, now: Date) {
     const windowStart = now.getTime() - historyWindowMs;
     return Array.from(reports.values()).filter((report) =>

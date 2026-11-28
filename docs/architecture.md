@@ -14,12 +14,12 @@ POST /api/triage  ── redflags (servidor) ──bateu──► {tipo:"alarme"
                  │  pós-checagem: emergencia → alarme; erro → urgente
                  ▼
 GET /api/units/recommendations?servico&bairroId
-   oferta SUS verificada → acesso e território → horário em America/Recife
+   oferta SUS verificada → acesso e território → horário em America/Recife → movimento comparável → distância
         ▼
 /resultado: até duas unidades destacadas, distância, mapa, rota e relatos por oferta
 ```
 
-O mapa explora o catálogo por tipo e bairro em `GET /api/units`. A seleção orientada pelo chat opera somente sobre ofertas confirmadas que aceitam o acesso daquela pessoa. O navegador mantém o GPS e calcula a distância em linha reta. Quando o bairro é informado, a API pode ordenar por distância aproximada ao centróide. Sem oferta confirmada, a API retorna um motivo para o chat tratar. O serviço `samu` segue o fluxo de alarme.
+O mapa explora o catálogo por tipo e bairro em `GET /api/units`. A seleção orientada pelo chat opera somente sobre ofertas confirmadas que aceitam o acesso daquela pessoa. O navegador mantém o GPS e calcula a distância em linha reta. Quando o bairro é informado, a API calcula a distância aproximada ao centróide. Entre ofertas elegíveis, movimento recente comparável determina o destaque e a distância desempata. Sem oferta confirmada, a API retorna um motivo para o chat tratar. O serviço `samu` segue o fluxo de alarme.
 
 ## Componentes
 - **Cliente (Next.js/React)**: estado do fluxo em memória (React state + `sessionStorage` só para sobreviver a refresh; apagado ao concluir). Nada da conversa vai pra banco.

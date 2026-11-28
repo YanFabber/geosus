@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { recifeTime } from "../src/lib/geo/recife";
-import { findNeighborhood, units } from "../src/lib/units/catalog";
+import { aggregateRecent } from "../src/lib/queue/rule";
+import type { Category } from "../src/lib/queue/types";
+import { bestRecentMovement, orderCandidates } from "../src/lib/units/rank";
+import { findNeighborhood, unitCard, units } from "../src/lib/units/catalog";
 import { eligibleOffers, isOpen } from "../src/lib/units/select";
-import type { Horario, Unidade } from "../src/lib/units/types";
+import type { CandidatoBusca, Horario, Unidade } from "../src/lib/units/types";
 
 describe("busca de ofertas", () => {
   const monday = new Date("2026-11-30T13:30:00Z");
@@ -46,5 +49,53 @@ describe("busca de ofertas", () => {
     expect(isOpen(schedule, recifeTime(new Date("2026-11-30T14:00:00Z")))).toBe(false);
     expect(isOpen(schedule, recifeTime(new Date("2026-12-01T04:59:00Z")))).toBe(true);
     expect(isOpen(schedule, recifeTime(new Date("2026-12-01T05:00:00Z")))).toBe(false);
+  });
+});
+
+describe("ordenação por movimento", () => {
+  const now = new Date("2026-11-28T14:30:00Z");
+
+  function candidate(index: number, distanciaKm: number | null, categoria?: Category): CandidatoBusca {
+    const unidade = unitCard(units[index]);
+    const offers = unidade.ofertas;
+    const movements = new Map(categoria ? offers.map(({ id }) => [
+      id,
+      aggregateRecent(Array.from({ length: 4 }, () => ({ categoria })), now, true),
+    ] as const) : []);
+    return { unidade, distanciaKm, movimentoRecente: bestRecentMovement(offers, movements) };
+  }
+
+  it("põe a oferta menos movimentada antes da mais próxima e mantém dados faltantes disponíveis", () => {
+    const near = candidate(0, 1, "muito_cheia");
+    const far = candidate(1, 4, "normal");
+    const unknown = candidate(2, 0.5);
+    expect(orderCandidates([near, unknown, far])).toEqual({
+      criterioOrdenacao: "movimento_recente",
+      candidatos: [far, near, unknown],
+    });
+  });
+
+  it("usa distância com categorias iguais ou só uma oferta com amostra suficiente", () => {
+    const near = candidate(0, 1);
+    const far = candidate(1, 4, "pouca_gente");
+    expect(orderCandidates([far, near])).toEqual({
+      criterioOrdenacao: "proximidade",
+      candidatos: [near, far],
+    });
+    const same = candidate(2, 2, "pouca_gente");
+    expect(orderCandidates([far, same]).candidatos).toEqual([same, far]);
+  });
+
+  it("considera apenas o movimento recente da própria oferta", () => {
+    const report = aggregateRecent(Array.from({ length: 4 }, () => ({ categoria: "normal" })), now, true);
+    const current = units[0].ofertas[0];
+    const other = units[1].ofertas[0];
+    expect(bestRecentMovement([current], new Map([[other.id, report]]))).toBeNull();
+    expect(bestRecentMovement([current], new Map([[current.id, { ...report, estado: "historico" }]]))).toBeNull();
+    expect(bestRecentMovement([current], new Map([[current.id, report]]))).toMatchObject({
+      ofertaId: current.id,
+      fonte: "relatos_usuarios",
+      agregado: { estado: "recente", categoria: "normal", simulacao: true },
+    });
   });
 });

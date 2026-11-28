@@ -19,7 +19,7 @@ Regra: cada um trabalha em arquivos próprios (ver AGENTS.md › Pastas). Todo c
 
 ## 11:20–13:00 — Funcionalidade real
 - **A**: mapa Leaflet (dynamic import, ssr:false) + "Como chegar"; PWA (manifest, ícones, standalone); estados de loading/erro.
-- **B**: consulta, publicação e atualização do relato no pino, agregação da fila, limite de 30 min e idempotência concluídos. Preparar cenário de dados simulados para a demo integrada.
+- **B**: consulta, publicação e atualização do relato no pino, agregação da fila, limite de 30 min e idempotência concluídos. A busca por oferta prioriza movimento recente comparável. Preparar cenário de dados simulados para a demo integrada.
 - **C**: prompt final + 3 perguntas; pós-checagem (emergencia→alarme, falha→urgente); `/api/summary` + template DEMO; rodar os 10 casos contra a IA real e ajustar prompt.
 - **D**: documento do projeto (rascunho), roteiro da demo ensaiado 1x, lista de perguntas dos jurados.
 
