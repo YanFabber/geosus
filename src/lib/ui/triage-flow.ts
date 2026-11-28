@@ -59,3 +59,8 @@ export async function evaluateTriage(
     route: nextRoute(value),
   };
 }
+
+/** O último passo veio de dados de exemplo (rota ainda sem resposta): a tela precisa avisar. */
+export function isMockStep(flow: Pick<FlowState, "source"> | null): boolean {
+  return flow?.source === "mock";
+}

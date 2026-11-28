@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { useRouter } from "next/navigation";
+import { DemoBanner } from "@/components/base/DemoBanner";
 import { DecisionFooter } from "@/components/base/DecisionFooter";
 import { LoadingState } from "@/components/base/LoadingState";
 import { OptionButton } from "@/components/base/OptionButton";
@@ -11,7 +12,7 @@ import { postTriage } from "@/lib/ui/api-client";
 import type { FlowState, TriagePergunta } from "@/lib/ui/contracts";
 import { sessionFlowStorage, useClientReady, useFlowState, writeFlow } from "@/lib/ui/flow-store";
 import { withUnsureOption } from "@/lib/ui/options";
-import { evaluateTriage } from "@/lib/ui/triage-flow";
+import { evaluateTriage, isMockStep } from "@/lib/ui/triage-flow";
 
 const MAX_QUESTIONS = 3;
 const MAX_ANSWER_CHARS = 300;
@@ -70,6 +71,11 @@ function QuestionView({ flow, pergunta }: QuestionViewProps) {
 
   return (
     <div>
+      {isMockStep(flow) ? (
+        <div className="-mx-4 -mt-3 mb-3">
+          <DemoBanner kind="mock" />
+        </div>
+      ) : null}
       <p className="text-small font-medium text-meta">Pergunta {number} de até {MAX_QUESTIONS}</p>
       <h1 ref={headingRef} tabIndex={-1} className="mb-6 mt-2 text-2xl font-semibold text-ink outline-none">{pergunta.pergunta}</h1>
       <div className="space-y-3">
