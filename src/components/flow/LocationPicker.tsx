@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { type RefObject, useEffect, useId, useRef, useState } from "react";
 import { LocateFixed, MapPin } from "lucide-react";
 import { BAIRROS } from "@/lib/ui/bairros";
 import type { Origem } from "@/lib/ui/contracts";
@@ -30,13 +30,24 @@ export function LocationPicker({ value, onChange, variant }: LocationPickerProps
   const [mode, setMode] = useState<Mode>("idle");
   const [message, setMessage] = useState("");
   const selectRef = useRef<HTMLSelectElement>(null);
+  const gpsButtonRef = useRef<HTMLButtonElement>(null);
+  const changeButtonRef = useRef<HTMLButtonElement>(null);
+  const movedByUser = useRef(false);
   const selectId = useId();
 
   useEffect(() => {
     if (mode === "bairro") selectRef.current?.focus();
   }, [mode]);
 
+  // Ao alternar entre "escolher" e "Perto de: …" o botão focado some; sem isto o foco cai no <body> (WCAG 2.4.3).
+  useEffect(() => {
+    if (!movedByUser.current) return;
+    movedByUser.current = false;
+    (editing ? gpsButtonRef : changeButtonRef).current?.focus();
+  }, [editing, value]);
+
   function choose(origem: Origem) {
+    movedByUser.current = true;
     onChange(origem);
     setEditing(false);
     setMode("idle");
@@ -52,10 +63,17 @@ export function LocationPicker({ value, onChange, variant }: LocationPickerProps
     setMode("bairro");
   }
 
-  if (value && !editing) return <CurrentOrigin value={value} onChangeRequest={() => setEditing(true)} />;
+  function startEditing() {
+    movedByUser.current = true;
+    setEditing(true);
+  }
+
+  if (value && !editing) {
+    return <CurrentOrigin value={value} onChangeRequest={startEditing} buttonRef={changeButtonRef} />;
+  }
 
   return (
-    <section aria-labelledby={`${selectId}-titulo`} className="space-y-2">
+    <section aria-labelledby={`${selectId}-titulo`} className="space-y-1.5">
       <h2
         id={`${selectId}-titulo`}
         className={variant === "full" ? "text-lg font-semibold text-ink" : "text-base font-medium text-ink"}
@@ -65,7 +83,13 @@ export function LocationPicker({ value, onChange, variant }: LocationPickerProps
       {variant === "full" ? (
         <p className="text-base text-ink">Assim achamos a unidade aberta mais perto de você.</p>
       ) : null}
-      <button type="button" onClick={useGps} disabled={mode === "locating"} className={SECONDARY_BUTTON}>
+      <button
+        ref={gpsButtonRef}
+        type="button"
+        onClick={useGps}
+        disabled={mode === "locating"}
+        className={SECONDARY_BUTTON}
+      >
         <LocateFixed aria-hidden="true" className="size-5" />
         Usar minha localização
       </button>
@@ -103,13 +127,20 @@ export function LocationPicker({ value, onChange, variant }: LocationPickerProps
   );
 }
 
-function CurrentOrigin({ value, onChangeRequest }: { value: Origem; onChangeRequest: () => void }) {
+interface CurrentOriginProps {
+  value: Origem;
+  onChangeRequest: () => void;
+  buttonRef: RefObject<HTMLButtonElement | null>;
+}
+
+function CurrentOrigin({ value, onChangeRequest, buttonRef }: CurrentOriginProps) {
   return (
     <p className="flex min-h-12 items-center justify-between gap-3 text-base text-ink">
       <span>
         Perto de: <strong className="font-semibold">{describeOrigem(value)}</strong>
       </span>
       <button
+        ref={buttonRef}
         type="button"
         onClick={onChangeRequest}
         className="min-h-12 shrink-0 px-2 text-base font-semibold text-brand underline underline-offset-4"

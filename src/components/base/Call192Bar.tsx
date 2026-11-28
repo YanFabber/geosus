@@ -15,7 +15,9 @@ export function Call192Bar() {
           <Phone aria-hidden="true" className="size-5" />
           Ligar 192
         </a>
-        <p className="mt-1 text-center text-small text-meta">
+        {/* Em tela baixa (zoom de texto/navegador a 200%, celular pequeno) a legenda sai para a barra
+            não comer metade da tela; o botão e o texto "Ligar 192" continuam. Medida em rem acompanha o zoom. */}
+        <p className="mt-1 text-center text-small text-meta [@media(max-height:40rem)]:hidden">
           Para qualquer emergência. A ligação é grátis.
         </p>
       </div>
