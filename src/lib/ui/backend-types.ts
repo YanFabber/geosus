@@ -66,10 +66,13 @@ export interface ConsultaFilaBackend {
   agregado: AgregadoFilaBackend;
 }
 
+export type TempoNaUnidade = "menos_de_30_min" | "30_a_59_min" | "1_a_2_horas" | "2_horas_ou_mais";
+
 export interface RelatoFilaBody {
   ofertaId: string;
   categoria: CategoriaFila;
   statusAtendimento: "atendido";
-  tempoNaUnidade?: "menos_de_30_min" | "30_a_59_min" | "1_a_2_horas" | "2_horas_ou_mais";
+  /** null = a pessoa pulou a pergunta do tempo (o backend aceita null e é o padrão dele). */
+  tempoNaUnidade: TempoNaUnidade | null;
   deviceHash: string;
 }

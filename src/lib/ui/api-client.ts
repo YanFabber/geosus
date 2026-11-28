@@ -6,6 +6,7 @@ import {
   parseBairros,
   parseBusca,
   parseFila,
+  reportAttemptKey,
   resolveBairro,
   toQueueStatus,
   toUnitsLookup,
@@ -226,7 +227,8 @@ function isDefinitive(status: number): boolean {
 }
 
 /**
- * POST /api/queue com `Idempotency-Key`. `r.unitId` é o id da oferta e `r.deviceId` só sai daqui
+ * POST /api/queue com `Idempotency-Key`: um relato só, com o movimento e o tempo até o atendimento
+ * (`r.tempoNaUnidade`, null se a pessoa pulou). `r.unitId` é o id da oferta e `r.deviceId` só sai daqui
  * como SHA-256. 201/200 → ok, 429 → limite, o resto (409, 503, rede) → erro.
  */
 export async function postQueueReport(
@@ -238,8 +240,8 @@ export async function postQueueReport(
   if (!subtle) return "erro"; // crypto.subtle só existe em https/localhost
   try {
     const deviceHash = await sha256Hex(r.deviceId, subtle);
-    const body = buildQueueReportBody(r.unitId, r.nivel, deviceHash);
-    const attempt = `${body.ofertaId}|${body.categoria}|${deviceHash}`;
+    const body = buildQueueReportBody(r.unitId, r.nivel, deviceHash, r.tempoNaUnidade);
+    const attempt = reportAttemptKey(body);
     const res = await request(
       "/api/queue",
       {

@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { OptionButton } from "@/components/base/OptionButton";
 import { postQueueReport } from "@/lib/ui/api-client";
+import type { TempoNaUnidade } from "@/lib/ui/backend-types";
 import type { NivelFila, QueueReportOutcome, ServicoFila } from "@/lib/ui/contracts";
 import { getDeviceId, makeRandomId } from "@/lib/ui/device-id";
-import { queueLevelLabel } from "@/lib/ui/queue-display";
+import { QUEUE_TIME_OPTIONS, queueLevelLabel } from "@/lib/ui/queue-display";
 import { BottomSheet } from "./BottomSheet";
 
 interface QueueReportSheetProps {
@@ -18,6 +19,10 @@ interface QueueReportSheetProps {
 }
 
 const LEVELS: NivelFila[] = ["curta", "media", "longa"];
+
+const LEVEL_DESCRIPTION = "Sua resposta é anônima e ajuda quem vem depois.";
+const TIME_TITLE = "Quanto tempo levou até ser atendido?";
+const TIME_DESCRIPTION = "Resposta opcional. Se não souber, toque em Pular.";
 
 const THANKS = "Obrigado. Sua resposta ajuda outras pessoas.";
 const LIMIT_MESSAGE = "Você já contou sobre esta unidade há pouco. Obrigado!";
@@ -36,18 +41,31 @@ function messageFor(outcome: Exclude<QueueReportOutcome, "ok">): string {
 }
 
 /**
- * Relato de movimento. Só é oferecido depois de a pessoa confirmar que foi atendida
- * (docs/pesquisa-movimento-p2p.md, seção 4.2): é o dado de quem esteve lá.
+ * Relato de movimento em dois passos: como estava a unidade e, opcional, quanto tempo levou até o
+ * atendimento. Nada é enviado no 1º passo: os dois vão juntos num único POST. Só é oferecido depois
+ * de a pessoa confirmar que foi atendida (docs/pesquisa-movimento-p2p.md, seção 4.2): é o dado de quem esteve lá.
  */
 export function QueueReportSheet({ open, onOpenChange, unitId, unitName, servico }: QueueReportSheetProps) {
+  const [nivel, setNivel] = useState<NivelFila | null>(null);
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [wasOpen, setWasOpen] = useState(open);
 
-  async function send(nivel: NivelFila): Promise<void> {
+  // Reabrir a folha volta ao 1º passo. O ajuste é feito ao abrir, durante o render, e não ao fechar:
+  // assim o conteúdo não troca no meio da animação de saída.
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setNivel(null);
+      setMessage(null);
+    }
+  }
+
+  async function send(chosen: NivelFila, tempoNaUnidade: TempoNaUnidade | null): Promise<void> {
     setSending(true);
     setMessage(null);
     const deviceId = getDeviceId(deviceStorage(), () => makeRandomId(crypto));
-    const outcome = await postQueueReport({ unitId, servico, nivel, deviceId });
+    const outcome = await postQueueReport({ unitId, servico, nivel: chosen, tempoNaUnidade, deviceId });
     setSending(false);
     if (outcome === "ok") {
       toast.success(THANKS);
@@ -61,15 +79,14 @@ export function QueueReportSheet({ open, onOpenChange, unitId, unitName, servico
     <BottomSheet
       open={open}
       onOpenChange={onOpenChange}
-      title={`Como estava o movimento em ${unitName}?`}
-      description="Sua resposta é anônima e ajuda quem vem depois."
+      title={nivel ? TIME_TITLE : `Como estava o movimento em ${unitName}?`}
+      description={nivel ? TIME_DESCRIPTION : LEVEL_DESCRIPTION}
     >
-      <div className="space-y-3" aria-busy={sending || undefined}>
-        {LEVELS.map((nivel) => (
-          <OptionButton key={nivel} label={queueLevelLabel(nivel)} disabled={sending} onSelect={() => void send(nivel)} />
-        ))}
-        <OptionButton label="Agora não" disabled={sending} onSelect={() => onOpenChange(false)} />
-      </div>
+      {nivel ? (
+        <TimeStep sending={sending} onAnswer={(tempo) => void send(nivel, tempo)} />
+      ) : (
+        <LevelStep onPick={setNivel} onDismiss={() => onOpenChange(false)} />
+      )}
       <p
         role="status"
         aria-live="polite"
@@ -78,5 +95,56 @@ export function QueueReportSheet({ open, onOpenChange, unitId, unitName, servico
         {message}
       </p>
     </BottomSheet>
+  );
+}
+
+function LevelStep({ onPick, onDismiss }: { onPick: (nivel: NivelFila) => void; onDismiss: () => void }) {
+  return (
+    <div className="space-y-3">
+      {LEVELS.map((nivel) => (
+        <OptionButton key={nivel} label={queueLevelLabel(nivel)} onSelect={() => onPick(nivel)} />
+      ))}
+      <OptionButton label="Agora não" onSelect={onDismiss} />
+    </div>
+  );
+}
+
+interface TimeStepProps {
+  sending: boolean;
+  onAnswer: (tempo: TempoNaUnidade | null) => void;
+}
+
+function TimeStep({ sending, onAnswer }: TimeStepProps) {
+  const groupRef = useRef<HTMLDivElement>(null);
+
+  // O botão tocado no 1º passo sai da tela; sem isto o foco cai fora da folha (WCAG 2.4.3).
+  useEffect(() => groupRef.current?.focus(), []);
+
+  return (
+    <div
+      ref={groupRef}
+      tabIndex={-1}
+      role="group"
+      aria-label={TIME_TITLE}
+      aria-busy={sending || undefined}
+      className="space-y-3 outline-none"
+    >
+      {QUEUE_TIME_OPTIONS.map((option) => (
+        <OptionButton
+          key={option.value}
+          label={option.label}
+          disabled={sending}
+          onSelect={() => onAnswer(option.value)}
+        />
+      ))}
+      <button
+        type="button"
+        disabled={sending}
+        onClick={() => onAnswer(null)}
+        className="flex min-h-12 w-full items-center justify-center text-base font-semibold text-brand underline underline-offset-4 disabled:opacity-60"
+      >
+        Pular
+      </button>
+    </div>
   );
 }

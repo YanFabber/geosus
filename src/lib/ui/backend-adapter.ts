@@ -7,6 +7,7 @@ import type {
   MotivoBusca,
   OfertaBackend,
   RelatoFilaBody,
+  TempoNaUnidade,
   UnidadeBackend,
 } from "./backend-types";
 import type {
@@ -305,9 +306,27 @@ export function toQueueStatus(consulta: ConsultaFilaBackend): QueueStatus {
   return { estado: "recente", nivel, relatos: amostra, simulacao };
 }
 
-/** Corpo do POST /api/queue. Só é enviado depois de "Já fui atendido", por isso `atendido`. */
-export function buildQueueReportBody(ofertaId: string, nivel: NivelFila, deviceHash: string): RelatoFilaBody {
-  return { ofertaId, categoria: CATEGORIA_BY_NIVEL[nivel], statusAtendimento: "atendido", deviceHash };
+/**
+ * Corpo do POST /api/queue: movimento e tempo até o atendimento vão juntos, num relato só.
+ * Só é enviado depois de "Já fui atendido", por isso `atendido`. `tempoNaUnidade` null = pergunta pulada.
+ * Ex.: buildQueueReportBody("upa-1:upa", "media", hash, "30_a_59_min").categoria -> "normal"
+ */
+export function buildQueueReportBody(
+  ofertaId: string,
+  nivel: NivelFila,
+  deviceHash: string,
+  tempoNaUnidade: TempoNaUnidade | null,
+): RelatoFilaBody {
+  return { ofertaId, categoria: CATEGORIA_BY_NIVEL[nivel], statusAtendimento: "atendido", tempoNaUnidade, deviceHash };
+}
+
+/**
+ * Identifica "o mesmo relato" para reaproveitar a chave de idempotência num reenvio. Inclui o tempo:
+ * o backend responde 409 se a mesma chave chegar com corpo diferente.
+ * Ex.: reportAttemptKey(body) -> "upa-1:upa|normal|30_a_59_min|<hash>"
+ */
+export function reportAttemptKey(body: RelatoFilaBody): string {
+  return [body.ofertaId, body.categoria, body.tempoNaUnidade ?? "sem_tempo", body.deviceHash].join("|");
 }
 
 /** 201/200 -> ok; 429 -> limite; 409, 400, 404, 503 e o resto -> erro. */
