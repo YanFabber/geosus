@@ -13,6 +13,7 @@ import { LocationPicker } from "@/components/flow/LocationPicker";
 import { ResultActions } from "./ResultActions";
 import { NeedBairroState } from "./ResultStates";
 import { UnitsSection } from "./UnitsSection";
+import { useLiveLocation } from "./useLiveLocation";
 import { useResultData } from "./useResultData";
 import { WarningSigns } from "./WarningSigns";
 
@@ -38,10 +39,11 @@ export function ResultView() {
 
 function ResultBody({ flow, resultado }: { flow: FlowState; resultado: TriageResultado }) {
   const router = useRouter();
+  const { position, reference, tracking } = useLiveLocation(flow.origem);
   const { data, retry } = useResultData({
     servico: resultado.servico,
     urgencia: resultado.urgencia,
-    origem: flow.origem,
+    origem: reference,
   });
   const summaryRequest = useMemo(
     () => ({ relato: flow.relato, turnos: flow.turnos, urgencia: resultado.urgencia }),
@@ -64,11 +66,13 @@ function ResultBody({ flow, resultado }: { flow: FlowState; resultado: TriageRes
     router.push("/");
   }
 
-  const unitsSection = flow.origem ? (
+  const unitsSection = position && reference ? (
     <UnitsSection
       data={data}
       resultado={resultado}
-      origem={flow.origem}
+      origem={position}
+      origemBusca={reference}
+      tracking={tracking}
       activeId={activeId}
       onActivate={setActiveId}
       onRetry={retry}
@@ -94,7 +98,7 @@ function ResultBody({ flow, resultado }: { flow: FlowState; resultado: TriageRes
           <LocationPicker value={null} onChange={changeOrigin} variant="full" />
         </NeedBairroState>
       ) : (
-        <LocationPicker value={flow.origem} onChange={changeOrigin} variant="full" />
+        <LocationPicker value={position} onChange={changeOrigin} variant="full" />
       )}
       {unitsFirst ? null : unitsSection}
       <ResultActions

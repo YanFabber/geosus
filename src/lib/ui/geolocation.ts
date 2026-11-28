@@ -30,8 +30,9 @@ export function mapGeoError(code: number): GeoErrorKind {
 }
 
 export function geoErrorMessage(kind: GeoErrorKind): string {
-  if (kind === "negado") return "Sem acesso à localização. Escolha seu bairro.";
-  return "Não achamos sua localização. Escolha seu bairro.";
+  if (kind === "negado") return "Libere a localização nas permissões do navegador ou escolha seu bairro.";
+  if (kind === "timeout") return "A localização demorou a responder. Tente de novo ou escolha seu bairro.";
+  return "A localização está indisponível. Confira os ajustes do dispositivo ou escolha seu bairro.";
 }
 
 /** Pede a posição. Só chamar depois de um toque da pessoa (consentimento). Nunca lança. */
@@ -48,4 +49,33 @@ export function requestPosition(geo: GeolocationLike | undefined): Promise<GeoOu
       resolve({ ok: false, kind: "indisponivel" });
     }
   });
+}
+
+export interface GeolocationWatchLike {
+  watchPosition(
+    success: (position: GeoPositionLike) => void,
+    failure: (error: GeoErrorLike) => void,
+    options?: { timeout?: number; maximumAge?: number; enableHighAccuracy?: boolean },
+  ): number;
+  clearWatch(id: number): void;
+}
+
+const WATCH_OPTIONS = { timeout: 15000, maximumAge: 0, enableHighAccuracy: true } as const;
+
+/** Mantém a posição atualizada enquanto a tela está aberta, após consentimento. */
+export function watchPosition(
+  geo: GeolocationWatchLike | undefined,
+  onUpdate: (outcome: GeoOutcome) => void,
+): () => void {
+  if (!geo) return () => {};
+  try {
+    const id = geo.watchPosition(
+      ({ coords }) => onUpdate({ ok: true, lat: coords.latitude, lng: coords.longitude }),
+      ({ code }) => onUpdate({ ok: false, kind: mapGeoError(code) }),
+      WATCH_OPTIONS,
+    );
+    return () => geo.clearWatch(id);
+  } catch {
+    return () => {};
+  }
 }

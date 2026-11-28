@@ -79,14 +79,14 @@ export function shortUnitName(nome: string): string {
 
 /**
  * Frase para o leitor de tela quando a busca termina (a lista aparece sem o foco se mover).
- * Ex.: searchAnnouncement("ok", 2) -> "Encontramos 2 unidades perto de você."
+ * Ex.: searchAnnouncement("ok", 2) -> "Encontramos 2 opções de atendimento."
  */
 export function searchAnnouncement(
   status: "loading" | "ok" | "none" | "needBairro" | "alarm" | "error",
   unitCount: number,
 ): string {
   if (status === "ok") {
-    return unitCount === 1 ? "Encontramos 1 unidade perto de você." : `Encontramos ${unitCount} unidades perto de você.`;
+    return unitCount === 1 ? "Encontramos 1 opção de atendimento." : `Encontramos ${unitCount} opções de atendimento.`;
   }
   if (status === "none") return "Não achamos atendimento confirmado agora para o seu caso.";
   if (status === "needBairro") return "Escolha o seu bairro para ver o posto de saúde.";
@@ -105,10 +105,32 @@ export function unitTypeLabel(tipo: TipoUnidade): string {
   return TYPE_LABEL[tipo];
 }
 
-/** Ex.: formatDistance(2.1) -> "2,1 km daqui". */
+export function unitServiceLine(unidade: Unidade): string {
+  if (unidade.perfil === "pediatria") return "Atendimento pediátrico";
+  if (unidade.perfil === "obstetricia") return "Atendimento obstétrico";
+  if (unidade.perfil === "trauma") return "Atendimento de urgência em trauma";
+  if (unidade.tipo === "usf") return "Atendimento de atenção primária";
+  if (unidade.tipo === "upa") return "Pronto atendimento";
+  return "Atendimento hospitalar";
+}
+
+/** Ex.: formatDistance(2.1) -> "2,1 km". */
 export function formatDistance(km: number): string {
   if (!Number.isFinite(km)) return "Distância não calculada";
-  return `${km.toFixed(1).replace(".", ",")} km daqui`;
+  return `${km.toFixed(1).replace(".", ",")} km`;
+}
+
+/** Estimativa urbana grosseira pela distância em linha reta, em faixas de cinco minutos. */
+export function formatDrivingEstimate(km: number): string | null {
+  if (!Number.isFinite(km) || km < 0 || km > 20) return null;
+
+  // Velocidades efetivas sobre a distância em linha reta para um trajeto urbano.
+  const fasterMinutes = (km / 25) * 60;
+  const slowerMinutes = (km / 15) * 60;
+  const minimum = Math.floor(fasterMinutes / 5) * 5;
+  const maximum = Math.max(5, Math.ceil(slowerMinutes / 5) * 5);
+
+  return minimum === 0 ? `Até ${maximum} min de carro` : `${minimum}–${maximum} min de carro`;
 }
 
 /** Ex.: sourceLine("OpenStreetMap") -> "Fonte: OpenStreetMap · lista conferida em 27/11/2026". */
