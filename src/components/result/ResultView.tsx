@@ -10,6 +10,8 @@ import { alarmFromResult, routeForFlow } from "@/lib/ui/result-route";
 import { DECISION_FOOTER, resultTitle, SAFE_FALLBACK_SUBTITLE, searchAnnouncement } from "@/lib/ui/result-copy";
 import { unitsStateComesBeforeWarnings } from "@/lib/ui/result-order";
 import { LocationPicker } from "@/components/flow/LocationPicker";
+import { PresenceCheckin } from "@/components/occupancy/PresenceCheckin";
+import { toServicoFila } from "@/lib/ui/queue-display";
 import { ResultActions } from "./ResultActions";
 import { NeedBairroState } from "./ResultStates";
 import { UnitsSection } from "./UnitsSection";
@@ -101,6 +103,13 @@ function ResultBody({ flow, resultado }: { flow: FlowState; resultado: TriageRes
         <LocationPicker value={position} onChange={changeOrigin} variant="full" />
       )}
       {unitsFirst ? null : unitsSection}
+      {data.status === "ok" && position?.tipo === "gps" ? (
+        <PresenceCheckin
+          unit={data.cards[0].unidade}
+          position={position}
+          servico={toServicoFila(resultado.servico, data.cards[0].unidade.perfil)}
+        />
+      ) : null}
       <ResultActions
         summaryRequest={summaryRequest}
         onRestart={restart}
