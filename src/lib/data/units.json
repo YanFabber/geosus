@@ -1,0 +1,830 @@
+[
+  {
+    "id": "upa-oceania",
+    "nome": "UPA Oceania",
+    "tipo": "upa",
+    "naturezaJuridica": "publica",
+    "endereco": "Av. Gov. Flávio Ribeiro Coutinho (Retão de Manaíra), 70",
+    "bairro": "Jardim Oceania",
+    "bairroId": "jardim-oceania",
+    "lat": -7.09684,
+    "lng": -34.8398,
+    "fonte": "Jornal da Paraíba (endereço); OpenStreetMap (coordenadas)",
+    "pendencia": null,
+    "ofertas": [
+      {
+        "id": "upa-oceania:upa",
+        "servico": "upa",
+        "perfil": "geral",
+        "acesso": "porta_aberta",
+        "atendeSUS": true,
+        "bairrosCobertos": null,
+        "horario": {
+          "24h": true
+        },
+        "fonte": "https://www.joaopessoa.pb.gov.br/saude-noticias/prefeitura-de-joao-pessoa-orienta-populacao-sobre-atendimento-nas-upas-e-usfs/",
+        "verificadaEm": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "upa-bancarios-dr-luiz-lindbergh-farias",
+    "nome": "UPA Bancários (Dr. Luiz Lindbergh Farias)",
+    "tipo": "upa",
+    "naturezaJuridica": "publica",
+    "endereco": "R. Empresário João Rodrigues Alves, s/n",
+    "bairro": "Bancários",
+    "bairroId": "bancarios",
+    "lat": -7.14829,
+    "lng": -34.84237,
+    "fonte": "Nota UFPB / Jornal da Paraíba (endereço); OpenStreetMap (coordenadas)",
+    "pendencia": "verificar: ala pediátrica já foi interditada pelo CRM-PB (notícia)",
+    "ofertas": [
+      {
+        "id": "upa-bancarios-dr-luiz-lindbergh-farias:upa",
+        "servico": "upa",
+        "perfil": "geral",
+        "acesso": "porta_aberta",
+        "atendeSUS": true,
+        "bairrosCobertos": null,
+        "horario": {
+          "24h": true
+        },
+        "fonte": "https://www.joaopessoa.pb.gov.br/saude-noticias/prefeitura-de-joao-pessoa-orienta-populacao-sobre-atendimento-nas-upas-e-usfs/",
+        "verificadaEm": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "upa-cruz-das-armas-augusto-almeida-filho",
+    "nome": "UPA Cruz das Armas (Augusto Almeida Filho)",
+    "tipo": "upa",
+    "naturezaJuridica": "publica",
+    "endereco": "Av. Cruz das Armas, 1296",
+    "bairro": "Cruz das Armas",
+    "bairroId": "cruz-das-armas",
+    "lat": -7.14331,
+    "lng": -34.89119,
+    "fonte": "Jornal da Paraíba (endereço); OpenStreetMap (coordenadas)",
+    "pendencia": null,
+    "ofertas": [
+      {
+        "id": "upa-cruz-das-armas-augusto-almeida-filho:upa",
+        "servico": "upa",
+        "perfil": "geral",
+        "acesso": "porta_aberta",
+        "atendeSUS": true,
+        "bairrosCobertos": null,
+        "horario": {
+          "24h": true
+        },
+        "fonte": "https://www.joaopessoa.pb.gov.br/saude-noticias/prefeitura-de-joao-pessoa-orienta-populacao-sobre-atendimento-nas-upas-e-usfs/",
+        "verificadaEm": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "upa-valentina-celio-pires-de-sa",
+    "nome": "UPA Valentina (Célio Pires de Sá)",
+    "tipo": "upa",
+    "naturezaJuridica": "publica",
+    "endereco": "R. Estevão Lopes Galvão, s/n",
+    "bairro": "Valentina Figueiredo",
+    "bairroId": "valentina-figueiredo",
+    "lat": -7.19854,
+    "lng": -34.84621,
+    "fonte": "Jornal da Paraíba (endereço); OpenStreetMap (coordenadas)",
+    "pendencia": null,
+    "ofertas": [
+      {
+        "id": "upa-valentina-celio-pires-de-sa:upa",
+        "servico": "upa",
+        "perfil": "geral",
+        "acesso": "porta_aberta",
+        "atendeSUS": true,
+        "bairrosCobertos": null,
+        "horario": {
+          "24h": true
+        },
+        "fonte": "https://www.joaopessoa.pb.gov.br/saude-noticias/prefeitura-de-joao-pessoa-orienta-populacao-sobre-atendimento-nas-upas-e-usfs/",
+        "verificadaEm": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "hospital-de-emergencia-e-trauma-senador-humberto-lucena",
+    "nome": "Hospital de Emergência e Trauma Senador Humberto Lucena",
+    "tipo": "hospital",
+    "naturezaJuridica": null,
+    "endereco": "Av. Orestes Lisboa, s/n",
+    "bairro": "Pedro Gondim",
+    "bairroId": "pedro-gondim",
+    "lat": -7.11643,
+    "lng": -34.84299,
+    "fonte": "OpenStreetMap (coordenadas; endereço OSM: Rod. Gov. Antônio Mariz)",
+    "pendencia": "verificar: endereço exato (OSM e memória divergem)",
+    "ofertas": [
+      {
+        "id": "hospital-de-emergencia-e-trauma-senador-humberto-lucena:trauma",
+        "servico": "trauma",
+        "perfil": "trauma",
+        "acesso": null,
+        "atendeSUS": null,
+        "bairrosCobertos": null,
+        "horario": {
+          "24h": true
+        },
+        "fonte": "OpenStreetMap (coordenadas; endereço OSM: Rod. Gov. Antônio Mariz)",
+        "verificadaEm": null
+      }
+    ]
+  },
+  {
+    "id": "complexo-hospitalar-de-mangabeira-gov-tarcisio-burity-ortotrauma",
+    "nome": "Complexo Hospitalar de Mangabeira Gov. Tarcísio Burity (Ortotrauma)",
+    "tipo": "hospital",
+    "naturezaJuridica": "publica",
+    "endereco": "Rua Agente Fiscal José Costa Duarte, s/n",
+    "bairro": "Mangabeira",
+    "bairroId": "mangabeira",
+    "lat": -7.17571,
+    "lng": -34.83738,
+    "fonte": "OpenStreetMap (endereço e coordenadas); Jornal da Paraíba (perfil)",
+    "pendencia": null,
+    "ofertas": [
+      {
+        "id": "complexo-hospitalar-de-mangabeira-gov-tarcisio-burity-ortotrauma:trauma",
+        "servico": "trauma",
+        "perfil": "trauma",
+        "acesso": "porta_aberta",
+        "atendeSUS": true,
+        "bairrosCobertos": null,
+        "horario": {
+          "24h": true
+        },
+        "fonte": "https://www.joaopessoa.pb.gov.br/servico/complexo-hospitalar-governador-tarcisio-burity-ortotrauma/",
+        "verificadaEm": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "hospital-municipal-santa-isabel",
+    "nome": "Hospital Municipal Santa Isabel",
+    "tipo": "hospital",
+    "naturezaJuridica": null,
+    "endereco": "Praça Caldas Brandão, s/n",
+    "bairro": "Tambiá",
+    "bairroId": "tambia",
+    "lat": -7.11731,
+    "lng": -34.86897,
+    "fonte": "OpenStreetMap",
+    "pendencia": "verificar: se mantém porta aberta para urgência",
+    "ofertas": [
+      {
+        "id": "hospital-municipal-santa-isabel:hospital",
+        "servico": "hospital",
+        "perfil": "geral",
+        "acesso": null,
+        "atendeSUS": null,
+        "bairrosCobertos": null,
+        "horario": {
+          "24h": true
+        },
+        "fonte": "OpenStreetMap",
+        "verificadaEm": null
+      }
+    ]
+  },
+  {
+    "id": "hospital-gen-edson-ramalho",
+    "nome": "Hospital Gen. Edson Ramalho",
+    "tipo": "hospital",
+    "naturezaJuridica": null,
+    "endereco": "R. Eugênio Lucena Neiva, s/n",
+    "bairro": "Centro",
+    "bairroId": "centro",
+    "lat": -7.11781,
+    "lng": -34.86671,
+    "fonte": "OpenStreetMap",
+    "pendencia": "verificar: porta aberta e bairro",
+    "ofertas": [
+      {
+        "id": "hospital-gen-edson-ramalho:hospital",
+        "servico": "hospital",
+        "perfil": "geral",
+        "acesso": null,
+        "atendeSUS": null,
+        "bairrosCobertos": null,
+        "horario": {
+          "24h": true
+        },
+        "fonte": "OpenStreetMap",
+        "verificadaEm": null
+      }
+    ]
+  },
+  {
+    "id": "hospital-infantil-arlinda-marques",
+    "nome": "Hospital Infantil Arlinda Marques",
+    "tipo": "hospital",
+    "naturezaJuridica": null,
+    "endereco": "R. Alberto de Brito, s/n",
+    "bairro": "Jaguaribe",
+    "bairroId": "jaguaribe",
+    "lat": -7.12972,
+    "lng": -34.87502,
+    "fonte": "OpenStreetMap",
+    "pendencia": "verificar: horário da urgência pediátrica",
+    "ofertas": [
+      {
+        "id": "hospital-infantil-arlinda-marques:pediatria",
+        "servico": "pediatria",
+        "perfil": "pediatria",
+        "acesso": null,
+        "atendeSUS": null,
+        "bairrosCobertos": null,
+        "horario": {
+          "24h": true
+        },
+        "fonte": "OpenStreetMap",
+        "verificadaEm": null
+      }
+    ]
+  },
+  {
+    "id": "instituto-candida-vargas-maternidade",
+    "nome": "Instituto Cândida Vargas (maternidade)",
+    "tipo": "hospital",
+    "naturezaJuridica": null,
+    "endereco": "Av. Coremas, 865",
+    "bairro": "Jaguaribe",
+    "bairroId": "jaguaribe",
+    "lat": -7.12709,
+    "lng": -34.87565,
+    "fonte": "OpenStreetMap (24/7 e emergency=yes)",
+    "pendencia": null,
+    "ofertas": [
+      {
+        "id": "instituto-candida-vargas-maternidade:maternidade",
+        "servico": "maternidade",
+        "perfil": "obstetricia",
+        "acesso": null,
+        "atendeSUS": null,
+        "bairrosCobertos": null,
+        "horario": {
+          "24h": true
+        },
+        "fonte": "OpenStreetMap (24/7 e emergency=yes)",
+        "verificadaEm": null
+      }
+    ]
+  },
+  {
+    "id": "maternidade-frei-damiao",
+    "nome": "Maternidade Frei Damião",
+    "tipo": "hospital",
+    "naturezaJuridica": null,
+    "endereco": "Av. Cruz das Armas, s/n",
+    "bairro": "Cruz das Armas",
+    "bairroId": "cruz-das-armas",
+    "lat": -7.146,
+    "lng": -34.89169,
+    "fonte": "OpenStreetMap",
+    "pendencia": "verificar: número",
+    "ofertas": [
+      {
+        "id": "maternidade-frei-damiao:maternidade",
+        "servico": "maternidade",
+        "perfil": "obstetricia",
+        "acesso": null,
+        "atendeSUS": null,
+        "bairrosCobertos": null,
+        "horario": {
+          "24h": true
+        },
+        "fonte": "OpenStreetMap",
+        "verificadaEm": null
+      }
+    ]
+  },
+  {
+    "id": "usf-integrada-cruz-das-armas-ii",
+    "nome": "USF Integrada Cruz das Armas II",
+    "tipo": "usf",
+    "naturezaJuridica": null,
+    "endereco": "R. Tomás Gomes da Silva",
+    "bairro": "Cruz das Armas",
+    "bairroId": "cruz-das-armas",
+    "lat": -7.15631,
+    "lng": -34.88836,
+    "fonte": "OpenStreetMap (inclui horário)",
+    "pendencia": null,
+    "ofertas": [
+      {
+        "id": "usf-integrada-cruz-das-armas-ii:usf",
+        "servico": "usf",
+        "perfil": "geral",
+        "acesso": "territorio",
+        "atendeSUS": null,
+        "bairrosCobertos": null,
+        "horario": {
+          "faixas": [
+            {
+              "dias": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "abre": "07:00",
+              "fecha": "17:00"
+            }
+          ]
+        },
+        "fonte": "OpenStreetMap (inclui horário)",
+        "verificadaEm": null
+      }
+    ]
+  },
+  {
+    "id": "usf-vila-saude",
+    "nome": "USF Vila Saúde",
+    "tipo": "usf",
+    "naturezaJuridica": null,
+    "endereco": "R. Eng. Sérgio Rubens de Albuquerque",
+    "bairro": "Cristo Redentor",
+    "bairroId": "cristo-redentor",
+    "lat": -7.16118,
+    "lng": -34.87692,
+    "fonte": "OpenStreetMap (inclui horário)",
+    "pendencia": null,
+    "ofertas": [
+      {
+        "id": "usf-vila-saude:usf",
+        "servico": "usf",
+        "perfil": "geral",
+        "acesso": "territorio",
+        "atendeSUS": null,
+        "bairrosCobertos": null,
+        "horario": {
+          "faixas": [
+            {
+              "dias": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "abre": "08:00",
+              "fecha": "17:00"
+            }
+          ]
+        },
+        "fonte": "OpenStreetMap (inclui horário)",
+        "verificadaEm": null
+      }
+    ]
+  },
+  {
+    "id": "usf-colibris-i",
+    "nome": "USF Colibris I",
+    "tipo": "usf",
+    "naturezaJuridica": null,
+    "endereco": "R. José Cândido da Silva",
+    "bairro": "José Américo",
+    "bairroId": "jose-americo",
+    "lat": -7.16513,
+    "lng": -34.84801,
+    "fonte": "OpenStreetMap (inclui horário)",
+    "pendencia": "verificar: bairro",
+    "ofertas": [
+      {
+        "id": "usf-colibris-i:usf",
+        "servico": "usf",
+        "perfil": "geral",
+        "acesso": "territorio",
+        "atendeSUS": null,
+        "bairrosCobertos": null,
+        "horario": {
+          "faixas": [
+            {
+              "dias": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "abre": "08:00",
+              "fecha": "16:00"
+            }
+          ]
+        },
+        "fonte": "OpenStreetMap (inclui horário)",
+        "verificadaEm": null
+      }
+    ]
+  },
+  {
+    "id": "usf-mandacaru-vii",
+    "nome": "USF Mandacaru VII",
+    "tipo": "usf",
+    "naturezaJuridica": null,
+    "endereco": "R. Melvin Jones, 382",
+    "bairro": "Bairro dos Ipês",
+    "bairroId": "bairro-dos-ipes",
+    "lat": -7.10118,
+    "lng": -34.85927,
+    "fonte": "OpenStreetMap",
+    "pendencia": "verificar: horário",
+    "ofertas": [
+      {
+        "id": "usf-mandacaru-vii:usf",
+        "servico": "usf",
+        "perfil": "geral",
+        "acesso": "territorio",
+        "atendeSUS": null,
+        "bairrosCobertos": null,
+        "horario": {
+          "faixas": [
+            {
+              "dias": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "abre": "07:00",
+              "fecha": "17:00"
+            }
+          ]
+        },
+        "fonte": "OpenStreetMap",
+        "verificadaEm": null
+      }
+    ]
+  },
+  {
+    "id": "usf-integrada-santa-clara",
+    "nome": "USF Integrada Santa Clara",
+    "tipo": "usf",
+    "naturezaJuridica": null,
+    "endereco": null,
+    "bairro": "Castelo Branco",
+    "bairroId": "castelo-branco",
+    "lat": -7.13066,
+    "lng": -34.84968,
+    "fonte": "OpenStreetMap",
+    "pendencia": "verificar: endereço e horário",
+    "ofertas": [
+      {
+        "id": "usf-integrada-santa-clara:usf",
+        "servico": "usf",
+        "perfil": "geral",
+        "acesso": "territorio",
+        "atendeSUS": null,
+        "bairrosCobertos": null,
+        "horario": {
+          "faixas": [
+            {
+              "dias": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "abre": "07:00",
+              "fecha": "17:00"
+            }
+          ]
+        },
+        "fonte": "OpenStreetMap",
+        "verificadaEm": null
+      }
+    ]
+  },
+  {
+    "id": "usf-sao-jose",
+    "nome": "USF São José",
+    "tipo": "usf",
+    "naturezaJuridica": null,
+    "endereco": null,
+    "bairro": "São José",
+    "bairroId": "sao-jose",
+    "lat": -7.10913,
+    "lng": -34.83781,
+    "fonte": "OpenStreetMap",
+    "pendencia": "verificar: endereço e horário",
+    "ofertas": [
+      {
+        "id": "usf-sao-jose:usf",
+        "servico": "usf",
+        "perfil": "geral",
+        "acesso": "territorio",
+        "atendeSUS": null,
+        "bairrosCobertos": null,
+        "horario": {
+          "faixas": [
+            {
+              "dias": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "abre": "07:00",
+              "fecha": "17:00"
+            }
+          ]
+        },
+        "fonte": "OpenStreetMap",
+        "verificadaEm": null
+      }
+    ]
+  },
+  {
+    "id": "usf-estacao-saude",
+    "nome": "USF Estação Saúde",
+    "tipo": "usf",
+    "naturezaJuridica": null,
+    "endereco": null,
+    "bairro": "Ernesto Geisel",
+    "bairroId": "ernesto-geisel",
+    "lat": -7.17794,
+    "lng": -34.87151,
+    "fonte": "OpenStreetMap",
+    "pendencia": "verificar: endereço e horário",
+    "ofertas": [
+      {
+        "id": "usf-estacao-saude:usf",
+        "servico": "usf",
+        "perfil": "geral",
+        "acesso": "territorio",
+        "atendeSUS": null,
+        "bairrosCobertos": null,
+        "horario": {
+          "faixas": [
+            {
+              "dias": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "abre": "07:00",
+              "fecha": "17:00"
+            }
+          ]
+        },
+        "fonte": "OpenStreetMap",
+        "verificadaEm": null
+      }
+    ]
+  },
+  {
+    "id": "usf-integrando-vidas",
+    "nome": "USF Integrando Vidas",
+    "tipo": "usf",
+    "naturezaJuridica": null,
+    "endereco": null,
+    "bairro": "João Paulo II",
+    "bairroId": "joao-paulo-ii",
+    "lat": -7.18034,
+    "lng": -34.87685,
+    "fonte": "OpenStreetMap",
+    "pendencia": "verificar: endereço e horário",
+    "ofertas": [
+      {
+        "id": "usf-integrando-vidas:usf",
+        "servico": "usf",
+        "perfil": "geral",
+        "acesso": "territorio",
+        "atendeSUS": null,
+        "bairrosCobertos": null,
+        "horario": {
+          "faixas": [
+            {
+              "dias": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "abre": "07:00",
+              "fecha": "17:00"
+            }
+          ]
+        },
+        "fonte": "OpenStreetMap",
+        "verificadaEm": null
+      }
+    ]
+  },
+  {
+    "id": "usf-grotao",
+    "nome": "USF Grotão",
+    "tipo": "usf",
+    "naturezaJuridica": null,
+    "endereco": "R. Severino Bento de Morais",
+    "bairro": "Grotão",
+    "bairroId": "grotao",
+    "lat": -7.1855,
+    "lng": -34.88001,
+    "fonte": "OpenStreetMap",
+    "pendencia": "verificar: horário",
+    "ofertas": [
+      {
+        "id": "usf-grotao:usf",
+        "servico": "usf",
+        "perfil": "geral",
+        "acesso": "territorio",
+        "atendeSUS": null,
+        "bairrosCobertos": null,
+        "horario": {
+          "faixas": [
+            {
+              "dias": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "abre": "07:00",
+              "fecha": "17:00"
+            }
+          ]
+        },
+        "fonte": "OpenStreetMap",
+        "verificadaEm": null
+      }
+    ]
+  },
+  {
+    "id": "usf-rosa-de-fatima",
+    "nome": "USF Rosa de Fátima",
+    "tipo": "usf",
+    "naturezaJuridica": null,
+    "endereco": null,
+    "bairro": "Valentina Figueiredo",
+    "bairroId": "valentina-figueiredo",
+    "lat": -7.20965,
+    "lng": -34.83935,
+    "fonte": "OpenStreetMap",
+    "pendencia": "verificar: endereço; bairro; horário",
+    "ofertas": [
+      {
+        "id": "usf-rosa-de-fatima:usf",
+        "servico": "usf",
+        "perfil": "geral",
+        "acesso": "territorio",
+        "atendeSUS": null,
+        "bairrosCobertos": null,
+        "horario": {
+          "faixas": [
+            {
+              "dias": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "abre": "07:00",
+              "fecha": "17:00"
+            }
+          ]
+        },
+        "fonte": "OpenStreetMap",
+        "verificadaEm": null
+      }
+    ]
+  },
+  {
+    "id": "usf-da-penha",
+    "nome": "USF da Penha",
+    "tipo": "usf",
+    "naturezaJuridica": null,
+    "endereco": "R. Santos Coelho",
+    "bairro": "Penha",
+    "bairroId": "penha",
+    "lat": -7.1653,
+    "lng": -34.79884,
+    "fonte": "OpenStreetMap",
+    "pendencia": "verificar: horário",
+    "ofertas": [
+      {
+        "id": "usf-da-penha:usf",
+        "servico": "usf",
+        "perfil": "geral",
+        "acesso": "territorio",
+        "atendeSUS": null,
+        "bairrosCobertos": null,
+        "horario": {
+          "faixas": [
+            {
+              "dias": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "abre": "07:00",
+              "fecha": "17:00"
+            }
+          ]
+        },
+        "fonte": "OpenStreetMap",
+        "verificadaEm": null
+      }
+    ]
+  },
+  {
+    "id": "usf-salinas-ribamar",
+    "nome": "USF Salinas Ribamar",
+    "tipo": "usf",
+    "naturezaJuridica": null,
+    "endereco": null,
+    "bairro": "Mandacaru",
+    "bairroId": "mandacaru",
+    "lat": -7.09375,
+    "lng": -34.85679,
+    "fonte": "OpenStreetMap",
+    "pendencia": "verificar: endereço; bairro; horário",
+    "ofertas": [
+      {
+        "id": "usf-salinas-ribamar:usf",
+        "servico": "usf",
+        "perfil": "geral",
+        "acesso": "territorio",
+        "atendeSUS": null,
+        "bairrosCobertos": null,
+        "horario": {
+          "faixas": [
+            {
+              "dias": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "abre": "07:00",
+              "fecha": "17:00"
+            }
+          ]
+        },
+        "fonte": "OpenStreetMap",
+        "verificadaEm": null
+      }
+    ]
+  },
+  {
+    "id": "unidade-de-saude-das-praias",
+    "nome": "Unidade de Saúde das Praias",
+    "tipo": "usf",
+    "naturezaJuridica": null,
+    "endereco": "Av. Olinda",
+    "bairro": "Tambaú",
+    "bairroId": "tambau",
+    "lat": -7.11223,
+    "lng": -34.82449,
+    "fonte": "OpenStreetMap",
+    "pendencia": "verificar: tipo (USF?) e horário",
+    "ofertas": [
+      {
+        "id": "unidade-de-saude-das-praias:usf",
+        "servico": "usf",
+        "perfil": "geral",
+        "acesso": "territorio",
+        "atendeSUS": null,
+        "bairrosCobertos": null,
+        "horario": {
+          "faixas": [
+            {
+              "dias": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "abre": "07:00",
+              "fecha": "17:00"
+            }
+          ]
+        },
+        "fonte": "OpenStreetMap",
+        "verificadaEm": null
+      }
+    ]
+  }
+]

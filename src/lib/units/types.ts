@@ -1,0 +1,40 @@
+import { z } from "zod";
+
+export const tipoUnidade = z.enum(["usf", "upa", "hospital", "caps"]);
+export const servicoBusca = z.enum([
+  "usf", "upa", "hospital", "trauma", "pediatria", "maternidade", "caps", "samu",
+]);
+export const bairroId = z.string().max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+export const ofertaId = z.string().max(180).regex(/^[a-z0-9-]+:[a-z0-9-]+$/);
+
+export type ServicoBusca = z.infer<typeof servicoBusca>;
+export type Horario =
+  | { "24h": true }
+  | { faixas: { dias: number[]; abre: string; fecha: string }[] };
+
+export type Oferta = {
+  id: string;
+  servico: Exclude<ServicoBusca, "samu">;
+  perfil: string;
+  acesso: "porta_aberta" | "territorio" | "agendamento" | "regulacao" | null;
+  atendeSUS: boolean | null;
+  bairrosCobertos: string[] | null;
+  horario: Horario | null;
+  fonte: string;
+  verificadaEm: string | null;
+};
+
+export type Unidade = {
+  id: string;
+  nome: string;
+  tipo: z.infer<typeof tipoUnidade>;
+  naturezaJuridica: "publica" | "privada" | null;
+  endereco: string | null;
+  bairro: string;
+  bairroId: string | null;
+  lat: number;
+  lng: number;
+  fonte: string;
+  pendencia: string | null;
+  ofertas: Oferta[];
+};
