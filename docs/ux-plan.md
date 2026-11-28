@@ -1,6 +1,6 @@
 # Plano de UX/Frontend — GeoSUS (papel A)
 
-Data: 28/11/2026. Marcos: **11h20** ponta a ponta no celular · **14h50** congelar · **15h45** envio.
+Data: 28/11/2026. Marcos: **11h20** ponta a ponta no celular · **15h45** envio (sem congelamento).
 Leitores: dois agentes codificadores em worktrees separados (Frente 1 e Frente 2). Leia AGENTS.md, `docs/api.md` e este arquivo inteiro antes de codar.
 
 ---
