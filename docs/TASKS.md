@@ -30,6 +30,7 @@ Regra: cada um trabalha em arquivos próprios (ver AGENTS.md › Pastas). Todo c
 - **D**: README completo (rodar sem chave), documento final, slides/roteiro do pitch, gravar vídeo de backup **às 14:30** com a versão atual.
 
 - **A/B**: resultado com mapa ampliado, referência de GPS ou centro do bairro, distância em linha reta e motivo da sugestão. A interface preserva a ordem por movimento quando a API fornece dados comparáveis. GPS acompanha a posição na tela de resultado e identifica o bairro pelo [arquivo de bairros do IBGE, Censo 2022](https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_de_setores_censitarios__divisoes_intramunicipais/censo_2022/bairros/gpkg/UF/PB/).
+- **A/B**: cartões mostram a faixa estimada de deslocamento de carro. A mensagem de localização indica se o navegador negou o acesso, se a posição demorou ou se está indisponível.
 
 ## 14:50 — CONGELAR
 Só correções de bug. Nenhuma dependência nova. D faz tag `v1.0-demo` e confere deploy.

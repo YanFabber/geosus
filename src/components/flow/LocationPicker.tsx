@@ -86,7 +86,7 @@ export function LocationPicker({ value, onChange, variant }: LocationPickerProps
         Onde você está?
       </h2>
       {variant === "full" ? (
-        <p className="text-base text-ink">Usamos a sua localização para calcular a distância até as unidades.</p>
+        <p className="text-base text-ink">Usamos a sua localização para calcular a distância e estimar o tempo até as unidades.</p>
       ) : null}
       <button
         ref={gpsButtonRef}

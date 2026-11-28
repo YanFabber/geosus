@@ -59,7 +59,8 @@ function AvailableUnits({ data, resultado, origem, origemBusca, tracking, active
   }, [origem, tracking, units.origemMapa]);
   const fitOrigin = origemBusca.tipo === "gps" ? origemBusca : units.origemMapa ?? null;
 
-  const distanceReference = source === "mock" && origem.tipo !== "gps"
+  const exampleDistance = source === "mock" && origem.tipo !== "gps";
+  const distanceReference = exampleDistance
     ? "Distância de exemplo"
     : origem.tipo === "bairro"
       ? `Em linha reta, do centro de ${origem.bairro}`
@@ -109,6 +110,7 @@ function AvailableUnits({ data, resultado, origem, origemBusca, tracking, active
                 distanciaKm={origem.tipo === "gps" ? haversineKm(origem, card.unidade) : card.distanciaKm}
                 agora={agora}
                 distanceReference={distanceReference}
+                showDrivingEstimate={!exampleDistance}
                 queue={showQueue ? (queues[card.unidade.id] ?? null) : null}
                 queuePending={showQueue && !queuesLoaded}
                 highlighted={card.unidade.id === current}

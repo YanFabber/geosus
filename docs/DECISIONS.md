@@ -17,3 +17,4 @@ Formato: data/hora · decisão · por quê · alternativa descartada.
 13. **Fila: 3 relatos/30 min → recente; senão ≥ 10 no histórico do mesmo dia/faixa → "Geralmente"; senão indisponível. Simulados marcados.** Honestidade sobre dados escassos.
 14. **Coordenadas das unidades via OpenStreetMap (ODbL), endereços cruzados com imprensa local; itens incertos marcados "verificar".** CNES/Prefeitura não ofereceram lista com coordenadas acessível na pesquisa.
 15. **Supabase CLI via `npx supabase`** (não há instalador npm global no Windows). Sem impacto no projeto.
+16. **Tempo de carro estimado no cliente.** A interface mostra uma faixa arredondada de cinco em cinco minutos para distâncias urbanas de até 20 km. O cálculo usa a distância em linha reta da posição ou do centro do bairro e velocidades efetivas de 15 a 25 km/h. Funciona sem chaves, sem envio da posição a outro serviço e sem dados de tráfego ou rotas viárias. A estimativa fica fora da classificação das unidades.

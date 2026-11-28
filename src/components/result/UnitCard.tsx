@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, LocateFixed, MapPin } from "lucide-react";
+import { CarFront, Check, Copy, LocateFixed, MapPin } from "lucide-react";
 import { PrimaryButton } from "@/components/base/PrimaryButton";
 import type { QueueStatus, Unidade } from "@/lib/ui/contracts";
 import { copyText } from "@/lib/ui/share";
-import { formatDistance, openingLine, sourceLine, UNVERIFIED_NOTE, unitServiceLine, unitTypeLabel } from "@/lib/ui/result-copy";
+import { formatDistance, formatDrivingEstimate, openingLine, sourceLine, UNVERIFIED_NOTE, unitServiceLine, unitTypeLabel } from "@/lib/ui/result-copy";
 import { cn } from "@/lib/utils";
 import { QueueBadge } from "./QueueBadge";
 
@@ -14,6 +14,7 @@ interface UnitCardProps {
   unidade: Unidade;
   distanciaKm: number;
   distanceReference: string;
+  showDrivingEstimate: boolean;
   abertaAgora: boolean;
   agora: Date;
   motivo?: string;
@@ -31,6 +32,7 @@ const SECONDARY_BUTTON =
 export function UnitCard(props: UnitCardProps) {
   const { index, unidade, distanciaKm, distanceReference, abertaAgora, agora, motivo, highlighted } = props;
   const titleId = `unit-${unidade.id}`;
+  const drivingEstimate = props.showDrivingEstimate ? formatDrivingEstimate(distanciaKm) : null;
   return (
     <article
       aria-labelledby={titleId}
@@ -57,12 +59,23 @@ export function UnitCard(props: UnitCardProps) {
           </h3>
         </div>
       </header>
-      <div className="flex items-start gap-3 rounded-xl bg-surface px-3 py-2.5">
-        <LocateFixed aria-hidden="true" className="mt-1.5 size-5 shrink-0 text-brand" />
-        <div>
-          <p className="text-xl font-bold tabular-nums text-ink">{formatDistance(distanciaKm)}</p>
-          {Number.isFinite(distanciaKm) ? <p className="text-small text-meta">{distanceReference}</p> : null}
+      <div className="divide-y divide-divider rounded-xl bg-surface px-3">
+        <div className="flex items-start gap-3 py-2.5">
+          <LocateFixed aria-hidden="true" className="mt-1 size-5 shrink-0 text-brand" />
+          <div>
+            <p className="text-xl font-bold tabular-nums text-ink">{formatDistance(distanciaKm)}</p>
+            {Number.isFinite(distanciaKm) ? <p className="text-small text-meta">{distanceReference}</p> : null}
+          </div>
         </div>
+        {drivingEstimate ? (
+          <div className="flex items-start gap-3 py-2.5">
+            <CarFront aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-brand" />
+            <div>
+              <p className="text-base font-semibold tabular-nums text-ink">{drivingEstimate}</p>
+              <p className="text-small text-meta">Estimativa em linha reta, sem dados de trânsito</p>
+            </div>
+          </div>
+        ) : null}
       </div>
       <p className="text-base text-ink">
         {unidade.endereco} · {unidade.bairro}

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CALL_192_SIGNS,
   formatDistance,
+  formatDrivingEstimate,
   formatHour,
   goToUpaSigns,
   isOpenNow,
@@ -72,6 +73,14 @@ describe("formatters", () => {
     expect(formatDistance(2.1)).toBe("2,1 km");
     expect(formatDistance(10)).toBe("10,0 km");
     expect(formatDistance(Number.NaN)).toBe("Distância não calculada");
+  });
+
+  it("estima o deslocamento urbano em faixas, sem falsa precisão", () => {
+    expect(formatDrivingEstimate(0.6)).toBe("Até 5 min de carro");
+    expect(formatDrivingEstimate(4.8)).toBe("10–20 min de carro");
+    expect(formatDrivingEstimate(5.8)).toBe("10–25 min de carro");
+    expect(formatDrivingEstimate(Number.NaN)).toBeNull();
+    expect(formatDrivingEstimate(21)).toBeNull();
   });
 
   it("formata hora", () => {

@@ -120,6 +120,19 @@ export function formatDistance(km: number): string {
   return `${km.toFixed(1).replace(".", ",")} km`;
 }
 
+/** Estimativa urbana grosseira pela distância em linha reta, em faixas de cinco minutos. */
+export function formatDrivingEstimate(km: number): string | null {
+  if (!Number.isFinite(km) || km < 0 || km > 20) return null;
+
+  // Velocidades efetivas sobre a distância em linha reta para um trajeto urbano.
+  const fasterMinutes = (km / 25) * 60;
+  const slowerMinutes = (km / 15) * 60;
+  const minimum = Math.floor(fasterMinutes / 5) * 5;
+  const maximum = Math.max(5, Math.ceil(slowerMinutes / 5) * 5);
+
+  return minimum === 0 ? `Até ${maximum} min de carro` : `${minimum}–${maximum} min de carro`;
+}
+
 /** Ex.: sourceLine("OpenStreetMap") -> "Fonte: OpenStreetMap · lista conferida em 27/11/2026". */
 export function sourceLine(fonte: string): string {
   const name = fonte.trim();
