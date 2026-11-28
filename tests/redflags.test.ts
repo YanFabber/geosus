@@ -56,3 +56,13 @@ describe("dados pessoais", () => {
     expect(limpo).toContain("febre há 2 dias");
   });
 });
+
+describe("dados pessoais com outros separadores", () => {
+  it.each(["meu telefone é (83) 98888.7777", "CPF 123 456 789 00", "cpf 123.456.789.00"])("remove: %s", (t) => {
+    expect(removerDadosPessoais(t)).not.toMatch(/\d{4}/);
+    expect(removerDadosPessoais(t)).toContain("[removido]");
+  });
+  it("mantém números de sintomas", () => {
+    expect(removerDadosPessoais("febre de 39 há 3 dias, pressão 13 por 8")).toBe("febre de 39 há 3 dias, pressão 13 por 8");
+  });
+});
