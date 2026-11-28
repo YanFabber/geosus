@@ -30,7 +30,8 @@ export function BottomSheet({ open, onOpenChange, title, description, children }
             <DialogTitle className="text-xl leading-snug font-semibold">{title}</DialogTitle>
             <DialogPrimitive.Close
               aria-label="Fechar"
-              className="-mt-1 -mr-2 flex size-12 shrink-0 items-center justify-center rounded-lg text-ink"
+              // Dentro do padding (antes -mr-2 cortava o contorno de foco na borda da folha); contorno só no teclado.
+              className="-mt-1 flex size-12 shrink-0 items-center justify-center rounded-full bg-surface text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <X aria-hidden="true" className="size-6" />
             </DialogPrimitive.Close>
