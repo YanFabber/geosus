@@ -154,10 +154,11 @@ const PASSOS_GENERICO: Passo[] = [
 
 function escolherPassos(relato: string): { passos: Passo[]; tipo: "febre" | "resfriado" | "generico" } {
   const texto = normalize(relato);
-  if (texto.includes("febre")) return { passos: PASSOS_FEBRE, tipo: "febre" };
+  // Resfriado primeiro: o caso 4 diz "sem febre" e não pode cair no caso 7.
   if (texto.includes("nariz") || texto.includes("garganta")) {
     return { passos: PASSOS_RESFRIADO, tipo: "resfriado" };
   }
+  if (texto.includes("febre")) return { passos: PASSOS_FEBRE, tipo: "febre" };
   return { passos: PASSOS_GENERICO, tipo: "generico" };
 }
 
