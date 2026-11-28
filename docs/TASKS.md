@@ -2,7 +2,7 @@
 
 Marcos: **09:20 começa · 11:20 ponta a ponta no celular (feio, mas funcionando) · 13:00 almoço escalonado · 14:50 congelar features · 15:45 enviar · 16:00 prazo · 16:30 pitch**
 
-Regra: cada um trabalha em arquivos próprios (ver AGENTS.md › Pastas). Integração só pela `main`, com `pnpm build` passando.
+Regra: cada um trabalha em arquivos próprios (ver AGENTS.md › Pastas). Integração só pela `master`, com `pnpm build` passando.
 
 ## 09:20–09:50 — Setup (D lidera, todos assistem 5 min)
 - **D**: executar RUNBOOK-0920 (repo, scaffold, drafts, env, primeiro deploy). Link público no grupo às 09:50.

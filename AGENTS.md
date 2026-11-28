@@ -9,7 +9,7 @@ Assistente web (PWA mobile-first) que ajuda pessoas com sintomas a decidir **a q
 - Leaflet + OpenStreetMap (`react-leaflet`, carregado só no cliente)
 - Web Speech API (pt-BR) com fallback para texto
 - Vitest para testes de regras puras
-- Deploy: Vercel via GitHub (push na `main` = produção)
+- Deploy: Vercel via GitHub (push na `master` = produção)
 
 ## Pastas
 ```
@@ -84,7 +84,7 @@ O app **tem que rodar com zero variáveis** (`pnpm dev` → DEMO_MODE + unidades
 - Tipos compartilhados em `lib/triage/schema.ts` (ver `api.md`). Validar toda entrada de API com Zod.
 - Texto da UI em português simples, frases curtas, botões grandes (≥ 48px), contraste AA.
 - Fuso: `America/Recife` para "aberto agora".
-- Commits pequenos e frequentes, mensagem em português (`feat:`, `fix:`, `docs:`). Push direto na `main` só depois de `pnpm build` local passar.
+- Commits pequenos e frequentes, mensagem em português (`feat:`, `fix:`, `docs:`). Push direto na `master` só depois de `pnpm build` local passar.
 - Não adicionar dependências sem avisar o papel D.
 
 ## Divisão por papel

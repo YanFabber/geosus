@@ -46,3 +46,6 @@ next-env.d.ts
 !.env.example
 .vercel
 .claude/settings.local.json
+
+.vercel
+.env*
