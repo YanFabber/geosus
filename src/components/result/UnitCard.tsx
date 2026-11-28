@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CarFront, Check, Copy, LocateFixed, MapPin } from "lucide-react";
 import { PrimaryButton } from "@/components/base/PrimaryButton";
+import type { DrivingRoute } from "@/lib/geo/driving-routes";
 import type { QueueStatus, Unidade } from "@/lib/ui/contracts";
 import { copyText } from "@/lib/ui/share";
 import { formatDistance, formatDrivingEstimate, openingLine, sourceLine, UNVERIFIED_NOTE, unitServiceLine, unitTypeLabel } from "@/lib/ui/result-copy";
@@ -13,8 +14,9 @@ interface UnitCardProps {
   index: 1 | 2;
   unidade: Unidade;
   distanciaKm: number;
-  distanceReference: string;
+  distanceOrigin: string;
   showDrivingEstimate: boolean;
+  route?: DrivingRoute;
   abertaAgora: boolean;
   agora: Date;
   motivo?: string;
@@ -30,9 +32,15 @@ const SECONDARY_BUTTON =
   "flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border-[1.5px] border-line bg-white px-3 text-base font-medium text-ink";
 
 export function UnitCard(props: UnitCardProps) {
-  const { index, unidade, distanciaKm, distanceReference, abertaAgora, agora, motivo, highlighted } = props;
+  const { index, unidade, distanciaKm, distanceOrigin, abertaAgora, agora, motivo, highlighted, route } = props;
   const titleId = `unit-${unidade.id}`;
-  const drivingEstimate = props.showDrivingEstimate ? formatDrivingEstimate(distanciaKm) : null;
+  const distance = route ? route.distanciaMetros / 1000 : distanciaKm;
+  const distanceReference = route
+    ? `Pelas ruas, ${distanceOrigin}`
+    : props.showDrivingEstimate ? `Em linha reta, ${distanceOrigin}` : "Distância de exemplo";
+  const drivingEstimate = route
+    ? `Cerca de ${Math.max(1, Math.ceil(route.duracaoSegundos / 60))} min de carro`
+    : props.showDrivingEstimate ? formatDrivingEstimate(distanciaKm) : null;
   return (
     <article
       aria-labelledby={titleId}
@@ -63,8 +71,8 @@ export function UnitCard(props: UnitCardProps) {
         <div className="flex items-start gap-3 py-2.5">
           <LocateFixed aria-hidden="true" className="mt-1 size-5 shrink-0 text-brand" />
           <div>
-            <p className="text-xl font-bold tabular-nums text-ink">{formatDistance(distanciaKm)}</p>
-            {Number.isFinite(distanciaKm) ? <p className="text-small text-meta">{distanceReference}</p> : null}
+            <p className="text-xl font-bold tabular-nums text-ink">{formatDistance(distance)}</p>
+            {Number.isFinite(distance) ? <p className="text-small text-meta">{distanceReference}</p> : null}
           </div>
         </div>
         {drivingEstimate ? (
@@ -72,7 +80,9 @@ export function UnitCard(props: UnitCardProps) {
             <CarFront aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-brand" />
             <div>
               <p className="text-base font-semibold tabular-nums text-ink">{drivingEstimate}</p>
-              <p className="text-small text-meta">Estimativa em linha reta, sem dados de trânsito</p>
+              <p className="text-small text-meta">
+                {route ? "Estimativa pelas ruas, sem trânsito ao vivo" : "Estimativa em linha reta, sem dados de trânsito"}
+              </p>
             </div>
           </div>
         ) : null}

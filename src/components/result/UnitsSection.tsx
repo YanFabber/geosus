@@ -9,6 +9,7 @@ import { FallbackNotice, NoUnitsState, UnitsErrorState } from "./ResultStates";
 import { UnitCard } from "./UnitCard";
 import type { MapOrigin } from "./UnitMap";
 import UnitMapLazy from "./UnitMapLazy";
+import { useDrivingRoutes } from "./useDrivingRoutes";
 import type { ResultData } from "./useResultData";
 
 interface UnitsSectionProps {
@@ -58,13 +59,15 @@ function AvailableUnits({ data, resultado, origem, origemBusca, tracking, active
       : null;
   }, [origem, tracking, units.origemMapa]);
   const fitOrigin = origemBusca.tipo === "gps" ? origemBusca : units.origemMapa ?? null;
+  const routes = useDrivingRoutes(source === "api" && fitOrigin
+    ? {
+      origem: { lat: Number(fitOrigin.lat.toFixed(4)), lng: Number(fitOrigin.lng.toFixed(4)) },
+      ofertas: pins.map(({ id }) => id),
+    }
+    : null);
 
   const exampleDistance = source === "mock" && origem.tipo !== "gps";
-  const distanceReference = exampleDistance
-    ? "Distância de exemplo"
-    : origem.tipo === "bairro"
-      ? `Em linha reta, do centro de ${origem.bairro}`
-      : "Em linha reta da sua localização";
+  const distanceOrigin = origem.tipo === "bairro" ? `do centro de ${origem.bairro}` : "da sua localização";
 
   function selectUnit(id: string) {
     onActivate(id);
@@ -109,8 +112,9 @@ function AvailableUnits({ data, resultado, origem, origemBusca, tracking, active
                 {...card}
                 distanciaKm={origem.tipo === "gps" ? haversineKm(origem, card.unidade) : card.distanciaKm}
                 agora={agora}
-                distanceReference={distanceReference}
+                distanceOrigin={distanceOrigin}
                 showDrivingEstimate={!exampleDistance}
+                route={routes.find(({ ofertaId }) => ofertaId === card.unidade.id)}
                 queue={showQueue ? (queues[card.unidade.id] ?? null) : null}
                 queuePending={showQueue && !queuesLoaded}
                 highlighted={card.unidade.id === current}
