@@ -11,6 +11,8 @@ import type {
   UnitsResponse,
 } from "./contracts";
 
+import { buildLocalSummary } from "./summary-fallback";
+
 type ServicoMock = "usf" | "upa" | "hospital";
 
 const FONTE = "OpenStreetMap";
@@ -229,11 +231,7 @@ export function mockTriage(req: TriageRequest): TriageResponse {
   return { tipo: "pergunta", pergunta: proximo.pergunta, opcoes: proximo.opcoes };
 }
 
-/** Texto fixo curto; Frente 2 troca por buildLocalSummary (ver docs/ux-plan.md §5). */
+/** Mesmo template do resumo local (formato de docs/api.md), marcado como demo. */
 export function mockSummary(req: SummaryRequest): SummaryResponse {
-  const resumo = [
-    `Queixa principal: ${req.relato.trim()}`,
-    `Classificação sugerida pelo app: ${req.urgencia.replace("_", " ")} (não é diagnóstico)`,
-  ].join("\n");
-  return { resumo, demo: true };
+  return { ...buildLocalSummary(req), demo: true };
 }

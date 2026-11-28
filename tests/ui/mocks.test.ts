@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mockTriage, mockUnits } from "../../src/lib/ui/mocks";
+import { mockSummary, mockTriage, mockUnits } from "../../src/lib/ui/mocks";
 
 describe("mockTriage", () => {
   it("caso 4 (resfriado, 'sem febre') pergunta se há febre e termina em USF", () => {
@@ -24,6 +24,20 @@ describe("mockTriage", () => {
     expect(mockTriage({ relato, turnos: [] })).toMatchObject({ pergunta: "Há quanto tempo começou?" });
     const fim = mockTriage({ relato, turnos: [{ pergunta: "Há quanto tempo começou?", resposta: "Hoje" }] });
     expect(fim).toMatchObject({ urgencia: "urgente", servico: "upa" });
+  });
+});
+
+describe("mockSummary", () => {
+  it("usa o template do resumo local, no formato do api.md, marcado como demo", () => {
+    const { resumo, demo } = mockSummary({
+      relato: "febre há 3 dias",
+      turnos: [{ pergunta: "Está conseguindo beber líquido?", resposta: "Pouco" }],
+      urgencia: "urgente",
+    });
+    expect(demo).toBe(true);
+    expect(resumo).toContain("Queixa principal: febre há 3 dias");
+    expect(resumo).toContain("• Está conseguindo beber líquido? Pouco");
+    expect(resumo).toContain("urgente (não é diagnóstico)");
   });
 });
 
