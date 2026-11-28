@@ -60,8 +60,9 @@ describe("getUnits", () => {
   });
 
   it("404 sem JSON usa o mock do serviço", async () => {
-    const result = await getUnits("usf", ORIGEM, new FakeFetch().replyHtml(404).fetch);
-    expect(result).toEqual({ value: MOCK_UNITS.usf, source: "mock" });
+    // USF vira UPA fora do horário; o relógio real não pode decidir o resultado do teste.
+    const result = await getUnits("upa", ORIGEM, new FakeFetch().replyHtml(404).fetch);
+    expect(result).toEqual({ value: MOCK_UNITS.upa, source: "mock" });
   });
 
   it("lança UnitsLoadError em 500, formato inválido e rede", async () => {
