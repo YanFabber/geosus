@@ -42,9 +42,19 @@ describe("getUnits / lookupUnits", () => {
     expect(fake.calls[1].url).toBe("/api/units/recommendations?servico=upa&bairroId=jose-americo");
   });
 
-  it("bairro_necessario pede o bairro (USF com GPS)", async () => {
+  it("GPS sem bairro identificado não exige digitar um bairro", async () => {
     const fake = new FakeFetch().replyJson(200, busca([], "bairro_necessario"));
-    expect((await lookupUnits("usf", GPS, fake.fetch)).value).toEqual({ kind: "need_bairro" });
+    expect((await lookupUnits("usf", GPS, fake.fetch)).value).toEqual({ kind: "none" });
+  });
+
+  it("USF por GPS envia apenas o bairro detectado e preserva a distância da posição real", async () => {
+    const fake = new FakeFetch().replyJson(200, BAIRROS_JSON).replyJson(200, busca([{ unidade: unidade(), distanciaKm: 0 }]));
+    const result = await getUnits("usf", { ...GPS, bairro: "Bancários" }, fake.fetch);
+    expect(fake.calls.map((call) => call.url)).toEqual([
+      "/api/neighborhoods",
+      "/api/units/recommendations?servico=usf&bairroId=bancarios",
+    ]);
+    expect(result.value?.distanciaKm).toBeGreaterThan(0);
   });
 
   it("sem_oferta_confirmada mostra a UPA 24h como saída, com aviso", async () => {

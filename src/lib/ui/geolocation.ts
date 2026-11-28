@@ -49,3 +49,32 @@ export function requestPosition(geo: GeolocationLike | undefined): Promise<GeoOu
     }
   });
 }
+
+export interface GeolocationWatchLike {
+  watchPosition(
+    success: (position: GeoPositionLike) => void,
+    failure: (error: GeoErrorLike) => void,
+    options?: { timeout?: number; maximumAge?: number; enableHighAccuracy?: boolean },
+  ): number;
+  clearWatch(id: number): void;
+}
+
+const WATCH_OPTIONS = { timeout: 15000, maximumAge: 0, enableHighAccuracy: true } as const;
+
+/** Mantém a posição atualizada enquanto a tela está aberta, após consentimento. */
+export function watchPosition(
+  geo: GeolocationWatchLike | undefined,
+  onUpdate: (outcome: GeoOutcome) => void,
+): () => void {
+  if (!geo) return () => {};
+  try {
+    const id = geo.watchPosition(
+      ({ coords }) => onUpdate({ ok: true, lat: coords.latitude, lng: coords.longitude }),
+      ({ code }) => onUpdate({ ok: false, kind: mapGeoError(code) }),
+      WATCH_OPTIONS,
+    );
+    return () => geo.clearWatch(id);
+  } catch {
+    return () => {};
+  }
+}

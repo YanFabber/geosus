@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, MapPin } from "lucide-react";
+import { Check, Copy, LocateFixed, MapPin } from "lucide-react";
 import { PrimaryButton } from "@/components/base/PrimaryButton";
 import type { QueueStatus, Unidade } from "@/lib/ui/contracts";
 import { copyText } from "@/lib/ui/share";
-import { formatDistance, sourceLine, UNVERIFIED_NOTE, unitKindLine } from "@/lib/ui/result-copy";
+import { formatDistance, openingLine, sourceLine, UNVERIFIED_NOTE, unitServiceLine, unitTypeLabel } from "@/lib/ui/result-copy";
 import { cn } from "@/lib/utils";
 import { QueueBadge } from "./QueueBadge";
 
@@ -13,6 +13,7 @@ interface UnitCardProps {
   index: 1 | 2;
   unidade: Unidade;
   distanciaKm: number;
+  distanceReference: string;
   abertaAgora: boolean;
   agora: Date;
   motivo?: string;
@@ -28,7 +29,7 @@ const SECONDARY_BUTTON =
   "flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border-[1.5px] border-line bg-white px-3 text-base font-medium text-ink";
 
 export function UnitCard(props: UnitCardProps) {
-  const { index, unidade, distanciaKm, abertaAgora, agora, motivo, highlighted } = props;
+  const { index, unidade, distanciaKm, distanceReference, abertaAgora, agora, motivo, highlighted } = props;
   const titleId = `unit-${unidade.id}`;
   return (
     <article
@@ -46,20 +47,33 @@ export function UnitCard(props: UnitCardProps) {
         >
           {index}
         </span>
-        <div>
-          <p className="text-small font-medium text-meta">{unitKindLine(unidade, abertaAgora, agora)}</p>
-          <h3 id={titleId} className="text-lg leading-snug font-semibold text-ink">
+        <div className="min-w-0">
+          <p className="text-small font-semibold text-brand">
+            {index === 1 ? "Opção sugerida" : "Outra opção"} · {unitTypeLabel(unidade.tipo)}
+          </p>
+          <h3 id={titleId} className="text-xl leading-snug font-semibold text-ink">
             <span className="sr-only">Unidade {index}: </span>
             {unidade.nome}
           </h3>
         </div>
       </header>
-      <div className="space-y-1">
-        <p className="text-base text-ink">
-          {unidade.endereco} · {unidade.bairro}
+      <div className="flex items-start gap-3 rounded-xl bg-surface px-3 py-2.5">
+        <LocateFixed aria-hidden="true" className="mt-1.5 size-5 shrink-0 text-brand" />
+        <div>
+          <p className="text-xl font-bold tabular-nums text-ink">{formatDistance(distanciaKm)}</p>
+          {Number.isFinite(distanciaKm) ? <p className="text-small text-meta">{distanceReference}</p> : null}
+        </div>
+      </div>
+      <p className="text-base text-ink">
+        {unidade.endereco} · {unidade.bairro}
+      </p>
+      <div className="border-t border-divider pt-3">
+        <h4 className="text-sm font-semibold text-ink">Por que esta unidade?</h4>
+        <p className="mt-1 flex items-start gap-2 text-small text-meta">
+          <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />
+          <span>{unitServiceLine(unidade)} · {openingLine(unidade, abertaAgora, agora)}</span>
         </p>
-        <p className="text-base font-medium text-ink">{formatDistance(distanciaKm)}</p>
-        {motivo ? <p className="text-small text-meta">{motivo}</p> : null}
+        {motivo ? <p className="mt-1.5 pl-6 text-small text-meta">{motivo}</p> : null}
       </div>
       <QueueSection queue={props.queue} pending={props.queuePending ?? false} />
       <p className="text-small text-meta">{sourceLine(unidade.fonte)}</p>

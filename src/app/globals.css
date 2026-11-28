@@ -175,3 +175,38 @@
     transition: none !important;
   }
 }
+
+.result-map-viewport {
+  height: 21rem;
+  height: clamp(21rem, 56svh, 34rem);
+}
+
+.result-map-viewport .leaflet-control-zoom a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  color: var(--brand);
+}
+
+.result-map-origin {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 2px solid #126781;
+  border-radius: 50%;
+  background-color: rgb(24 133 167 / 22%);
+}
+
+.result-map-origin--approximate {
+  border-style: dashed;
+}
+
+.result-map-origin-dot {
+  width: 16px;
+  height: 16px;
+  border: 3px solid white;
+  border-radius: 50%;
+  background-color: #126781;
+  box-shadow: 0 0 0 1px #126781;
+}

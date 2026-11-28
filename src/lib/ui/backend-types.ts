@@ -41,7 +41,16 @@ export type MotivoBusca =
 export interface BuscaOfertasBackend {
   motivo: MotivoBusca;
   limiteDestaques: number;
-  candidatos: { unidade: UnidadeBackend; distanciaKm: number | null }[];
+  criterioOrdenacao?: "movimento_recente" | "proximidade" | "sem_dados_para_ordenar";
+  candidatos: {
+    unidade: UnidadeBackend;
+    distanciaKm: number | null;
+    movimentoRecente?: {
+      ofertaId: string;
+      fonte: "relatos_usuarios";
+      agregado: AgregadoFilaBackend;
+    } | null;
+  }[];
 }
 
 export interface BairroBackend {

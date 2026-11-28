@@ -49,6 +49,7 @@ export interface UnitsResponse {
   distanciaKm: number;
   abertaAgora: boolean;
   motivo: string;
+  origemMapa?: { lat: number; lng: number };
   fallback?: string;
   comoChegarUrl: string;
   alternativas: Array<Pick<UnitsResponse, "unidade" | "distanciaKm">>;
@@ -75,7 +76,7 @@ export type TriagePergunta = Extract<TriageResponse, { tipo: "pergunta" }>;
 export type TriageAlarme = Extract<TriageResponse, { tipo: "alarme" }>;
 
 export type Origem =
-  | { tipo: "gps"; lat: number; lng: number }
+  | { tipo: "gps"; lat: number; lng: number; bairro?: string }
   | { tipo: "bairro"; bairro: string };
 
 export type DataSource = "api" | "mock" | "fallback_seguro";

@@ -69,8 +69,8 @@ describe("sinais de alerta", () => {
 
 describe("formatters", () => {
   it("formata distância com vírgula", () => {
-    expect(formatDistance(2.1)).toBe("2,1 km daqui");
-    expect(formatDistance(10)).toBe("10,0 km daqui");
+    expect(formatDistance(2.1)).toBe("2,1 km");
+    expect(formatDistance(10)).toBe("10,0 km");
     expect(formatDistance(Number.NaN)).toBe("Distância não calculada");
   });
 
@@ -160,8 +160,8 @@ describe("shortUnitName", () => {
 
 describe("searchAnnouncement", () => {
   it("anuncia quantidade, singular e estados sem lista", () => {
-    expect(searchAnnouncement("ok", 2)).toBe("Encontramos 2 unidades perto de você.");
-    expect(searchAnnouncement("ok", 1)).toBe("Encontramos 1 unidade perto de você.");
+    expect(searchAnnouncement("ok", 2)).toBe("Encontramos 2 opções de atendimento.");
+    expect(searchAnnouncement("ok", 1)).toBe("Encontramos 1 opção de atendimento.");
     expect(searchAnnouncement("none", 0)).toContain("Não achamos");
     expect(searchAnnouncement("loading", 0)).toBe("");
   });

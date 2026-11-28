@@ -124,9 +124,13 @@ async function fetchBairros(fetchImpl: Fetcher): Promise<BairroBackend[] | null>
 }
 
 // GPS fica no navegador (só vira distância local); bairro vira `bairroId` pelo catálogo, ou pelo slug do nome.
-async function resolvePlace(origem: Origem, fetchImpl: Fetcher): Promise<Place> {
-  if (origem.tipo === "gps") return { bairroId: null, coords: null };
-  const found = resolveBairro(origem.bairro, await fetchBairros(fetchImpl));
+async function resolvePlace(origem: Origem, servico: Servico, fetchImpl: Fetcher): Promise<Place> {
+  const bairro = origem.bairro;
+  if (!bairro || (origem.tipo === "gps" && servico !== "usf")) {
+    return { bairroId: null, coords: null };
+  }
+  const found = resolveBairro(bairro, await fetchBairros(fetchImpl));
+  if (origem.tipo === "gps" && !found.coords) return { bairroId: null, coords: null };
   return { bairroId: found.id, coords: found.coords };
 }
 
@@ -170,7 +174,7 @@ export async function lookupUnits(
   fetchImpl: Fetcher = fetch,
   agora: Date = new Date(),
 ): Promise<ApiResult<UnitsLookup>> {
-  const place = await resolvePlace(origem, fetchImpl);
+  const place = await resolvePlace(origem, servico, fetchImpl);
   const ctx: LookupContext = {
     servico,
     from: originCoords(origem, place.coords),
@@ -181,6 +185,7 @@ export async function lookupUnits(
   if (outcome === "mock") return { value: { kind: "ok", units: mockUnits(servico) }, source: "mock" };
   if (outcome === "none") return { value: { kind: "none" }, source: "api" };
   const lookup = toUnitsLookup(outcome, ctx);
+  if (lookup.kind === "need_bairro" && origem.tipo === "gps") return { value: { kind: "none" }, source: "api" };
   const canFallBack = lookup.kind === "none" && servico !== "upa" && servico !== "samu";
   if (!canFallBack) return { value: lookup, source: "api" };
   return { value: await upaFallback(ctx, place.bairroId, fetchImpl), source: "api" };
