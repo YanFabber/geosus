@@ -2,7 +2,7 @@
 
 **Conte o que está sentindo e descubra a qual porta do SUS ir agora — em João Pessoa.**
 
-O GeoSUS é um web app instalável no celular (PWA). A pessoa descreve os sintomas por texto ou voz, a IA faz no máximo três perguntas e o app indica se o caso é para a **USF/UBS (posto de saúde)**, **UPA**, **hospital** ou **SAMU 192**. Em seguida mostra a unidade do tipo certo que está **aberta agora e mais perto**, com mapa, rota, lotação e um **resumo pronto para mostrar na recepção**.
+O GeoSUS é um web app instalável no celular (PWA). A pessoa descreve os sintomas por texto ou voz, a IA faz perguntas curtas para entender a gravidade (até 10) e o app indica se o caso é para a **USF/UBS (posto de saúde)**, **UPA**, **hospital** ou **SAMU 192**. Em seguida mostra a unidade do tipo certo que está **aberta agora e mais perto**, com mapa, rota, lotação e um **resumo pronto para mostrar na recepção**.
 
 | | |
 |---|---|
@@ -54,7 +54,7 @@ Relato (texto ou voz)
    ├─► Sinais de alarme (regras, sem IA, instantâneo) ──► tela "Ligar 192"
    │
    ▼
-IA (Groq · openai/gpt-oss-120b): até 3 perguntas
+IA (Groq · openai/gpt-oss-120b, reserva gpt-oss-20b): até 10 perguntas
    │   saída estruturada e validada: { urgencia, servico, justificativa }
    ▼
 O CÓDIGO escolhe a unidade: tipo certo + aberta agora + mais próxima
@@ -66,11 +66,12 @@ Resultado: unidade, distância, mapa, "Como chegar", lotação e resumo para a r
 Funcionalidades:
 
 - **Conversa** por texto ou **voz** (pt-BR), com exemplos prontos para tocar ("Febre", "Tosse ou gripe", "Dor de barriga", "Criança doente").
-- **Triagem** com no máximo 3 perguntas e respostas rápidas em botões.
+- **Triagem** com até 10 perguntas curtas (no mínimo 4 antes de concluir que não é emergência) e respostas rápidas em botões.
 - **Tela "Ligar 192"**, disparada por regra (sem esperar a IA) ou por classificação de emergência.
-- **Unidade recomendada** a partir do GPS (só depois que a pessoa toca no botão) ou do bairro, com distância, horário, fonte dos dados, mapa e botão **"Como chegar"** (Google Maps).
+- **Unidade recomendada** a partir do GPS (só depois que a pessoa toca no botão) ou do bairro, com distância, tempo de trajeto pelas ruas (quando o roteador está configurado), horário, fonte dos dados, mapa e botão **"Como chegar"** (Google Maps ou Apple Maps).
 - **Resumo para a recepção**: queixa, início e respostas, sem diagnóstico, com botões para copiar ou compartilhar.
-- **Mapa das unidades** (`/mapa`).
+- **Mapa da cidade** (`/mapa`) com todas as unidades, filtro por tipo e por bairro.
+- **Lotação com três fontes**: secretaria (no formato do painel público do IgesDF), equipe da unidade e presença por localização com consentimento.
 - **Lotação informada pela unidade**: tela da equipe (`/unidade`) e **ficha da unidade** (ao tocar no pino do mapa), com dados em simulação.
 - **PWA**: instalável na tela inicial e abre em tela cheia.
 - **Modo demonstração**: o app funciona sem nenhuma chave de API.
@@ -114,7 +115,8 @@ Público: qualquer pessoa com celular em João Pessoa, principalmente quem não 
 | **Tailwind CSS**, **shadcn/ui** | Interface |
 | **Web Speech API** (navegador) | Reconhecimento de voz em pt-BR |
 | **Leaflet** + **OpenStreetMap** | Mapas; coordenadas das unidades |
-| **Google Maps** (link) | Rota até a unidade |
+| **Google Maps** / **Apple Maps** (links) | Rota até a unidade |
+| **OSRM** (opcional) | Distância e tempo de carro pelas ruas |
 | **Supabase** (Postgres) | Relatos de lotação (opcional; sem ele, os dados ficam em memória) |
 | **Vitest** | Testes automatizados |
 | **GitHub Actions** | CI: lint, testes e build em cada pull request |
@@ -200,7 +202,7 @@ pnpm start      # http://localhost:3000
 
 - **O mais simples:** use o link público https://geosus.vercel.app.
 - Para instalar como app, abra o link no celular e escolha **"Adicionar à tela inicial"** (Chrome/Android: menu ⋮; Safari/iPhone: botão Compartilhar).
-- Para usar o servidor local no celular, rode `pnpm dev -H 0.0.0.0` e abra `http://IP-DO-COMPUTADOR:3000` na mesma rede Wi-Fi. Nesse caso, **microfone e GPS não funcionam**, porque o navegador só libera esses recursos em HTTPS ou em `localhost`. Use "Escolher bairro" e digite o relato.
+- Para usar o servidor local no celular, rode `pnpm dev -H 0.0.0.0` e abra `http://IP-DO-COMPUTADOR:3000` na mesma rede Wi-Fi. Nesse caso, **microfone e GPS não funcionam**, porque o navegador só libera esses recursos em HTTPS ou em `localhost`. Use "Escolher bairro manualmente" e digite o relato.
 
 ## 7. Variáveis de ambiente
 
@@ -213,6 +215,7 @@ Todas são **opcionais**: sem nenhuma, o app roda em modo demonstração. Coloqu
 | `DEMO_MODE` | servidor | `true` força o modo demonstração mesmo com chave; `false` usa a IA | `false` |
 | `NEXT_PUBLIC_SUPABASE_URL` | servidor | Project URL do Supabase (`https://xxxx.supabase.co`) | lotação em memória |
 | `SUPABASE_SERVICE_ROLE_KEY` | **só servidor** | secret key do Supabase (`sb_secret_...`) | lotação em memória |
+| `OSRM_BASE_URL` | servidor | servidor de rotas OSRM (ex.: `https://router.project-osrm.org`) | mostra só a distância em linha reta, sem tempo de carro |
 
 > O `.env.example` também lista `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Ela não é usada pelo código atual e pode ficar vazia.
 >
@@ -229,7 +232,7 @@ Use o celular (https://geosus.vercel.app) ou o computador (http://localhost:3000
    Também dá para tocar no 🎤 e falar a frase (Chrome, Edge ou Safari).
 2. Toque em **Enviar**. Se a IA fizer perguntas, responda tocando nos botões (ex.: "Não").
 3. Resultado esperado: **"Vá a uma UPA hoje"**, com a justificativa.
-4. Em **"Onde você está?"**, toque em **"Escolher bairro"** e selecione **Mangabeira**. Também pode tocar em **"Usar minha localização"** e permitir o acesso.
+4. Em **"Onde você está?"**, toque em **"Escolher bairro manualmente"** e selecione **Mangabeira**. Também pode tocar em **"Usar minha localização"** e permitir o acesso.
 5. Toque em **"Ver unidade e mapa"**. Esperado:
    - UPAs abertas com nome, endereço, **distância** ("2,8 km daqui", por exemplo), "Aberta agora", fonte dos dados e o mapa;
    - os botões **"Como chegar"** (abre o Google Maps) e **"Copiar endereço"**.
