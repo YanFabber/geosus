@@ -123,7 +123,7 @@ export async function runSummary(
     try {
       const texto = (await opts.ai(limpo)).trim();
       if (texto) {
-        corpo = texto.split("\n").slice(0, 8).join("\n");
+        corpo = texto.split("\n").map((l) => l.trimEnd()).slice(0, 8).join("\n");
         demo = false;
       }
     } catch {
