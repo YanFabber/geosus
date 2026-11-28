@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { CarFront, Check, Copy, LocateFixed, MapPin } from "lucide-react";
+import { CarFront, Check, Copy, LocateFixed } from "lucide-react";
 import { PrimaryButton } from "@/components/base/PrimaryButton";
 import type { DrivingRoute } from "@/lib/geo/driving-routes";
 import type { QueueStatus, Unidade } from "@/lib/ui/contracts";
+import { appleDirectionsUrl } from "@/lib/ui/maps-url";
 import { copyText } from "@/lib/ui/share";
 import { formatDistance, formatDrivingEstimate, openingLine, sourceLine, UNVERIFIED_NOTE, unitServiceLine, unitTypeLabel } from "@/lib/ui/result-copy";
 import { cn } from "@/lib/utils";
@@ -122,11 +123,22 @@ function Actions({ unidade, comoChegarUrl, onShowOnMap, highlighted }: UnitCardP
 
   return (
     <div className="space-y-2">
-      <PrimaryButton asLink={{ href: comoChegarUrl, external: true }}>
-        <MapPin aria-hidden="true" className="size-5" />
-        Como chegar
-        <span className="sr-only"> a {unidade.nome} (abre o Google Maps)</span>
-      </PrimaryButton>
+      <div role="group" aria-label={`Como chegar a ${unidade.nome}`} className="space-y-2">
+        <p className="text-sm font-semibold text-ink">Como chegar</p>
+        <div className="grid grid-cols-2 gap-2">
+          <PrimaryButton asLink={{ href: comoChegarUrl, external: true }} className="px-2 text-center text-base">
+            Google Maps<span className="sr-only"> para {unidade.nome}</span>
+          </PrimaryButton>
+          <a
+            href={appleDirectionsUrl(unidade.lat, unidade.lng)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(SECONDARY_BUTTON, "h-full min-h-14 px-2 text-center")}
+          >
+            Apple Maps<span className="sr-only"> para {unidade.nome}</span>
+          </a>
+        </div>
+      </div>
       <div className="flex gap-2">
         <button type="button" onClick={() => void onCopy()} className={SECONDARY_BUTTON}>
           {copied ? <Check aria-hidden="true" className="size-5" /> : <Copy aria-hidden="true" className="size-5" />}
