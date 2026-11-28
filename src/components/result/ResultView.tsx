@@ -10,7 +10,7 @@ import { alarmFromResult, routeForFlow } from "@/lib/ui/result-route";
 import { DECISION_FOOTER, resultTitle, SAFE_FALLBACK_SUBTITLE, searchAnnouncement } from "@/lib/ui/result-copy";
 import { unitsStateComesBeforeWarnings } from "@/lib/ui/result-order";
 import { LocationPicker } from "@/components/flow/LocationPicker";
-import { PresenceCheckin } from "@/components/occupancy/PresenceCheckin";
+import { PresenceCheckin, type PresenceUnit } from "@/components/occupancy/PresenceCheckin";
 import { toServicoFila } from "@/lib/ui/queue-display";
 import { ResultActions } from "./ResultActions";
 import { NeedBairroState } from "./ResultStates";
@@ -52,6 +52,16 @@ function ResultBody({ flow, resultado }: { flow: FlowState; resultado: TriageRes
     [flow.relato, flow.turnos, resultado.urgencia],
   );
   const [activeId, setActiveId] = useState<string | null>(null);
+  const presenceUnits = useMemo<PresenceUnit[]>(() => {
+    if (data.status !== "ok") return [];
+    return data.cards.map(({ unidade: u }) => ({
+      id: u.id,
+      nome: u.nome,
+      lat: u.lat,
+      lng: u.lng,
+      servico: toServicoFila(resultado.servico, u.perfil),
+    }));
+  }, [data, resultado.servico]);
 
   // Defesa extra: o backend manda `fluxo_alarme` para SAMU, que /resultado já desvia antes.
   useEffect(() => {
@@ -103,12 +113,8 @@ function ResultBody({ flow, resultado }: { flow: FlowState; resultado: TriageRes
         <LocationPicker value={position} onChange={changeOrigin} variant="full" />
       )}
       {unitsFirst ? null : unitsSection}
-      {data.status === "ok" && position?.tipo === "gps" ? (
-        <PresenceCheckin
-          unit={data.cards[0].unidade}
-          position={position}
-          servico={toServicoFila(resultado.servico, data.cards[0].unidade.perfil)}
-        />
+      {presenceUnits.length > 0 && position?.tipo === "gps" ? (
+        <PresenceCheckin units={presenceUnits} position={position} />
       ) : null}
       <ResultActions
         summaryRequest={summaryRequest}

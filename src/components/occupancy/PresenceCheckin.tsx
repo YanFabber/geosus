@@ -18,12 +18,20 @@ import {
 } from "@/lib/ui/presenca-checkin";
 import type { UnitStay } from "@/lib/ui/presenca-unidade";
 
+/** Unidade mostrada no resultado; `id` é o id da oferta, o mesmo que o POST /api/queue espera. */
+export interface PresenceUnit {
+  id: string;
+  nome: string;
+  lat: number;
+  lng: number;
+  servico: ServicoFila;
+}
+
 interface PresenceCheckinProps {
-  /** Unidade indicada; `id` é o id da oferta, o mesmo que o POST /api/queue espera. */
-  unit: { id: string; nome: string; lat: number; lng: number };
+  /** Todas as unidades mostradas: a pessoa pode ir à sugerida ou à alternativa. Passe uma lista memoizada. */
+  units: readonly PresenceUnit[];
   /** Posição atual do GPS (só existe depois de a pessoa tocar em "Usar minha localização"). */
   position: { lat: number; lng: number };
-  servico: ServicoFila;
 }
 
 const listeners = new Set<() => void>();
@@ -72,32 +80,40 @@ function clockLabel(epochMs: number): string {
   return new Date(epochMs).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Recife" });
 }
 
-function statusLine(record: PresenceRecord, unitName: string): string {
+function statusLine(record: PresenceRecord): string {
   if (record.open) return `Você chegou a ${record.open.unitName} às ${clockLabel(record.open.chegada)}. Estamos contando o tempo.`;
   if (record.last) {
     return `Você ficou cerca de ${stayDurationLabel(record.last.minutes)} em ${record.last.unitName}. Obrigado por contribuir.`;
   }
-  return `Contribuição ligada. A contagem começa quando você chegar a ${unitName}.`;
+  return "Contribuição ligada. A contagem começa quando você chegar à unidade.";
+}
+
+// Um passo por unidade mostrada; para na primeira que muda o registro (chegada a uma delas ou saída da visitada).
+function stepThroughUnits(record: PresenceRecord, units: readonly PresenceUnit[], position: { lat: number; lng: number }) {
+  for (const unit of units) {
+    const step = presenceStep(record, unit, haversineKm(position, unit), Date.now());
+    if (step.record !== record) return { ...step, unit };
+  }
+  return null;
 }
 
 /**
  * Presença por localização, opcional e desligada por padrão: com esta tela aberta, anota a chegada à
  * unidade e a saída, e envia só o tempo de permanência. Nunca aparece em caso de alarme (fica no /resultado).
- * Ex.: <PresenceCheckin unit={card.unidade} position={gps} servico="clinica_geral" />
+ * Ex.: <PresenceCheckin units={presenceUnits} position={gps} />
  */
-export function PresenceCheckin({ unit, position, servico }: PresenceCheckinProps) {
+export function PresenceCheckin({ units, position }: PresenceCheckinProps) {
   const record = usePresenceRecord();
   const consent = record?.consent ?? false;
-  const { id, nome, lat, lng } = unit;
+  const { lat, lng } = position;
 
   useEffect(() => {
     if (!consent) return;
-    const current = readPresence(presenceStorage() ?? null);
-    const km = haversineKm({ lat: position.lat, lng: position.lng }, { lat, lng });
-    const step = presenceStep(current, { id, nome }, km, Date.now());
-    if (step.record !== current) savePresence(step.record);
-    if (step.event?.tipo === "saiu") void sendStay(step.event.unitId, step.event.stay, servico);
-  }, [consent, position.lat, position.lng, id, nome, lat, lng, servico]);
+    const step = stepThroughUnits(readPresence(presenceStorage() ?? null), units, { lat, lng });
+    if (!step) return;
+    savePresence(step.record);
+    if (step.event?.tipo === "saiu") void sendStay(step.event.unitId, step.event.stay, step.unit.servico);
+  }, [consent, lat, lng, units]);
 
   if (!record) return null;
   return (
@@ -107,19 +123,19 @@ export function PresenceCheckin({ unit, position, servico }: PresenceCheckinProp
         Ajude a mostrar a lotação
       </h2>
       {consent ? (
-        <ConsentedBody record={record} unitName={nome} />
+        <ConsentedBody record={record} />
       ) : (
-        <ConsentRequest unitName={nome} onAccept={() => savePresence({ ...record, consent: true })} />
+        <ConsentRequest onAccept={() => savePresence({ ...record, consent: true })} />
       )}
     </section>
   );
 }
 
-function ConsentRequest({ unitName, onAccept }: { unitName: string; onAccept: () => void }) {
+function ConsentRequest({ onAccept }: { onAccept: () => void }) {
   return (
     <>
       <p className="text-base text-ink">
-        Se você deixar, o app anota a hora em que você chega a {unitName} e a hora em que sai. Só o tempo que você
+        Se você deixar, o app anota a hora em que você chega à unidade e a hora em que sai. Só o tempo que você
         ficou é enviado: sem nome e sem o caminho que você fez.
       </p>
       <p className="text-small text-meta">Funciona só com esta tela aberta. Você pode parar quando quiser.</p>
@@ -134,11 +150,11 @@ function ConsentRequest({ unitName, onAccept }: { unitName: string; onAccept: ()
   );
 }
 
-function ConsentedBody({ record, unitName }: { record: PresenceRecord; unitName: string }) {
+function ConsentedBody({ record }: { record: PresenceRecord }) {
   return (
     <>
       <p role="status" aria-live="polite" className="text-base text-ink">
-        {statusLine(record, unitName)}
+        {statusLine(record)}
       </p>
       <p className="text-small text-meta">Deixe esta tela aberta. Com o app fechado, nada é medido.</p>
       <button
