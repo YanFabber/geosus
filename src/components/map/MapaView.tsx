@@ -2,8 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { MapPin, Navigation, Phone } from "lucide-react";
+import Link from "next/link";
 import { DemoBanner } from "@/components/base/DemoBanner";
 import { LocationPicker } from "@/components/flow/LocationPicker";
+import { OccupancyLine } from "@/components/occupancy/OccupancyLine";
+import { useOccupancy } from "@/components/occupancy/useOccupancy";
 import UnitMapLazy from "@/components/result/UnitMapLazy";
 import { lookupUnits } from "@/lib/ui/api-client";
 import type { Origem, TipoUnidade, Unidade } from "@/lib/ui/contracts";
@@ -143,6 +146,14 @@ export function MapaView() {
         <Phone aria-hidden="true" className="size-4" />
         Emergência? Ligar 192
       </a>
+      <p className="flex justify-center gap-6 text-base">
+        <Link href="/unidade" className="flex min-h-12 items-center text-brand underline underline-offset-4">
+          Sou da unidade
+        </Link>
+        <Link href="/gestor" className="flex min-h-12 items-center text-brand underline underline-offset-4">
+          Painel do gestor
+        </Link>
+      </p>
     </>
   );
 }
@@ -150,6 +161,7 @@ export function MapaView() {
 function UnitRow(props: { index: number; unit: MapUnit; active: boolean; onSelect: () => void }) {
   const { index, unit, active, onSelect } = props;
   const u: Unidade = unit.unidade;
+  const occupancy = useOccupancy();
   return (
     <li
       className={cn(
@@ -173,6 +185,7 @@ function UnitRow(props: { index: number; unit: MapUnit; active: boolean; onSelec
             <MapPin aria-hidden="true" className="mt-1 size-4 shrink-0" />
             {u.endereco} · {u.bairro}
           </span>
+          <OccupancyLine occupancy={occupancy.get(u.id)} />
         </span>
       </button>
       {active ? (
