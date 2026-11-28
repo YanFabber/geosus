@@ -7,7 +7,7 @@ const SEARCH_UPA_QUERY = "UPA em João Pessoa";
 
 export function NoUnitsState() {
   return (
-    <section aria-labelledby="no-units" className="space-y-3 rounded-2xl border border-divider bg-card p-4">
+    <section role="status" aria-labelledby="no-units" className="space-y-3 rounded-2xl border border-divider bg-card p-4">
       <h2 id="no-units" className="flex items-start gap-2 text-lg font-semibold text-ink">
         <SearchX aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
         Não achamos atendimento confirmado agora para o seu caso.
@@ -39,10 +39,11 @@ export function NeedBairroState({ children }: { children: ReactNode }) {
 
 export function UnitsErrorState({ onRetry }: { onRetry: () => void }) {
   return (
-    <section aria-labelledby="units-error" className="space-y-3 rounded-2xl border border-divider bg-card p-4">
+    <section role="alert" aria-labelledby="units-error" className="space-y-3 rounded-2xl border border-divider bg-card p-4">
       <h2 id="units-error" className="text-lg font-semibold text-ink">
         Não conseguimos carregar as unidades.
       </h2>
+      <p className="text-base text-ink">Confira sua internet e tente de novo.</p>
       <PrimaryButton onClick={onRetry}>Tentar de novo</PrimaryButton>
     </section>
   );

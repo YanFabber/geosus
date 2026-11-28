@@ -21,7 +21,7 @@ const LEVELS: NivelFila[] = ["curta", "media", "longa"];
 
 const THANKS = "Obrigado. Sua resposta ajuda outras pessoas.";
 const LIMIT_MESSAGE = "Você já contou sobre esta unidade há pouco. Obrigado!";
-const ERROR_MESSAGE = "Não conseguimos enviar agora.";
+const ERROR_MESSAGE = "Não conseguimos enviar agora. Tente de novo em instantes.";
 
 function deviceStorage(): Storage | undefined {
   try {
@@ -70,7 +70,11 @@ export function QueueReportSheet({ open, onOpenChange, unitId, unitName, servico
         ))}
         <OptionButton label="Agora não" disabled={sending} onSelect={() => onOpenChange(false)} />
       </div>
-      <p role="status" aria-live="polite" className="min-h-6 text-base font-medium text-warn">
+      <p
+        role="status"
+        aria-live="polite"
+        className={`min-h-6 text-base font-medium ${message === LIMIT_MESSAGE ? "text-ink" : "text-warn"}`}
+      >
         {message}
       </p>
     </BottomSheet>

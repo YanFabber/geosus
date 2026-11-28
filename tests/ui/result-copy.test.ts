@@ -9,6 +9,8 @@ import {
   openingLine,
   recifeClock,
   resultTitle,
+  searchAnnouncement,
+  shortUnitName,
   sourceLine,
   unitKindLine,
 } from "../../src/lib/ui/result-copy";
@@ -145,5 +147,22 @@ describe("unitKindLine", () => {
   it("junta tipo e horário", () => {
     expect(unitKindLine(UPA, true, SATURDAY_NOON)).toBe("UPA · Aberta 24h");
     expect(unitKindLine(USF, true, WEDNESDAY_NOON)).toBe("Posto de saúde · Aberto até 17h");
+  });
+});
+
+describe("shortUnitName", () => {
+  it("tira o complemento entre parênteses", () => {
+    expect(shortUnitName("UPA Bancários (Dr. Luiz Lindbergh Farias)")).toBe("UPA Bancários");
+    expect(shortUnitName("USF Colibris I")).toBe("USF Colibris I");
+    expect(shortUnitName("(só parênteses)")).toBe("(só parênteses)");
+  });
+});
+
+describe("searchAnnouncement", () => {
+  it("anuncia quantidade, singular e estados sem lista", () => {
+    expect(searchAnnouncement("ok", 2)).toBe("Encontramos 2 unidades perto de você.");
+    expect(searchAnnouncement("ok", 1)).toBe("Encontramos 1 unidade perto de você.");
+    expect(searchAnnouncement("none", 0)).toContain("Não achamos");
+    expect(searchAnnouncement("loading", 0)).toBe("");
   });
 });

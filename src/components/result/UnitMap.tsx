@@ -25,20 +25,25 @@ const FIT_PADDING: L.PointTuple = [36, 36];
 const FIT_MAX_ZOOM = 16;
 
 // divIcon (HTML numerado) em vez do marcador padrão: o ícone de imagem do Leaflet quebra com bundler.
+// A caixa externa tem 44px (alvo de toque, WCAG 2.5.5); o círculo visível fica menor dentro dela.
+const PIN_TOUCH = 44;
+
 function pinIcon(index: number, active: boolean): L.DivIcon {
   const size = active ? 40 : 34;
   const colors = active
     ? "background:var(--brand);color:var(--brand-fg);"
     : "background:var(--card);color:var(--brand);";
-  const style =
+  const circle =
     `${colors}width:${size}px;height:${size}px;border:3px solid var(--brand);border-radius:9999px;` +
     "display:flex;align-items:center;justify-content:center;font:700 18px/1 system-ui,sans-serif;" +
     "box-shadow:0 2px 6px rgba(0,0,0,.35);";
   return L.divIcon({
     className: "",
-    html: `<div style="${style}">${index}</div>`,
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
+    html:
+      `<div style="width:${PIN_TOUCH}px;height:${PIN_TOUCH}px;display:flex;align-items:center;` +
+      `justify-content:center;"><div style="${circle}">${index}</div></div>`,
+    iconSize: [PIN_TOUCH, PIN_TOUCH],
+    iconAnchor: [PIN_TOUCH / 2, PIN_TOUCH / 2],
   });
 }
 

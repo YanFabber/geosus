@@ -71,6 +71,29 @@ export function goToUpaSigns(servico: Servico): readonly string[] {
   return servico === "usf" ? GO_TO_UPA_SIGNS : [];
 }
 
+/** Nome curto para títulos e frases. Ex.: "UPA Bancários (Dr. Luiz Lindbergh Farias)" -> "UPA Bancários". */
+export function shortUnitName(nome: string): string {
+  const short = nome.replace(/\s*\([^)]*\)\s*$/, "").trim();
+  return short || nome;
+}
+
+/**
+ * Frase para o leitor de tela quando a busca termina (a lista aparece sem o foco se mover).
+ * Ex.: searchAnnouncement("ok", 2) -> "Encontramos 2 unidades perto de você."
+ */
+export function searchAnnouncement(
+  status: "loading" | "ok" | "none" | "needBairro" | "alarm" | "error",
+  unitCount: number,
+): string {
+  if (status === "ok") {
+    return unitCount === 1 ? "Encontramos 1 unidade perto de você." : `Encontramos ${unitCount} unidades perto de você.`;
+  }
+  if (status === "none") return "Não achamos atendimento confirmado agora para o seu caso.";
+  if (status === "needBairro") return "Escolha o seu bairro para ver o posto de saúde.";
+  if (status === "error") return "Não conseguimos carregar as unidades.";
+  return "";
+}
+
 const TYPE_LABEL: Record<TipoUnidade, string> = {
   usf: "Posto de saúde",
   upa: "UPA",

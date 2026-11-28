@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ClipboardList, RotateCcw, ThumbsUp } from "lucide-react";
 import type { SummaryRequest, TriageResultado } from "@/lib/ui/contracts";
 import { shouldShowQueue, toServicoFila } from "@/lib/ui/queue-display";
+import { shortUnitName } from "@/lib/ui/result-copy";
 import { QueueReportSheet } from "./QueueReportSheet";
 import { SummarySheet } from "./SummarySheet";
 import type { ResultData } from "./useResultData";
@@ -36,6 +37,9 @@ export function ResultActions({ data, resultado, summaryRequest, activeId, onRes
             <ThumbsUp aria-hidden="true" className="size-5" />
             Já fui atendido
           </button>
+          {data.status === "ok" && data.cards.length > 1 ? (
+            <p className="-mt-1 text-center text-small text-meta">Vale para: {reportTarget.name}</p>
+          ) : null}
           <QueueReportSheet
             open={reportOpen}
             onOpenChange={setReportOpen}
@@ -70,7 +74,7 @@ function findReportTarget(data: ResultData, resultado: TriageResultado, activeId
   if (!allowed) return null;
   return {
     id: card.unidade.id,
-    name: card.unidade.nome,
+    name: shortUnitName(card.unidade.nome),
     servico: toServicoFila(resultado.servico, card.unidade.perfil),
   };
 }

@@ -7,7 +7,7 @@ import { DemoBanner } from "@/components/base/DemoBanner";
 import type { FlowState, Origem, TriageResultado } from "@/lib/ui/contracts";
 import { clearFlow, sessionFlowStorage, useClientReady, useFlowState, writeFlow } from "@/lib/ui/flow-store";
 import { alarmFromResult, routeForFlow } from "@/lib/ui/result-route";
-import { DECISION_FOOTER, resultTitle, SAFE_FALLBACK_SUBTITLE } from "@/lib/ui/result-copy";
+import { DECISION_FOOTER, resultTitle, SAFE_FALLBACK_SUBTITLE, searchAnnouncement } from "@/lib/ui/result-copy";
 import { LocationPicker } from "@/components/flow/LocationPicker";
 import { ResultActions } from "./ResultActions";
 import { NeedBairroState } from "./ResultStates";
@@ -70,6 +70,9 @@ function ResultBody({ flow, resultado }: { flow: FlowState; resultado: TriageRes
           <DemoBanner kind="mock" />
         </div>
       ) : null}
+      <p role="status" aria-live="polite" className="sr-only">
+        {searchAnnouncement(data.status, data.status === "ok" ? data.cards.length : 0)}
+      </p>
       <ResultHeader flow={flow} resultado={resultado} />
       <WarningSigns servico={resultado.servico} />
       {data.status === "needBairro" ? (
