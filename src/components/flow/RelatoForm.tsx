@@ -9,6 +9,7 @@ import { PrimaryButton } from "@/components/base/PrimaryButton";
 import { postTriage } from "@/lib/ui/api-client";
 import type { Origem } from "@/lib/ui/contracts";
 import { sessionFlowStorage, useClientReady, useFlowState, writeFlow } from "@/lib/ui/flow-store";
+import { SYMPTOM_EXAMPLES, type SymptomExample, startRelato } from "@/lib/ui/symptom-examples";
 import { evaluateTriage } from "@/lib/ui/triage-flow";
 import { LocationPicker } from "./LocationPicker";
 import { MicButton, useSpeechSupport } from "./MicButton";
@@ -95,6 +96,20 @@ function RelatoFields({ initial, initialOrigem }: { initial: string; initialOrig
           </p>
         ) : null}
         <CharCounter length={relato.length} />
+        {relato.trim() === "" && !sending ? (
+          <ExampleChips
+            onPick={(example) => {
+              const next = startRelato(relato, example);
+              setRelato(next);
+              setTooShort(false);
+              // Cursor no fim para a pessoa completar ("há 3 dias…").
+              requestAnimationFrame(() => {
+                fieldRef.current?.focus();
+                fieldRef.current?.setSelectionRange(next.length, next.length);
+              });
+            }}
+          />
+        ) : null}
       </div>
 
       <MicButton onStart={startDictation} onTranscript={receiveDictation} />
@@ -119,6 +134,28 @@ function RelatoFields({ initial, initialOrigem }: { initial: string; initialOrig
       <p className="text-small text-meta">Sem cadastro. O que você escreve não fica guardado.</p>
       <DecisionFooter />
     </form>
+  );
+}
+
+/** Exemplos tocáveis, só com o campo vazio (somem ao escrever e não empurram o "Continuar"). */
+function ExampleChips({ onPick }: { onPick: (example: SymptomExample) => void }) {
+  return (
+    <div className="mt-2.5">
+      <p className="mb-1.5 text-small text-meta">Ou toque para começar:</p>
+      <ul className="grid grid-cols-2 gap-2">
+        {SYMPTOM_EXAMPLES.map((example) => (
+          <li key={example.label}>
+            <button
+              type="button"
+              onClick={() => onPick(example)}
+              className="min-h-12 w-full rounded-xl border-[1.5px] border-line bg-white px-3 text-base font-medium text-ink"
+            >
+              {example.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
