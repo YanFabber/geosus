@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BrandMark } from "./BrandMark";
-import { ThemeToggle } from "./ThemeToggle";
 
 interface AppHeaderProps {
   back?: { href: string; label?: string };
@@ -26,7 +25,6 @@ export function AppHeader({ back, wide = false }: AppHeaderProps) {
           </span>
         </div>
         <div className="-mr-2 ml-auto flex items-center">
-        <ThemeToggle />
         {back ? (
           <Link
             href={back.href}

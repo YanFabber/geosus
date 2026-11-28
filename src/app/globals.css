@@ -123,62 +123,6 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-.dark {
-  color-scheme: dark;
-  --glow: 0 0 0 1px rgb(34 211 197 / 35%), 0 0 24px rgb(34 211 197 / 18%);
-  /* marca no escuro: contraste AA sobre --surface e --card */
-  --brand: #22d3c5;
-  --brand-fg: #04211f;
-  --cat-usf: #5ee08a;
-  --cat-upa: #ffa64d;
-  --cat-hospital: #c08bff;
-  --brand-leaf: #22d3c5;
-  --ink: #e8f1f5;
-  --surface: #060d14;
-  --meta: #8ea6b4;
-  --ok: #5ee08a;
-  --ok-bg: #0f2a1c;
-  --warn: #ffc24d;
-  --warn-bg: #2b2210;
-  --alarm: #ff5a4d;
-  --alarm-fg: #2a0503;
-  --alarm-bg: #2a1210;
-  --line: #3f6078;
-  --divider: #1f3648;
-
-  --background: var(--surface);
-  --foreground: var(--ink);
-  --card: #0f1d29;
-  --card-foreground: var(--ink);
-  --popover: var(--card);
-  --popover-foreground: var(--ink);
-  --primary: var(--brand);
-  --primary-foreground: var(--brand-fg);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: var(--meta);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: var(--alarm);
-  --border: var(--divider);
-  --input: var(--line);
-  --ring: var(--brand);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-}
-
 @layer base {
   * {
     @apply border-border;
@@ -239,14 +183,7 @@
   box-shadow: 0 0 0 1px var(--brand);
 }
 
-/* Modo escuro: o OpenStreetMap só tem azulejos claros, então invertemos as cores do mapa. */
-.dark .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
-}
 
-.dark .leaflet-container {
-  background: #060d14;
-}
 
 /* Etiqueta de dado, na cor do texto (text-ok, text-warn...). */
 .gs-pill {
