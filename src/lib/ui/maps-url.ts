@@ -14,6 +14,18 @@ export function directionsUrl(lat: number, lng: number): string {
   return `${MAPS_BASE}/dir/?api=1&destination=${destinationPoint(lat, lng)}`;
 }
 
+/** Usa o modo 2D do Google Maps para renderizar a rota sem WebGL. */
+export function googleDirections2D(href: string): string {
+  try {
+    const url = new URL(href);
+    if (url.origin !== "https://www.google.com" || !/^\/maps\/dir(?:\/|$)/.test(url.pathname)) return href;
+    url.searchParams.set("force", "canvas");
+    return url.toString();
+  } catch {
+    return href;
+  }
+}
+
 /** O app Mapas determina a origem depois que a pessoa abre o link. */
 export function appleDirectionsUrl(lat: number, lng: number): string {
   const url = new URL("https://maps.apple.com/directions");

@@ -28,3 +28,5 @@ Formato: data/hora · decisão · por quê · alternativa descartada.
 21. **28/11 · OSRM para estimar o tempo pelas ruas.** O resultado consulta uma instância da equipe após encontrar as unidades. Até dois destinos são consultados juntos, com coordenadas arredondadas e sem dados da triagem. A faixa em linha reta da decisão 20 serve como alternativa quando o serviço não está disponível. A posição continua no navegador para o cálculo de proximidade. O tempo de carro informa a escolha e fica fora da ordenação por movimento.
 
 22. **28/11 · Escolha do app de navegação.** Os cartões oferecem Google Maps e Apple Maps. A pessoa escolhe o provedor, e cada link informa o destino da unidade. O aplicativo escolhido determina a origem.
+
+23. **28/11 · Google Maps em 2D nos cartões.** O link conserva o destino e solicita o modo 2D, que exibiu a rota no Safari durante o teste da falha de renderização. [Modo 2D do Google Maps](https://support.google.com/maps/answer/3031966)

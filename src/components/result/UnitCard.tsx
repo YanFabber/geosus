@@ -5,7 +5,7 @@ import { CarFront, Check, Copy, LocateFixed } from "lucide-react";
 import { PrimaryButton } from "@/components/base/PrimaryButton";
 import type { DrivingRoute } from "@/lib/geo/driving-routes";
 import type { QueueStatus, Unidade } from "@/lib/ui/contracts";
-import { appleDirectionsUrl } from "@/lib/ui/maps-url";
+import { appleDirectionsUrl, googleDirections2D } from "@/lib/ui/maps-url";
 import { copyText } from "@/lib/ui/share";
 import { formatDistance, formatDrivingEstimate, openingLine, sourceLine, UNVERIFIED_NOTE, unitServiceLine, unitTypeLabel } from "@/lib/ui/result-copy";
 import { cn } from "@/lib/utils";
@@ -126,7 +126,7 @@ function Actions({ unidade, comoChegarUrl, onShowOnMap, highlighted }: UnitCardP
       <div role="group" aria-label={`Como chegar a ${unidade.nome}`} className="space-y-2">
         <p className="text-sm font-semibold text-ink">Como chegar</p>
         <div className="grid grid-cols-2 gap-2">
-          <PrimaryButton asLink={{ href: comoChegarUrl, external: true }} className="px-2 text-center text-base">
+          <PrimaryButton asLink={{ href: googleDirections2D(comoChegarUrl), external: true }} className="px-2 text-center text-base">
             Google Maps<span className="sr-only"> para {unidade.nome}</span>
           </PrimaryButton>
           <a
