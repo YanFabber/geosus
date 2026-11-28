@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BrandMark } from "./BrandMark";
+import { ThemeToggle } from "./ThemeToggle";
 
 interface AppHeaderProps {
   back?: { href: string; label?: string };
@@ -25,15 +26,18 @@ export function AppHeader({ back, wide = false }: AppHeaderProps) {
             <span className="text-brand-leaf">SUS</span>
           </span>
         </div>
+        <div className="-mr-2 ml-auto flex items-center">
+        <ThemeToggle />
         {back ? (
           <Link
             href={back.href}
-            className="-mr-2 ml-auto flex min-h-12 items-center gap-1 rounded-lg px-2 text-base font-medium text-brand underline-offset-4 hover:underline"
+            className="flex min-h-12 items-center gap-1 rounded-lg px-2 text-base font-medium text-brand underline-offset-4 hover:underline"
           >
             <ChevronLeft aria-hidden="true" className="size-5" />
             {back.label ?? "Voltar"}
           </Link>
         ) : null}
+        </div>
       </div>
     </header>
   );

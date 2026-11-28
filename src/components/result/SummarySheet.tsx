@@ -88,7 +88,7 @@ function SummaryContent({ summary }: { summary: SummaryText }) {
         <button
           type="button"
           onClick={() => void onShare()}
-          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-line bg-white px-4 text-lg font-semibold text-ink"
+          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-line bg-card px-4 text-lg font-semibold text-ink"
         >
           <Share2 aria-hidden="true" className="size-5" />
           Compartilhar

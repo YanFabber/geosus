@@ -120,24 +120,42 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  color-scheme: dark;
+  /* marca no escuro: contraste AA sobre --surface e --card */
+  --brand: #8fd0ee;
+  --brand-fg: #0b1f2a;
+  --brand-leaf: #8fd39a;
+  --ink: #e8f1f4;
+  --surface: #0e1a21;
+  --meta: #a3b8c2;
+  --ok: #8fd39a;
+  --ok-bg: #17301c;
+  --warn: #f5b27a;
+  --warn-bg: #3a2513;
+  --alarm: #d6392c;
+  --alarm-fg: #ffffff;
+  --alarm-bg: #3a1614;
+  --line: #6f8793;
+  --divider: #29404b;
+
+  --background: var(--surface);
+  --foreground: var(--ink);
+  --card: #16262f;
+  --card-foreground: var(--ink);
+  --popover: var(--card);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-fg);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
+  --muted-foreground: var(--meta);
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --destructive: var(--alarm);
+  --border: var(--divider);
+  --input: var(--line);
+  --ring: var(--brand);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -211,4 +229,13 @@
   border-radius: 50%;
   background-color: #126781;
   box-shadow: 0 0 0 1px #126781;
+}
+
+/* Modo escuro: o OpenStreetMap só tem azulejos claros, então invertemos as cores do mapa. */
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+
+.dark .leaflet-container {
+  background: #0e1a21;
 }

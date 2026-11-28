@@ -83,7 +83,7 @@ export function MicButton({ onTranscript, onStart, onUnavailable, variant = "ful
         title={error ?? undefined}
         className={cn(
           "flex size-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-brand disabled:opacity-60",
-          listening ? "animate-pulse bg-brand text-brand-fg" : "bg-white text-brand",
+          listening ? "animate-pulse bg-brand text-brand-fg" : "bg-card text-brand",
         )}
       >
         {listening ? <Square aria-hidden="true" className="size-5" /> : <Mic aria-hidden="true" className="size-5" />}
@@ -98,7 +98,7 @@ export function MicButton({ onTranscript, onStart, onUnavailable, variant = "ful
         onClick={toggle}
         className={cn(
           "flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand px-4 text-lg font-semibold",
-          listening ? "bg-brand text-brand-fg" : "bg-white text-brand",
+          listening ? "bg-brand text-brand-fg" : "bg-card text-brand",
         )}
       >
         {listening ? <Square aria-hidden="true" className="size-5" /> : <Mic aria-hidden="true" className="size-5" />}
