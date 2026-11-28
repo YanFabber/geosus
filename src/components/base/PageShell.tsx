@@ -20,7 +20,7 @@ export function PageShell({ children, back, hideCall192 = false }: PageShellProp
     <>
       <AppHeader back={back} />
       {isDemoMode() ? <DemoBanner kind="demo" /> : null}
-      <main className="mx-auto w-full max-w-[420px] flex-1 px-4 pb-40 pt-6">{children}</main>
+      <main className="mx-auto w-full max-w-[420px] flex-1 px-4 pb-40 pt-4">{children}</main>
       {hideCall192 ? null : <Call192Bar />}
     </>
   );

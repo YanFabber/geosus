@@ -7,7 +7,7 @@ export function Call192Bar() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-divider bg-white"
       style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
     >
-      <div className="mx-auto max-w-[420px] px-4 pt-3">
+      <div className="mx-auto max-w-[420px] px-4 pt-2">
         <a
           href="tel:192"
           className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-alarm text-lg font-semibold text-alarm-fg"
