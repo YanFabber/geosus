@@ -69,6 +69,7 @@ describe("formatters", () => {
   it("formata distância com vírgula", () => {
     expect(formatDistance(2.1)).toBe("2,1 km daqui");
     expect(formatDistance(10)).toBe("10,0 km daqui");
+    expect(formatDistance(Number.NaN)).toBe("Distância não calculada");
   });
 
   it("formata hora", () => {
@@ -99,6 +100,11 @@ describe("openingLine", () => {
 
   it("USF aberta mostra até que horas", () => {
     expect(openingLine(USF, true, WEDNESDAY_NOON)).toBe("Aberto até 17h");
+  });
+
+  it("sem horário conhecido, não inventa hora de fechar", () => {
+    const unknown: Unidade = { ...USF, horario: { dias: [], abre: "", fecha: "" } };
+    expect(openingLine(unknown, true, WEDNESDAY_NOON)).toBe("Aberto agora");
   });
 
   it("USF fechada no sábado abre na segunda", () => {

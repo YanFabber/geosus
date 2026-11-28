@@ -3,7 +3,9 @@ import {
   DEVICE_STORAGE_KEY,
   getDeviceId,
   makeRandomId,
+  makeUuidV4,
   resetDeviceIdMemory,
+  sha256Hex,
 } from "../../src/lib/ui/device-id";
 
 class FakeStorage {
@@ -51,6 +53,22 @@ describe("getDeviceId", () => {
 
   it("sem storage, ainda devolve um id", () => {
     expect(getDeviceId(undefined, () => ID_A)).toBe(ID_A);
+  });
+});
+
+describe("sha256Hex", () => {
+  it("devolve 64 hex minúsculos (vetor conhecido de 'abc')", async () => {
+    const hash = await sha256Hex("abc", globalThis.crypto.subtle);
+    expect(hash).toBe("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+  });
+});
+
+describe("makeUuidV4", () => {
+  it("tem versão 4 e variante RFC 4122", () => {
+    const zeros = { getRandomValues: <T extends ArrayBufferView | null>(a: T): T => a };
+    const uuid = makeUuidV4(zeros);
+    expect(uuid).toBe("00000000-0000-4000-8000-000000000000");
+    expect(uuid).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   });
 });
 

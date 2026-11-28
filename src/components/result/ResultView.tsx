@@ -10,6 +10,7 @@ import { alarmFromResult, routeForFlow } from "@/lib/ui/result-route";
 import { DECISION_FOOTER, resultTitle, SAFE_FALLBACK_SUBTITLE } from "@/lib/ui/result-copy";
 import { LocationPicker } from "@/components/flow/LocationPicker";
 import { ResultActions } from "./ResultActions";
+import { NeedBairroState } from "./ResultStates";
 import { UnitsSection } from "./UnitsSection";
 import { useResultData } from "./useResultData";
 import { WarningSigns } from "./WarningSigns";
@@ -47,6 +48,11 @@ function ResultBody({ flow, resultado }: { flow: FlowState; resultado: TriageRes
   );
   const [activeId, setActiveId] = useState<string | null>(null);
 
+  // Defesa extra: o backend manda `fluxo_alarme` para SAMU, que /resultado já desvia antes.
+  useEffect(() => {
+    if (data.status === "alarm") router.replace("/alarme");
+  }, [data.status, router]);
+
   function changeOrigin(origem: Origem): void {
     writeFlow(sessionFlowStorage(), { origem });
     setActiveId(null);
@@ -66,7 +72,13 @@ function ResultBody({ flow, resultado }: { flow: FlowState; resultado: TriageRes
       ) : null}
       <ResultHeader flow={flow} resultado={resultado} />
       <WarningSigns servico={resultado.servico} />
-      <LocationPicker value={flow.origem} onChange={changeOrigin} variant="full" />
+      {data.status === "needBairro" ? (
+        <NeedBairroState>
+          <LocationPicker value={null} onChange={changeOrigin} variant="full" />
+        </NeedBairroState>
+      ) : (
+        <LocationPicker value={flow.origem} onChange={changeOrigin} variant="full" />
+      )}
       {flow.origem ? (
         <UnitsSection
           data={data}

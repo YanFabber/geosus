@@ -22,6 +22,7 @@ export function UnitsSection({ data, resultado, origem, activeId, onActivate, on
     return <LoadingState message="Procurando a unidade aberta mais perto…" />;
   }
   if (data.status === "none") return <NoUnitsState />;
+  if (data.status === "needBairro" || data.status === "alarm") return null; // ResultView trata
   if (data.status === "error") return <UnitsErrorState onRetry={onRetry} />;
 
   const { cards, units, agora, queues, queuesLoaded } = data;

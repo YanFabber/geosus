@@ -1,14 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { getQueue, getUnits } from "@/lib/ui/api-client";
+import { getQueue, lookupUnits } from "@/lib/ui/api-client";
 import type { DataSource, Origem, QueueStatus, Servico, Urgencia, UnitsResponse } from "@/lib/ui/contracts";
-import { shouldShowQueue, toServicoFila } from "@/lib/ui/queue-display";
+import { shouldShowQueue } from "@/lib/ui/queue-display";
 import { buildCards, type UnitCardData } from "@/lib/ui/result-cards";
 
 export type ResultData =
   | { status: "loading" }
   | { status: "none" }
+  | { status: "needBairro" }
+  | { status: "alarm" }
   | { status: "error" }
   | {
       status: "ok";
@@ -41,7 +43,8 @@ async function loadQueues(
     cards
       .filter((c) => shouldShowQueue({ abertaAgora: c.abertaAgora, urgencia, servico }))
       .map(async (c) => {
-        const { value } = await getQueue(c.unidade.id, toServicoFila(servico, c.unidade.perfil));
+        // unidade.id já é o id da oferta (ver toUiUnit em backend-adapter.ts)
+        const { value } = await getQueue(c.unidade.id);
         return [c.unidade.id, value] as const;
       }),
   );
@@ -64,10 +67,13 @@ export function useResultData({ servico, urgencia, origem }: Query): { data: Res
     const publish = (next: Settled): void => {
       if (!cancelled) setSettled(next);
     };
-    getUnits(servico, origem)
-      .then(async ({ value, source }) => {
-        if (!value) return publish({ key, status: "none" });
-        const agora = new Date();
+    const agora = new Date();
+    lookupUnits(servico, origem, fetch, agora)
+      .then(async ({ value: lookup, source }) => {
+        if (lookup.kind === "none") return publish({ key, status: "none" });
+        if (lookup.kind === "need_bairro") return publish({ key, status: "needBairro" });
+        if (lookup.kind === "alarme") return publish({ key, status: "alarm" });
+        const value = lookup.units;
         const cards = buildCards(value, agora);
         publish({ key, status: "ok", units: value, cards, agora, source, queues: {}, queuesLoaded: false });
         const queues = await loadQueues(cards, servico, urgencia);

@@ -84,6 +84,7 @@ export function unitTypeLabel(tipo: TipoUnidade): string {
 
 /** Ex.: formatDistance(2.1) -> "2,1 km daqui". */
 export function formatDistance(km: number): string {
+  if (!Number.isFinite(km)) return "Distância não calculada";
   return `${km.toFixed(1).replace(".", ",")} km daqui`;
 }
 
@@ -155,7 +156,8 @@ export function openingLine(unidade: Unidade, abertaAgora: boolean, agora: Date)
   const feminine = unidade.tipo === "upa";
   const horario = unidade.horario;
   if ("24h" in horario) return feminine ? "Aberta 24h" : "Aberto 24h";
-  if (abertaAgora) return `${feminine ? "Aberta" : "Aberto"} até ${formatHour(horario.fecha)}`;
+  const gender = feminine ? "Aberta" : "Aberto";
+  if (abertaAgora) return horario.fecha ? `${gender} até ${formatHour(horario.fecha)}` : `${gender} agora`;
   const next = nextOpeningLabel(horario, agora);
   return next ? `Fechado agora · ${next}` : "Fechado agora";
 }

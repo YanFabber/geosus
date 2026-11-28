@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Info, SearchX } from "lucide-react";
 import { PrimaryButton } from "@/components/base/PrimaryButton";
 import { searchUrl } from "@/lib/ui/maps-url";
@@ -9,12 +10,29 @@ export function NoUnitsState() {
     <section aria-labelledby="no-units" className="space-y-3 rounded-2xl border border-divider bg-card p-4">
       <h2 id="no-units" className="flex items-start gap-2 text-lg font-semibold text-ink">
         <SearchX aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-        Não achamos uma unidade compatível aberta perto de você.
+        Não achamos atendimento confirmado agora para o seu caso.
       </h2>
+      <p className="text-base text-ink">
+        Isso não quer dizer que não exista. Confirme por telefone ou procure uma UPA.
+      </p>
       <PrimaryButton asLink={{ href: searchUrl(SEARCH_UPA_QUERY), external: true }}>
         Procurar UPA no Google Maps
         <span className="sr-only">(abre o Google Maps)</span>
       </PrimaryButton>
+    </section>
+  );
+}
+
+export function NeedBairroState({ children }: { children: ReactNode }) {
+  return (
+    <section aria-labelledby="need-bairro" className="space-y-3 rounded-2xl border border-divider bg-card p-4">
+      <h2 id="need-bairro" className="text-lg font-semibold text-ink">
+        Escolha o seu bairro
+      </h2>
+      <p className="text-base text-ink">
+        O posto de saúde que atende você depende do bairro. Escolha onde você mora ou está.
+      </p>
+      {children}
     </section>
   );
 }

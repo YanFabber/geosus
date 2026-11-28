@@ -52,6 +52,21 @@ export function makeRandomId(source: Pick<Crypto, "getRandomValues">): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** SHA-256 em hexadecimal minúsculo (64 caracteres). Ex.: await sha256Hex("abc", crypto.subtle). */
+export async function sha256Hex(text: string, subtle: Pick<SubtleCrypto, "digest">): Promise<string> {
+  const digest = await subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** UUID v4 sem depender de `crypto.randomUUID` (só existe em https). Ex.: makeUuidV4(crypto). */
+export function makeUuidV4(source: Pick<Crypto, "getRandomValues">): string {
+  const bytes = source.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 /** Só para testes: esquece o id guardado em memória. */
 export function resetDeviceIdMemory(): void {
   memoryId = null;
