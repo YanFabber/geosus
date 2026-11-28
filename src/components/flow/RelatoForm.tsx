@@ -1,14 +1,16 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { type FormEvent, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { TriangleAlert } from "lucide-react";
 import { DecisionFooter } from "@/components/base/DecisionFooter";
 import { LoadingState } from "@/components/base/LoadingState";
 import { PrimaryButton } from "@/components/base/PrimaryButton";
 import { postTriage } from "@/lib/ui/api-client";
+import type { Origem } from "@/lib/ui/contracts";
 import { sessionFlowStorage, useClientReady, useFlowState, writeFlow } from "@/lib/ui/flow-store";
 import { evaluateTriage } from "@/lib/ui/triage-flow";
+import { LocationPicker } from "./LocationPicker";
 import { MicButton, useSpeechSupport } from "./MicButton";
 
 const MIN_CHARS = 3;
@@ -20,10 +22,10 @@ export function RelatoForm() {
   const ready = useClientReady();
   const flow = useFlowState();
   if (!ready) return null;
-  return <RelatoFields initial={flow?.relato ?? ""} />;
+  return <RelatoFields initial={flow?.relato ?? ""} initialOrigem={flow?.origem ?? null} />;
 }
 
-function RelatoFields({ initial }: { initial: string }) {
+function RelatoFields({ initial, initialOrigem }: { initial: string; initialOrigem: Origem | null }) {
   const router = useRouter();
   const fieldId = useId();
   const errorId = `${fieldId}-erro`;
@@ -33,6 +35,12 @@ function RelatoFields({ initial }: { initial: string }) {
   const [relato, setRelato] = useState(initial);
   const [tooShort, setTooShort] = useState(false);
   const [sending, setSending] = useState(false);
+  const [origem, setOrigem] = useState<Origem | null>(initialOrigem);
+
+  function changeOrigem(next: Origem) {
+    setOrigem(next);
+    writeFlow(sessionFlowStorage(), { origem: next });
+  }
 
   function startDictation() {
     dictationBase.current = relato.trim();
@@ -44,7 +52,7 @@ function RelatoFields({ initial }: { initial: string }) {
     setTooShort(false);
   }
 
-  async function submit(event: React.FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
     const text = relato.trim();
     if (text.length < MIN_CHARS) {
@@ -54,7 +62,7 @@ function RelatoFields({ initial }: { initial: string }) {
     }
     setSending(true);
     const outcome = await evaluateTriage({ relato: text, turnos: [] }, postTriage);
-    writeFlow(sessionFlowStorage(), outcome.patch);
+    writeFlow(sessionFlowStorage(), { ...outcome.patch, origem });
     router.push(outcome.route);
   }
 
@@ -95,6 +103,8 @@ function RelatoFields({ initial }: { initial: string }) {
           Seu navegador não permite falar aqui. Escreva no campo acima.
         </p>
       ) : null}
+
+      <LocationPicker value={origem} onChange={changeOrigem} variant="compact" />
 
       <PrimaryButton type="submit" loading={sending}>
         Continuar
