@@ -6,19 +6,25 @@ interface AppHeaderProps {
   back?: { href: string; label?: string };
 }
 
-/** Cabeçalho de 56px com degradê (único uso do degradê) e "Voltar" opcional. */
+/**
+ * Cabeçalho branco de 56px com a marca colorida ("Geo" navy, "SUS" verde), como no Figma,
+ * e "Voltar" opcional. O degradê saiu em 28/11/2026 por decisão de identidade visual.
+ */
 export function AppHeader({ back }: AppHeaderProps) {
   return (
-    <header className="text-brand-fg" style={{ background: "var(--header-gradient)" }}>
+    <header className="border-b border-divider bg-card">
       <div className="mx-auto flex h-14 max-w-[420px] items-center justify-between px-4">
         <div className="flex items-center gap-2">
           <BrandMark />
-          <span className="text-lg font-semibold">GeoSUS</span>
+          <span className="text-xl font-bold tracking-tight">
+            <span className="text-brand">Geo</span>
+            <span className="text-brand-leaf">SUS</span>
+          </span>
         </div>
         {back ? (
           <Link
             href={back.href}
-            className="-mr-2 flex min-h-12 items-center gap-1 rounded-lg px-2 text-base font-medium text-brand-fg underline-offset-4 hover:underline focus-visible:outline-white"
+            className="-mr-2 flex min-h-12 items-center gap-1 rounded-lg px-2 text-base font-medium text-brand underline-offset-4 hover:underline"
           >
             <ChevronLeft aria-hidden="true" className="size-5" />
             {back.label ?? "Voltar"}

@@ -6,7 +6,7 @@
 
 **Inovação — média; o risco é parecer "mais um chatbot de sintomas".** Diferenciais que precisam aparecer explicitamente: (1) alarmes determinísticos antes da IA, (2) IA não escolhe unidade, (3) horário "aberto agora" + distância, (4) resumo para a recepção, (5) voz. A fila colaborativa é diferencial mas é simulada — não vender como pronta.
 
-**Aplicação real — boa, com dois pontos frágeis.** Dados das unidades têm itens "verificar" (horário das USFs é padrão assumido); fila não tem usuários reais. *Ação (B):* até 14:50, ligar ou checar ao menos as 4 UPAs e 3 hospitais da demo. Mostrar coluna "fonte" e aviso "confirme por telefone".
+**Aplicação real — boa, com dois pontos frágeis.** Dados das unidades têm itens "verificar" (horário das USFs é padrão assumido); fila não tem usuários reais. *Ação (B):* antes do envio, ligar ou checar ao menos as 4 UPAs e 3 hospitais da demo. Mostrar coluna "fonte" e aviso "confirme por telefone".
 
 **Execução técnica — depende da demo não falhar.** Pontos de risco: Web Speech no iPhone (Safari tem suporte parcial; testar cedo), latência da IA, Leaflet com SSR, Wi-fi. *Ações:* DEMO_MODE, link de backup, vídeo, testes automatizados rodando no README, celular Android para a demo.
 

@@ -3,6 +3,7 @@
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Phone, RotateCcw, SendHorizontal } from "lucide-react";
+import { BottomTabs } from "@/components/base/BottomTabs";
 import { BrandMark } from "@/components/base/BrandMark";
 import { DemoBanner } from "@/components/base/DemoBanner";
 import { PrimaryButton } from "@/components/base/PrimaryButton";
@@ -11,6 +12,7 @@ import type { FlowState, Origem, TriageRequest, TriageResultado } from "@/lib/ui
 import { clearFlow, sessionFlowStorage, useClientReady, useFlowState, writeFlow } from "@/lib/ui/flow-store";
 import { withUnsureOption } from "@/lib/ui/options";
 import { DECISION_FOOTER, resultTitle } from "@/lib/ui/result-copy";
+import { startRelato, SYMPTOM_EXAMPLES } from "@/lib/ui/symptom-examples";
 import { evaluateTriage, isMockStep } from "@/lib/ui/triage-flow";
 import { cn } from "@/lib/utils";
 import { LocationPicker } from "./LocationPicker";
@@ -19,12 +21,6 @@ import { MicButton } from "./MicButton";
 const MIN_CHARS = 3;
 const MAX_RELATO = 1000;
 const MAX_ANSWER = 300;
-
-const EXEMPLOS = [
-  "Febre e dor no corpo há 3 dias",
-  "Dor de garganta e coriza desde ontem",
-  "Torci o tornozelo e está inchado",
-];
 
 /** Conversa única: relato, até 3 perguntas, local e orientação. O histórico vem do flow-store. */
 export function Chat() {
@@ -36,6 +32,7 @@ export function Chat() {
   const [tooShort, setTooShort] = useState(false);
   const dictationBase = useRef("");
   const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const relato = flow?.relato ?? "";
   const turnos = flow?.turnos ?? [];
@@ -89,10 +86,19 @@ export function Chat() {
 
           {ready && !started && !sending ? (
             <div className="ml-10 space-y-2">
-              <p className="text-small text-meta">Ou toque em um exemplo:</p>
-              {EXEMPLOS.map((exemplo) => (
-                <QuickReply key={exemplo} label={exemplo} onSelect={() => send(exemplo)} />
-              ))}
+              <p className="text-small text-meta">Ou comece por um exemplo:</p>
+              <div className="flex flex-wrap gap-2">
+                {SYMPTOM_EXAMPLES.map((exemplo) => (
+                  <QuickReply
+                    key={exemplo.label}
+                    label={exemplo.label}
+                    onSelect={() => {
+                      setDraft((atual) => startRelato(atual, exemplo));
+                      inputRef.current?.focus();
+                    }}
+                  />
+                ))}
+              </div>
             </div>
           ) : null}
 
@@ -141,7 +147,6 @@ export function Chat() {
 
       <div
         className="border-t border-divider bg-white"
-        style={{ paddingBottom: "max(8px, env(safe-area-inset-bottom))" }}
       >
         <div className="mx-auto w-full max-w-[420px] px-4 pt-2">
           {resultado ? null : (
@@ -151,6 +156,7 @@ export function Chat() {
               </label>
               <textarea
                 id="chat-mensagem"
+                ref={inputRef}
                 value={draft}
                 rows={1}
                 maxLength={limit}
@@ -208,6 +214,7 @@ export function Chat() {
             </a>
           </p>
         </div>
+        <BottomTabs active="chat" />
       </div>
     </>
   );
@@ -246,10 +253,9 @@ function BotBubble({ children, meta }: { children: ReactNode; meta?: string }) {
     <div className="flex items-end gap-2 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1">
       <span
         aria-hidden="true"
-        className="flex size-8 shrink-0 items-center justify-center rounded-full"
-        style={{ background: "var(--header-gradient)" }}
+        className="flex size-8 shrink-0 items-center justify-center rounded-full border border-divider bg-white"
       >
-        <BrandMark size={18} />
+        <BrandMark size={20} />
       </span>
       <div className="max-w-[85%] rounded-2xl rounded-bl-md border border-divider bg-white px-4 py-2.5 shadow-sm">
         {meta ? <p className="text-small font-medium text-meta">{meta}</p> : null}
@@ -291,10 +297,9 @@ function Typing() {
     <div className="flex items-end gap-2" role="status">
       <span
         aria-hidden="true"
-        className="flex size-8 shrink-0 items-center justify-center rounded-full"
-        style={{ background: "var(--header-gradient)" }}
+        className="flex size-8 shrink-0 items-center justify-center rounded-full border border-divider bg-white"
       >
-        <BrandMark size={18} />
+        <BrandMark size={20} />
       </span>
       <div className="flex gap-1 rounded-2xl rounded-bl-md border border-divider bg-white px-4 py-4 shadow-sm">
         <span className="sr-only">Pensando na melhor orientação…</span>

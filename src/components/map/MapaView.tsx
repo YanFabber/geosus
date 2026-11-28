@@ -1,0 +1,191 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { MapPin, Navigation, Phone } from "lucide-react";
+import { DemoBanner } from "@/components/base/DemoBanner";
+import { LocationPicker } from "@/components/flow/LocationPicker";
+import UnitMapLazy from "@/components/result/UnitMapLazy";
+import { lookupUnits } from "@/lib/ui/api-client";
+import type { Origem, TipoUnidade, Unidade } from "@/lib/ui/contracts";
+import { sessionFlowStorage, useClientReady, useFlowState, writeFlow } from "@/lib/ui/flow-store";
+import { collectUnits, filterUnits, MAP_FILTERS, type MapFilter, type MapUnit } from "@/lib/ui/map-units";
+import { directionsUrl } from "@/lib/ui/maps-url";
+import { formatDistance } from "@/lib/ui/result-copy";
+import { cn } from "@/lib/utils";
+
+const SERVICOS: TipoUnidade[] = ["usf", "upa", "hospital"];
+const TIPO_LABEL: Record<TipoUnidade, string> = { usf: "Posto de saúde (USF)", upa: "UPA 24h", hospital: "Hospital" };
+
+type Loaded = { key: string; units: MapUnit[]; mock: boolean; failed: boolean };
+
+function origemKey(origem: Origem): string {
+  return origem.tipo === "gps" ? `gps:${origem.lat},${origem.lng}` : `bairro:${origem.bairro}`;
+}
+
+/** Aba Mapa: unidades perto do local escolhido, com filtro por tipo. O local é o mesmo do chat. */
+export function MapaView() {
+  const ready = useClientReady();
+  const flow = useFlowState();
+  const origem = flow?.origem ?? null;
+  const key = origem ? origemKey(origem) : null;
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [filter, setFilter] = useState<MapFilter>("todas");
+  const [activeId, setActiveId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!origem || !key) return;
+    let cancelled = false;
+    Promise.allSettled(SERVICOS.map((s) => lookupUnits(s, origem))).then((results) => {
+      if (cancelled) return;
+      const ok = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+      setLoaded({
+        key,
+        units: collectUnits(ok.flatMap((r) => (r.value.kind === "ok" ? [r.value.units] : []))),
+        mock: ok.some((r) => r.source === "mock"),
+        failed: ok.length === 0,
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+    // `key` resume `origem`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  const current = loaded && loaded.key === key ? loaded : null;
+  const visible = useMemo(() => filterUnits(current?.units ?? [], filter), [current, filter]);
+  const active = visible.find((u) => u.unidade.id === activeId) ?? null;
+
+  function changeOrigem(next: Origem) {
+    writeFlow(sessionFlowStorage(), { origem: next });
+    setActiveId(null);
+  }
+
+  if (!ready) return null;
+
+  return (
+    <>
+      <h1 className="text-2xl font-semibold text-ink">Unidades perto de você</h1>
+      <LocationPicker value={origem} onChange={changeOrigem} variant={origem ? "compact" : "full"} />
+
+      {origem ? (
+        <>
+          {current?.mock ? <DemoBanner kind="mock" /> : null}
+          <div role="group" aria-label="Filtrar por tipo de unidade" className="flex gap-1.5">
+            {MAP_FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={filter === f.id}
+                onClick={() => {
+                  setFilter(f.id);
+                  setActiveId(null);
+                }}
+                className={cn(
+                  "min-h-12 flex-1 rounded-xl border-[1.5px] px-1 text-[15px] font-semibold whitespace-nowrap",
+                  filter === f.id ? "border-brand bg-brand text-brand-fg" : "border-divider bg-white text-brand",
+                )}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          {!current ? (
+            <p role="status" className="py-8 text-center text-base text-meta">
+              Buscando unidades…
+            </p>
+          ) : current.failed ? (
+            <p role="alert" className="rounded-2xl border border-divider bg-white p-4 text-base text-ink">
+              Não conseguimos carregar as unidades agora. Em caso de urgência, procure a UPA mais próxima ou ligue 192.
+            </p>
+          ) : visible.length === 0 ? (
+            <p className="rounded-2xl border border-divider bg-white p-4 text-base text-ink">
+              Nenhuma unidade deste tipo encontrada perto deste local.
+            </p>
+          ) : (
+            <>
+              <UnitMapLazy
+                pins={visible.map((u, i) => ({
+                  id: u.unidade.id,
+                  index: i + 1,
+                  lat: u.unidade.lat,
+                  lng: u.unidade.lng,
+                  name: u.unidade.nome,
+                }))}
+                origin={origem.tipo === "gps" ? { lat: origem.lat, lng: origem.lng } : null}
+                activeId={activeId}
+                onPinClick={setActiveId}
+              />
+              <p className="text-base font-semibold text-ink" aria-live="polite">
+                {visible.length === 1 ? "1 unidade no mapa" : `${visible.length} unidades no mapa`}
+              </p>
+              <ul className="space-y-2">
+                {visible.map((u, i) => (
+                  <UnitRow
+                    key={u.unidade.id}
+                    index={i + 1}
+                    unit={u}
+                    active={u.unidade.id === active?.unidade.id}
+                    onSelect={() => setActiveId(u.unidade.id)}
+                  />
+                ))}
+              </ul>
+            </>
+          )}
+        </>
+      ) : null}
+
+      <a
+        href="tel:192"
+        className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-alarm px-4 text-base font-semibold text-alarm-fg"
+      >
+        <Phone aria-hidden="true" className="size-4" />
+        Emergência? Ligar 192
+      </a>
+    </>
+  );
+}
+
+function UnitRow(props: { index: number; unit: MapUnit; active: boolean; onSelect: () => void }) {
+  const { index, unit, active, onSelect } = props;
+  const u: Unidade = unit.unidade;
+  return (
+    <li
+      className={cn(
+        "rounded-2xl border bg-white p-3",
+        active ? "border-brand ring-2 ring-brand" : "border-divider",
+      )}
+    >
+      <button type="button" onClick={onSelect} aria-pressed={active} className="flex w-full items-start gap-3 text-left">
+        <span
+          aria-hidden="true"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-lg font-bold text-brand-fg"
+        >
+          {index}
+        </span>
+        <span className="min-w-0">
+          <span className="block text-small font-medium text-meta">
+            {TIPO_LABEL[u.tipo]} · {formatDistance(unit.distanciaKm)}
+          </span>
+          <span className="block text-lg leading-snug font-semibold text-ink">{u.nome}</span>
+          <span className="flex items-start gap-1 text-base text-ink">
+            <MapPin aria-hidden="true" className="mt-1 size-4 shrink-0" />
+            {u.endereco} · {u.bairro}
+          </span>
+        </span>
+      </button>
+      {active ? (
+        <a
+          href={directionsUrl(u.lat, u.lng)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-4 text-base font-semibold text-brand-fg"
+        >
+          <Navigation aria-hidden="true" className="size-4" />
+          Como chegar
+        </a>
+      ) : null}
+    </li>
+  );
+}

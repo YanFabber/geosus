@@ -39,28 +39,32 @@ export function UnitsSection({ data, resultado, origem, activeId, onActivate, on
   return (
     <>
       {units.fallback ? <FallbackNotice text={units.fallback} /> : null}
-      <UnitMapLazy pins={pins} origin={gps} activeId={current} onPinClick={onActivate} />
       <section aria-labelledby="units-title" className="space-y-4">
         <h2 id="units-title" className="text-xl font-semibold text-ink">
           {cards.length > 1 ? "Unidades perto de você" : "Unidade perto de você"}
         </h2>
-        {cards.map((card) => {
+        {cards.map((card, position) => {
           const showQueue = shouldShowQueue({
             abertaAgora: card.abertaAgora,
             urgencia: resultado.urgencia,
             servico: resultado.servico,
           });
           const queue = showQueue ? (queues[card.unidade.id] ?? null) : null;
+          // O mapa vem depois do 1º cartão: em 390px a unidade indicada aparece sem rolar (ok do humano, 28/11).
           return (
-            <UnitCard
-              key={card.unidade.id}
-              {...card}
-              agora={agora}
-              queue={queue}
-              queuePending={showQueue && !queuesLoaded}
-              highlighted={cards.length > 1 && card.unidade.id === current}
-              onShowOnMap={cards.length > 1 ? () => onActivate(card.unidade.id) : undefined}
-            />
+            <div key={card.unidade.id} className="space-y-4">
+              <UnitCard
+                {...card}
+                agora={agora}
+                queue={queue}
+                queuePending={showQueue && !queuesLoaded}
+                highlighted={cards.length > 1 && card.unidade.id === current}
+                onShowOnMap={cards.length > 1 ? () => onActivate(card.unidade.id) : undefined}
+              />
+              {position === 0 ? (
+                <UnitMapLazy pins={pins} origin={gps} activeId={current} onPinClick={onActivate} />
+              ) : null}
+            </div>
           );
         })}
       </section>

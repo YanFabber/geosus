@@ -7,10 +7,12 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Source Sans 3 (Figma) via next/font em layout.tsx, que define --font-source-sans; sem ela, fonte do sistema. */
+  --font-sans: var(--font-source-sans, ui-sans-serif), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-brand: var(--brand);
   --color-brand-fg: var(--brand-fg);
+  --color-brand-leaf: var(--brand-leaf);
   --color-ink: var(--ink);
   --color-surface: var(--surface);
   --color-meta: var(--meta);
@@ -67,6 +69,7 @@
   /* marca */
   --brand: #164a68; /* botão principal, foco, links: branco sobre ele 9,49:1 */
   --brand-fg: #ffffff;
+  --brand-leaf: #35623b; /* verde da marca ("SUS" e folha): 7,09:1 sobre branco */
   --ink: #234353; /* texto: 9,97:1 sobre --surface */
   --surface: #f5faf9; /* fundo da página */
   --meta: #526a76; /* metadados: 5,7:1 sobre branco, 5,41:1 sobre --surface */
@@ -80,7 +83,6 @@
   --alarm-bg: #fef3f2;
   --line: #7a8f99; /* borda de controles: 3,38:1 (WCAG 1.4.11) */
   --divider: #d8e3e6; /* separador decorativo */
-  --header-gradient: linear-gradient(135deg, #164a68 0%, #35623b 100%);
 
   /* mapeamento shadcn */
   --background: var(--surface);

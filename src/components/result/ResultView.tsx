@@ -8,6 +8,7 @@ import type { FlowState, Origem, TriageResultado } from "@/lib/ui/contracts";
 import { clearFlow, sessionFlowStorage, useClientReady, useFlowState, writeFlow } from "@/lib/ui/flow-store";
 import { alarmFromResult, routeForFlow } from "@/lib/ui/result-route";
 import { DECISION_FOOTER, resultTitle, SAFE_FALLBACK_SUBTITLE, searchAnnouncement } from "@/lib/ui/result-copy";
+import { unitsStateComesBeforeWarnings } from "@/lib/ui/result-order";
 import { LocationPicker } from "@/components/flow/LocationPicker";
 import { ResultActions } from "./ResultActions";
 import { NeedBairroState } from "./ResultStates";
@@ -63,6 +64,18 @@ function ResultBody({ flow, resultado }: { flow: FlowState; resultado: TriageRes
     router.push("/");
   }
 
+  const unitsSection = flow.origem ? (
+    <UnitsSection
+      data={data}
+      resultado={resultado}
+      origem={flow.origem}
+      activeId={activeId}
+      onActivate={setActiveId}
+      onRetry={retry}
+    />
+  ) : null;
+  const unitsFirst = unitsStateComesBeforeWarnings(data.status);
+
   return (
     <div className="space-y-6">
       {data.status === "ok" && data.source === "mock" ? (
@@ -74,6 +87,7 @@ function ResultBody({ flow, resultado }: { flow: FlowState; resultado: TriageRes
         {searchAnnouncement(data.status, data.status === "ok" ? data.cards.length : 0)}
       </p>
       <ResultHeader flow={flow} resultado={resultado} />
+      {unitsFirst ? unitsSection : null}
       <WarningSigns servico={resultado.servico} />
       {data.status === "needBairro" ? (
         <NeedBairroState>
@@ -82,16 +96,7 @@ function ResultBody({ flow, resultado }: { flow: FlowState; resultado: TriageRes
       ) : (
         <LocationPicker value={flow.origem} onChange={changeOrigin} variant="full" />
       )}
-      {flow.origem ? (
-        <UnitsSection
-          data={data}
-          resultado={resultado}
-          origem={flow.origem}
-          activeId={activeId}
-          onActivate={setActiveId}
-          onRetry={retry}
-        />
-      ) : null}
+      {unitsFirst ? null : unitsSection}
       <ResultActions
         data={data}
         resultado={resultado}
