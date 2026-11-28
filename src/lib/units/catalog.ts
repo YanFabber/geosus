@@ -7,7 +7,7 @@ export const units = unitData as Unidade[];
 
 const neighborhoodsById = new Map(neighborhoods.map((bairro) => [bairro.id, bairro]));
 const offersById = new Map(units.flatMap((unidade) =>
-  unidade.ofertas.map((oferta) => [oferta.id, oferta] as const),
+  unidade.ofertas.map((oferta) => [oferta.id, { unidade, oferta }] as const),
 ));
 
 export function findNeighborhood(id: string) {
@@ -15,7 +15,11 @@ export function findNeighborhood(id: string) {
 }
 
 export function findOffer(id: string) {
-  return offersById.get(id);
+  return offersById.get(id)?.oferta;
+}
+
+export function findUnitByOffer(id: string) {
+  return offersById.get(id)?.unidade;
 }
 
 export function unitCard(unit: Unidade): UnidadeMapa {
