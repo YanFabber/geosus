@@ -11,6 +11,8 @@ import { useOccupancy } from "./useOccupancy";
 /** Painel do gestor: lotação informada pelas unidades e procura anônima por bairro e horário. */
 export function ManagerPanel() {
   const { ready, get } = useOccupancy();
+  const informed = DEMO_UNITS.filter((u) => get(u.id) !== null);
+  const silent = DEMO_UNITS.length - informed.length;
   const maxHour = Math.max(...DEMAND_BY_HOUR.map((d) => d.buscas));
   const maxBairro = Math.max(...DEMAND_BY_BAIRRO.map((d) => d.buscas));
   const { orientacoes, paraPosto, paraUpa, para192 } = ROUTING_TODAY;
@@ -38,14 +40,21 @@ export function ManagerPanel() {
         <h2 id="lotacao-titulo" className="text-lg font-semibold text-ink">
           Lotação informada pelas unidades
         </h2>
-        <ul className="mt-2 divide-y divide-divider">
-          {DEMO_UNITS.map((u) => (
-            <li key={u.id} className="space-y-1 py-2">
-              <p className="text-base font-semibold text-ink">{u.nome}</p>
-              {ready ? <OccupancyLine occupancy={get(u.id)} tipo={u.tipo} /> : null}
-            </li>
-          ))}
-        </ul>
+        {ready ? (
+          <>
+            <ul className="mt-2 divide-y divide-divider">
+              {informed.map((u) => (
+                <li key={u.id} className="space-y-1 py-2">
+                  <p className="text-base font-semibold text-ink">{u.nome}</p>
+                  <OccupancyLine occupancy={get(u.id)} tipo={u.tipo} />
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-base text-meta">
+              {silent} de {DEMO_UNITS.length} unidades sem resposta nas últimas 3 horas.
+            </p>
+          </>
+        ) : null}
       </section>
 
       <Section title="Procura por horário">

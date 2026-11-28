@@ -1,7 +1,9 @@
 import {
   IdempotencyKeys,
   buildQueueReportBody,
+  haversineKm,
   originCoords,
+  toUiUnit,
   outcomeFromStatus,
   parseBairros,
   parseBusca,
@@ -14,7 +16,7 @@ import {
   type LookupContext,
   type UnitsLookup,
 } from "./backend-adapter";
-import type { BairroBackend, BuscaOfertasBackend } from "./backend-types";
+import type { BairroBackend, BuscaOfertasBackend, UnidadeBackend } from "./backend-types";
 import type {
   ApiResult,
   Origem,
@@ -24,6 +26,7 @@ import type {
   Servico,
   SummaryRequest,
   SummaryResponse,
+  Unidade,
   TriageRequest,
   TriageResponse,
   TriageResultado,
@@ -185,6 +188,33 @@ export async function lookupUnits(
   const canFallBack = lookup.kind === "none" && servico !== "upa" && servico !== "samu";
   if (!canFallBack) return { value: lookup, source: "api" };
   return { value: await upaFallback(ctx, place.bairroId, fetchImpl), source: "api" };
+}
+
+/**
+ * Todas as unidades do catálogo (abertas ou não), da mais perto para a mais longe: é o que a aba Mapa mostra.
+ * Devolve null quando a rota não existe (o chamador usa os dados de exemplo). Lança UnitsLoadError em falha.
+ */
+export async function lookupCatalog(
+  origem: Origem,
+  fetchImpl: Fetcher = fetch,
+  agora: Date = new Date(),
+): Promise<Array<{ unidade: Unidade; distanciaKm: number }> | null> {
+  const [place, res] = await Promise.all([
+    resolvePlace(origem, fetchImpl),
+    request("/api/units", {}, UNITS_TIMEOUT_MS, fetchImpl),
+  ]);
+  if (isMissingRoute(res)) return null;
+  const body: unknown = res.ok ? await readJson(res) : null;
+  const raw = body && typeof body === "object" ? (body as { unidades?: unknown }).unidades : null;
+  if (!Array.isArray(raw)) throw new UnitsLoadError(`status ${res.status}, formato inesperado`);
+  const from = originCoords(origem, place.coords);
+  return (raw as UnidadeBackend[])
+    .flatMap((u) => {
+      const servico = Array.isArray(u?.ofertas) ? u.ofertas[0]?.servico : undefined;
+      const unidade = servico ? toUiUnit(u, servico as Servico, agora) : null;
+      return unidade ? [{ unidade, distanciaKm: from ? haversineKm(from, unidade) : Number.NaN }] : [];
+    })
+    .sort((a, b) => (a.distanciaKm || 0) - (b.distanciaKm || 0));
 }
 
 /** Versão simples de lookupUnits: `value: null` quando não há unidade para mostrar. */

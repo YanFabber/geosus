@@ -28,12 +28,26 @@ export const LOTACAO_OPTIONS: ReadonlyArray<{ id: Lotacao; label: string; hint: 
 
 // Simulação: nível e há quantos minutos cada unidade de exemplo "respondeu".
 const SIMULATED: Record<string, { nivel: Lotacao; minutosAtras: number }> = {
-  "upa-bancarios": { nivel: "lotado", minutosAtras: 40 },
-  "upa-valentina": { nivel: "moderado", minutosAtras: 95 },
+  "upa-bancarios-dr-luiz-lindbergh-farias": { nivel: "lotado", minutosAtras: 40 },
+  "upa-valentina-celio-pires-de-sa": { nivel: "moderado", minutosAtras: 95 },
+  "upa-oceania": { nivel: "moderado", minutosAtras: 20 },
+  "upa-cruz-das-armas-augusto-almeida-filho": { nivel: "tranquilo", minutosAtras: 70 },
+  "hospital-de-emergencia-e-trauma-senador-humberto-lucena": { nivel: "moderado", minutosAtras: 60 },
+  "complexo-hospitalar-de-mangabeira-gov-tarcisio-burity-ortotrauma": { nivel: "lotado", minutosAtras: 15 },
   "usf-colibris-i": { nivel: "tranquilo", minutosAtras: 25 },
   "usf-vila-saude": { nivel: "tranquilo", minutosAtras: 130 },
+  "usf-integrada-cruz-das-armas-ii": { nivel: "moderado", minutosAtras: 50 },
+  "usf-mandacaru-vii": { nivel: "lotado", minutosAtras: 85 },
+  // ids dos dados de exemplo (usados só quando o servidor não responde)
+  "upa-bancarios": { nivel: "lotado", minutosAtras: 40 },
+  "upa-valentina": { nivel: "moderado", minutosAtras: 95 },
   "hospital-trauma-hlucena": { nivel: "moderado", minutosAtras: 60 },
 };
+
+/** A lotação é da unidade inteira: "upa-oceania:upa" (id da oferta) e "upa-oceania" são a mesma chave. */
+function unitKey(id: string): string {
+  return id.split(":")[0];
+}
 
 export type OccupancyStore = Pick<Storage, "getItem" | "setItem">;
 
@@ -49,7 +63,7 @@ function readReports(store: OccupancyStore | null): Record<string, OccupancyRepo
 /** Grava a resposta da unidade. Ex.: saveOccupancy(localStorage, "upa-bancarios", "lotado", Date.now()) */
 export function saveOccupancy(store: OccupancyStore | null, unitId: string, nivel: Lotacao, agora: number): void {
   try {
-    store?.setItem(OCCUPANCY_STORAGE_KEY, JSON.stringify({ ...readReports(store), [unitId]: { nivel, em: agora } }));
+    store?.setItem(OCCUPANCY_STORAGE_KEY, JSON.stringify({ ...readReports(store), [unitKey(unitId)]: { nivel, em: agora } }));
   } catch {
     // armazenamento bloqueado: a resposta vale só para esta tela
   }
@@ -60,12 +74,12 @@ export function saveOccupancy(store: OccupancyStore | null, unitId: string, nive
  * o app prefere dizer "sem informação recente" a mostrar dado velho.
  */
 export function occupancyOf(unitId: string, store: OccupancyStore | null, agora: number): Occupancy | null {
-  const own = readReports(store)[unitId];
+  const own = readReports(store)[unitKey(unitId)];
   if (own && isLotacao(own.nivel) && Number.isFinite(own.em)) {
     const minutosAtras = Math.max(0, Math.floor((agora - own.em) / 60000));
     return minutosAtras <= CHECKIN_INTERVAL_MIN ? { nivel: own.nivel, minutosAtras, simulacao: false } : null;
   }
-  const sim = SIMULATED[unitId];
+  const sim = SIMULATED[unitKey(unitId)];
   return sim ? { ...sim, simulacao: true } : null;
 }
 

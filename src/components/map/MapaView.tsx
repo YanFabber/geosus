@@ -8,16 +8,16 @@ import { LocationPicker } from "@/components/flow/LocationPicker";
 import { OccupancyLine } from "@/components/occupancy/OccupancyLine";
 import { useOccupancy } from "@/components/occupancy/useOccupancy";
 import UnitMapLazy from "@/components/result/UnitMapLazy";
-import { lookupUnits } from "@/lib/ui/api-client";
+import { lookupCatalog, lookupUnits } from "@/lib/ui/api-client";
 import type { Origem, TipoUnidade, Unidade } from "@/lib/ui/contracts";
 import { sessionFlowStorage, useClientReady, useFlowState, writeFlow } from "@/lib/ui/flow-store";
 import { collectUnits, filterUnits, MAP_FILTERS, type MapFilter, type MapUnit } from "@/lib/ui/map-units";
 import { directionsUrl } from "@/lib/ui/maps-url";
-import { formatDistance } from "@/lib/ui/result-copy";
+import { formatDistance, isOpenNow, openingLine } from "@/lib/ui/result-copy";
 import { cn } from "@/lib/utils";
 
 const SERVICOS: TipoUnidade[] = ["usf", "upa", "hospital"];
-const TIPO_LABEL: Record<TipoUnidade, string> = { usf: "Posto de saúde (USF)", upa: "UPA 24h", hospital: "Hospital" };
+const TIPO_LABEL: Record<TipoUnidade, string> = { usf: "USF", upa: "UPA", hospital: "Hospital" };
 
 type Loaded = { key: string; units: MapUnit[]; mock: boolean; failed: boolean };
 
@@ -38,8 +38,18 @@ export function MapaView() {
   useEffect(() => {
     if (!origem || !key) return;
     let cancelled = false;
-    Promise.allSettled(SERVICOS.map((s) => lookupUnits(s, origem))).then((results) => {
-      if (cancelled) return;
+    const fromExamples = () => Promise.allSettled(SERVICOS.map((s) => lookupUnits(s, origem)));
+    lookupCatalog(origem)
+      .then(async (catalog) => {
+        if (catalog) {
+          if (!cancelled) setLoaded({ key, units: catalog, mock: false, failed: false });
+          return null;
+        }
+        return fromExamples();
+      })
+      .catch(() => fromExamples())
+      .then((results) => {
+      if (cancelled || !results) return;
       const ok = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
       setLoaded({
         key,
@@ -162,6 +172,7 @@ function UnitRow(props: { index: number; unit: MapUnit; active: boolean; onSelec
   const { index, unit, active, onSelect } = props;
   const u: Unidade = unit.unidade;
   const occupancy = useOccupancy();
+  const agora = new Date();
   return (
     <li
       className={cn(
@@ -178,7 +189,7 @@ function UnitRow(props: { index: number; unit: MapUnit; active: boolean; onSelec
         </span>
         <span className="min-w-0">
           <span className="block text-small font-medium text-meta">
-            {TIPO_LABEL[u.tipo]} · {formatDistance(unit.distanciaKm)}
+            {TIPO_LABEL[u.tipo]} · {openingLine(u, isOpenNow(u, agora), agora)} · {formatDistance(unit.distanciaKm)}
           </span>
           <span className="block text-lg leading-snug font-semibold text-ink">{u.nome}</span>
           <span className="flex items-start gap-1 text-base text-ink">

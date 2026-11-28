@@ -25,21 +25,18 @@ function SimulationTag() {
  */
 export function OccupancyLine({ occupancy, tipo }: { occupancy: Occupancy | null; tipo?: TipoUnidade }) {
   return (
-    <span className="block space-y-1">
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-ink">
+    <span className="block space-y-1 text-base text-ink">
+      <span className="flex items-start gap-2">
         <span
           aria-hidden="true"
-          className={cn("size-2.5 shrink-0 rounded-full", occupancy ? DOT[occupancy.nivel] : "bg-divider")}
+          className={cn("mt-2 size-2.5 shrink-0 rounded-full", occupancy ? DOT[occupancy.nivel] : "bg-divider")}
         />
-        <span className="min-w-0 flex-1">{occupancyLine(occupancy)}</span>
-        {occupancy?.simulacao ? <SimulationTag /> : null}
-      </span>
-      {occupancy && tipo ? (
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 pl-[1.125rem] text-base text-ink">
-          <span className="min-w-0 flex-1">{careTimeLine(occupancy.nivel, tipo)}</span>
-          <SimulationTag />
+        <span className="min-w-0">
+          <span className="block">{occupancyLine(occupancy)}</span>
+          {occupancy && tipo ? <span className="block">{careTimeLine(occupancy.nivel, tipo)}</span> : null}
         </span>
-      ) : null}
+      </span>
+      {occupancy && (occupancy.simulacao || tipo) ? <SimulationTag /> : null}
     </span>
   );
 }
