@@ -1,4 +1,4 @@
-import { checkRedFlags } from "@/lib/redflags";
+import { checkRedFlags, temSinalUrgente } from "@/lib/redflags";
 import { cuidadosDoAlarme, cuidadosDoResultado } from "@/lib/triage/cuidados";
 import { demoSummary, demoTriage } from "@/lib/triage/demo";
 import {
@@ -45,7 +45,7 @@ function cortar(texto: string, max: number): string {
 }
 
 /** Converte a saída bruta da IA em resposta segura. Qualquer inconsistência escala. */
-export function posChecagem(bruto: unknown, turnosFeitos: number, demo: boolean): TriageResponse {
+export function posChecagem(bruto: unknown, turnosFeitos: number, demo: boolean, relato = ""): TriageResponse {
   const parsed = TriageAiOutput.safeParse(bruto);
   if (!parsed.success) return { ...FALHA, demo };
   const ai = parsed.data;
@@ -64,14 +64,19 @@ export function posChecagem(bruto: unknown, turnosFeitos: number, demo: boolean)
       cortar(ai.justificativa || "O que você descreveu pode precisar de atendimento de emergência.", 280),
     );
   }
+  // Piso determinístico: sinal de urgência no relato não pode sair como "não urgente".
+  const urgencia = ai.urgencia === "nao_urgente" && temSinalUrgente(relato) ? "urgente" : ai.urgencia;
+  const subiu = urgencia !== ai.urgencia;
   // Nunca rebaixar: urgente não pode cair em USF.
-  const servico = ai.urgencia === "urgente" && ai.servico === "usf" ? "upa" : ai.servico;
+  const servico = urgencia === "urgente" && ai.servico === "usf" ? "upa" : ai.servico;
   const cuidados = cuidadosDoResultado(ai.cuidado);
   return {
     tipo: "resultado",
-    urgencia: ai.urgencia,
+    urgencia,
     servico,
-    justificativa: cortar(ai.justificativa || "Procure o serviço indicado para avaliação.", 280),
+    justificativa: subiu
+      ? "O que você relatou precisa de avaliação hoje. Procure uma UPA."
+      : cortar(ai.justificativa || "Procure o serviço indicado para avaliação.", 280),
     ...(cuidados ? { cuidados } : {}),
     demo,
   };
@@ -86,11 +91,11 @@ export async function runTriage(
 
   if (opts.demo || !opts.ai) {
     const vazio = { pergunta: null, opcoes: null, urgencia: null, servico: null, justificativa: null, cuidado: null };
-    return posChecagem({ ...vazio, ...demoTriage(req) }, req.turnos.length, true);
+    return posChecagem({ ...vazio, ...demoTriage(req) }, req.turnos.length, true, req.relato);
   }
 
   try {
-    return posChecagem(await opts.ai(limpar(req)), req.turnos.length, false);
+    return posChecagem(await opts.ai(limpar(req)), req.turnos.length, false, req.relato);
   } catch {
     return FALHA;
   }

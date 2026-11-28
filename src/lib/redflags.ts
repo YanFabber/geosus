@@ -202,3 +202,18 @@ export function checkRedFlags(texto: string): RedFlag | null {
   }
   return null;
 }
+
+// Sinais que pedem atendimento no mesmo dia. Se aparecem no relato, a IA não pode responder "não urgente".
+const SINAIS_URGENTES: RegExp[] = [
+  /\bcorte\w* .{0,40}\b(fundo|profund|grande|abert)|\b(fundo|profund)\w* .{0,20}\bcorte|\bprecis\w+ (de )?ponto/,
+  /\b(barriga|abdom\w+)\b.{0,60}\b(lado|embaixo|em baixo|piorando|piorou|forte)|\bdor\w* forte\w* .{0,20}\b(barriga|abdom)/,
+  /\bfebre\b.{0,30}\b(39|40|41|alta)\b|\bfebre\b.{0,30}\b(3|4|5|6|7|tres|quatro|cinco|varios) dias/,
+  /\bnao (consigo|consegue|da pra|da para) (pisar|andar|levantar|mexer|mover)|\bnao (pisa|levanta|anda)\b/,
+  /\b(quebr(ei|ou|ado|ada)|fratur\w+|osso)\b/,
+  /\bvomit\w+ .{0,30}\b(sem parar|toda hora|varias vezes|muito)|\bnao para de vomitar/,
+];
+
+export function temSinalUrgente(texto: string): boolean {
+  const t = normalizar(texto);
+  return SINAIS_URGENTES.some((re) => re.test(t));
+}

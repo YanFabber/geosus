@@ -157,3 +157,25 @@ describe("resumo e modo demo", () => {
     expect(r).toMatchObject({ demo: true });
   });
 });
+
+describe("piso determinístico de urgência", () => {
+  const leve = { tipo: "resultado", pergunta: null, opcoes: null, urgencia: "nao_urgente", servico: "usf", justificativa: "Leve.", cuidado: null };
+
+  it.each([
+    "Cortei a mão com faca na cozinha, o corte é fundo mas parou de sangrar",
+    "Dor de barriga desde ontem, agora mais do lado direito embaixo",
+    "Febre de 39 há 3 dias, dor no corpo e atrás dos olhos",
+    "Torci o tornozelo jogando bola, inchou e não consigo pisar",
+  ])("IA diz não urgente, relato tem sinal urgente → UPA: %s", (relato) => {
+    const r = posChecagem(leve, 3, false, relato);
+    expect(r).toMatchObject({ tipo: "resultado", urgencia: "urgente", servico: "upa" });
+  });
+
+  it.each([
+    "Tô com nariz escorrendo e garganta arranhando faz dois dias, sem febre",
+    "Preciso renovar a receita do remédio de pressão, acabou ontem",
+    "Tô com dor de cabeça faz 3 dias, não passa com dipirona",
+  ])("relato leve continua não urgente: %s", (relato) => {
+    expect(posChecagem(leve, 3, false, relato)).toMatchObject({ urgencia: "nao_urgente", servico: "usf" });
+  });
+});
