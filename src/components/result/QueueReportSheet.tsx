@@ -20,6 +20,11 @@ interface QueueReportSheetProps {
 
 const LEVELS: NivelFila[] = ["curta", "media", "longa"];
 
+// "Agora não" e "Pular" não são respostas. Com o mesmo desenho das opções, quem só quer sair pode tocar
+// numa resposta por engano (achado da avaliação cega de UX de 28/11/2026). Por isso são botões de texto.
+const NOT_AN_ANSWER_BUTTON =
+  "flex min-h-12 w-full items-center justify-center text-base font-semibold text-brand underline underline-offset-4 disabled:opacity-60";
+
 const LEVEL_DESCRIPTION = "Sua resposta é anônima e ajuda quem vem depois.";
 const TIME_TITLE = "Quanto tempo levou até ser atendido?";
 const TIME_DESCRIPTION = "Resposta opcional. Se não souber, toque em Pular.";
@@ -104,7 +109,9 @@ function LevelStep({ onPick, onDismiss }: { onPick: (nivel: NivelFila) => void; 
       {LEVELS.map((nivel) => (
         <OptionButton key={nivel} label={queueLevelLabel(nivel)} onSelect={() => onPick(nivel)} />
       ))}
-      <OptionButton label="Agora não" onSelect={onDismiss} />
+      <button type="button" onClick={onDismiss} className={NOT_AN_ANSWER_BUTTON}>
+        Agora não
+      </button>
     </div>
   );
 }
@@ -137,12 +144,7 @@ function TimeStep({ sending, onAnswer }: TimeStepProps) {
           onSelect={() => onAnswer(option.value)}
         />
       ))}
-      <button
-        type="button"
-        disabled={sending}
-        onClick={() => onAnswer(null)}
-        className="flex min-h-12 w-full items-center justify-center text-base font-semibold text-brand underline underline-offset-4 disabled:opacity-60"
-      >
+      <button type="button" disabled={sending} onClick={() => onAnswer(null)} className={NOT_AN_ANSWER_BUTTON}>
         Pular
       </button>
     </div>
