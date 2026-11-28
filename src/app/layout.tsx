@@ -10,8 +10,9 @@ export const metadata: Metadata = {
 };
 
 // Sem maximumScale: a pessoa pode dar zoom (acessibilidade).
+// themeColor acompanha o cabeçalho branco e o `theme_color` de manifest.ts (identidade visual, PR #11).
 export const viewport: Viewport = {
-  themeColor: "#164A68",
+  themeColor: "#FFFFFF",
   viewportFit: "cover",
 };
 
