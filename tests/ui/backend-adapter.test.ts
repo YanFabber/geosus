@@ -8,6 +8,7 @@ import {
   parseBairros,
   parseBusca,
   parseFila,
+  reportAttemptKey,
   resolveBairro,
   slugify,
   toQueueStatus,
@@ -221,12 +222,28 @@ describe("fila", () => {
 
 describe("relato de fila", () => {
   it("monta o corpo com categoria do backend e status atendido", () => {
-    expect(buildQueueReportBody("a:b", "longa", "h".repeat(64))).toEqual({
+    expect(buildQueueReportBody("a:b", "longa", "h".repeat(64), "1_a_2_horas")).toEqual({
       ofertaId: "a:b",
       categoria: "muito_cheia",
       statusAtendimento: "atendido",
+      tempoNaUnidade: "1_a_2_horas",
       deviceHash: "h".repeat(64),
     });
+  });
+
+  it("manda tempoNaUnidade null quando a pessoa pula a pergunta do tempo", () => {
+    const body = buildQueueReportBody("a:b", "curta", "h".repeat(64), null);
+    expect(body.tempoNaUnidade).toBeNull();
+    expect(JSON.parse(JSON.stringify(body))).toHaveProperty("tempoNaUnidade", null);
+  });
+
+  it("reportAttemptKey muda com o tempo informado e é estável para o mesmo relato", () => {
+    const withTime = buildQueueReportBody("a:b", "media", "h1", "30_a_59_min");
+    const skipped = buildQueueReportBody("a:b", "media", "h1", null);
+    expect(reportAttemptKey(withTime)).toBe(reportAttemptKey({ ...withTime }));
+    expect(reportAttemptKey(withTime)).not.toBe(reportAttemptKey(skipped));
+    expect(reportAttemptKey(withTime)).not.toBe(reportAttemptKey({ ...withTime, tempoNaUnidade: "1_a_2_horas" }));
+    expect(reportAttemptKey(skipped)).not.toBe(reportAttemptKey({ ...skipped, categoria: "muito_cheia" }));
   });
 
   it("traduz o status HTTP", () => {
