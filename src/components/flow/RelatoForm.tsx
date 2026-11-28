@@ -148,7 +148,8 @@ function ExampleChips({ onPick }: { onPick: (example: SymptomExample) => void })
             <button
               type="button"
               onClick={() => onPick(example)}
-              className="min-h-12 w-full rounded-xl border-[1.5px] border-line bg-white px-3 text-base font-medium text-ink"
+              // Fundo suave sem borda: atalho, não ação; não compete com "Falar" e "Continuar". Texto #35623B sobre #EAF5E7: 6,32:1.
+              className="min-h-12 w-full rounded-full bg-ok-bg px-3 text-base font-medium text-ok"
             >
               {example.label}
             </button>
