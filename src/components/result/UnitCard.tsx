@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { Check, Copy, MapPin } from "lucide-react";
 import { PrimaryButton } from "@/components/base/PrimaryButton";
-import type { QueueStatus, Unidade } from "@/lib/ui/contracts";
+import { OccupancyLine } from "@/components/occupancy/OccupancyLine";
+import { useOccupancy } from "@/components/occupancy/useOccupancy";
+import type { Unidade } from "@/lib/ui/contracts";
 import { copyText } from "@/lib/ui/share";
 import { formatDistance, sourceLine, UNVERIFIED_NOTE, unitKindLine } from "@/lib/ui/result-copy";
 import { cn } from "@/lib/utils";
-import { QueueBadge } from "./QueueBadge";
 
 interface UnitCardProps {
   index: 1 | 2;
@@ -16,9 +17,8 @@ interface UnitCardProps {
   abertaAgora: boolean;
   agora: Date;
   motivo?: string;
-  /** null = não mostrar movimento (unidade fechada ou caso grave). */
-  queue: QueueStatus | null;
-  queuePending?: boolean;
+  /** false = não mostrar lotação (unidade fechada ou caso grave). */
+  showOccupancy: boolean;
   comoChegarUrl: string;
   highlighted?: boolean;
   onShowOnMap?: () => void;
@@ -61,7 +61,7 @@ export function UnitCard(props: UnitCardProps) {
         <p className="text-base font-medium text-ink">{formatDistance(distanciaKm)}</p>
         {motivo ? <p className="text-small text-meta">{motivo}</p> : null}
       </div>
-      <QueueSection queue={props.queue} pending={props.queuePending ?? false} />
+      {props.showOccupancy ? <OccupancySection unitId={unidade.id} tipo={unidade.tipo} /> : null}
       <p className="text-small text-meta">{sourceLine(unidade.fonte)}</p>
       {unidade.verificado ? null : <p className="text-small font-medium text-warn">{UNVERIFIED_NOTE}</p>}
       <Actions {...props} />
@@ -69,10 +69,14 @@ export function UnitCard(props: UnitCardProps) {
   );
 }
 
-function QueueSection({ queue, pending }: { queue: QueueStatus | null; pending: boolean }) {
-  if (queue) return <QueueBadge status={queue} />;
-  if (pending) return <p className="text-small text-meta">Verificando o movimento…</p>;
-  return null;
+function OccupancySection({ unitId, tipo }: { unitId: string; tipo: Unidade["tipo"] }) {
+  const { ready, get } = useOccupancy();
+  if (!ready) return null;
+  return (
+    <div className="rounded-xl bg-surface p-3">
+      <OccupancyLine occupancy={get(unitId)} tipo={tipo} />
+    </div>
+  );
 }
 
 function Actions({ unidade, comoChegarUrl, onShowOnMap, highlighted }: UnitCardProps) {

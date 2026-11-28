@@ -7,7 +7,7 @@ import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
 
 export interface MapPin {
   id: string;
-  index: 1 | 2;
+  index: number;
   lat: number;
   lng: number;
   name: string;
