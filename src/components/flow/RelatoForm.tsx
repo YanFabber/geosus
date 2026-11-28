@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useId, useRef, useState } from "react";
+import { type FormEvent, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { TriangleAlert } from "lucide-react";
 import { DecisionFooter } from "@/components/base/DecisionFooter";
@@ -23,10 +23,19 @@ export function RelatoForm() {
   const ready = useClientReady();
   const flow = useFlowState();
   if (!ready) return null;
-  return <RelatoFields initial={flow?.relato ?? ""} initialOrigem={flow?.origem ?? null} />;
+  return (
+    <RelatoFields initial={flow?.relato ?? ""} initialOrigem={flow?.origem ?? null} flowCleared={flow === null} />
+  );
 }
 
-function RelatoFields({ initial, initialOrigem }: { initial: string; initialOrigem: Origem | null }) {
+interface RelatoFieldsProps {
+  initial: string;
+  initialOrigem: Origem | null;
+  /** true enquanto não há fluxo salvo: primeira visita ou depois de "Começar de novo". */
+  flowCleared: boolean;
+}
+
+function RelatoFields({ initial, initialOrigem, flowCleared }: RelatoFieldsProps) {
   const router = useRouter();
   const fieldId = useId();
   const errorId = `${fieldId}-erro`;
@@ -35,8 +44,22 @@ function RelatoFields({ initial, initialOrigem }: { initial: string; initialOrig
   const speechSupported = useSpeechSupport();
   const [relato, setRelato] = useState(initial);
   const [tooShort, setTooShort] = useState(false);
-  const [sending, setSending] = useState(false);
+  const [evaluating, setEvaluating] = useState(false);
+  const [navigating, startNavigation] = useTransition();
+  const sending = evaluating || navigating;
   const [origem, setOrigem] = useState<Origem | null>(initialOrigem);
+  const [wasCleared, setWasCleared] = useState(flowCleared);
+
+  // "Começar de novo" apaga o fluxo, mas esta tela continua montada (escondida) com o relato e o local antigos.
+  // Quando o fluxo passa a vazio, o formulário volta ao começo. Ajuste durante o render, sem efeito.
+  if (flowCleared !== wasCleared) {
+    setWasCleared(flowCleared);
+    if (flowCleared) {
+      setRelato("");
+      setOrigem(null);
+      setTooShort(false);
+    }
+  }
 
   function changeOrigem(next: Origem) {
     setOrigem(next);
@@ -61,10 +84,14 @@ function RelatoFields({ initial, initialOrigem }: { initial: string; initialOrig
       fieldRef.current?.focus();
       return;
     }
-    setSending(true);
+    setEvaluating(true);
     const outcome = await evaluateTriage({ relato: text, turnos: [] }, postTriage);
     writeFlow(sessionFlowStorage(), { ...outcome.patch, origem });
-    router.push(outcome.route);
+    // Com cacheComponents o Next não desmonta esta tela ao navegar: ela fica escondida com o estado e reaparece
+    // igual quando a pessoa volta. Se "carregando" fosse um estado ligado aqui e nunca desligado, o "Continuar"
+    // voltava girando para sempre (bug de 28/11/2026). A transição cobre só o tempo da navegação e termina sozinha.
+    startNavigation(() => router.push(outcome.route));
+    setEvaluating(false);
   }
 
   return (
