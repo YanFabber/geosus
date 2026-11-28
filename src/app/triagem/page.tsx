@@ -1,10 +1,6 @@
-import { PageShell } from "@/components/base/PageShell";
-import { TriageQuestion } from "@/components/flow/TriageQuestion";
+import { redirect } from "next/navigation";
 
+// As perguntas agora acontecem na conversa da tela inicial.
 export default function TriagemPage() {
-  return (
-    <PageShell back={{ href: "/" }}>
-      <TriageQuestion />
-    </PageShell>
-  );
+  redirect("/");
 }

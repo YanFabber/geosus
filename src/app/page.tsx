@@ -1,14 +1,18 @@
-import { PageShell } from "@/components/base/PageShell";
-import { RelatoForm } from "@/components/flow/RelatoForm";
+import { AppHeader } from "@/components/base/AppHeader";
+import { DemoBanner } from "@/components/base/DemoBanner";
+import { Chat } from "@/components/flow/Chat";
+
+// Só booleano: nenhum valor de chave chega ao cliente (AGENTS.md, regra 10).
+function isDemoMode(): boolean {
+  return process.env.DEMO_MODE === "true" || !process.env.GROQ_API_KEY;
+}
 
 export default function HomePage() {
   return (
-    <PageShell>
-      <h1 className="text-2xl font-semibold text-ink">Para onde ir?</h1>
-      <p className="mb-4 mt-1 text-base text-ink">
-        Conte o que está sentindo. Indicamos a unidade do SUS certa, perto de você.
-      </p>
-      <RelatoForm />
-    </PageShell>
+    <div className="flex h-dvh flex-col">
+      <AppHeader />
+      {isDemoMode() ? <DemoBanner kind="demo" /> : null}
+      <Chat />
+    </div>
   );
 }

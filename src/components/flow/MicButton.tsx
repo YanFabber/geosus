@@ -15,6 +15,9 @@ interface MicButtonProps {
   onTranscript: (text: string, isFinal: boolean) => void;
   onStart?: () => void;
   onUnavailable?: () => void;
+  /** "icon": botão redondo de 48px para a barra de mensagem do chat. */
+  variant?: "full" | "icon";
+  disabled?: boolean;
 }
 
 const ERROR_TEXT = "Não conseguimos ouvir. Escreva no campo acima.";
@@ -38,7 +41,7 @@ function describeError(kind: SpeechErrorKind): string | null {
 }
 
 /** Botão "Falar" (Web Speech pt-BR). Some se o navegador não suporta. */
-export function MicButton({ onTranscript, onStart, onUnavailable }: MicButtonProps) {
+export function MicButton({ onTranscript, onStart, onUnavailable, variant = "full", disabled }: MicButtonProps) {
   const supported = useSpeechSupport();
   const sessionRef = useRef<SpeechSession | null>(null);
   const [listening, setListening] = useState(false);
@@ -67,6 +70,25 @@ export function MicButton({ onTranscript, onStart, onUnavailable }: MicButtonPro
       onError: (kind) => setError(describeError(kind)),
       onEnd: () => setListening(false),
     });
+  }
+
+  if (variant === "icon") {
+    return (
+      <button
+        type="button"
+        onClick={toggle}
+        disabled={disabled}
+        aria-label={listening ? "Parar de ouvir" : "Falar"}
+        aria-pressed={listening}
+        title={error ?? undefined}
+        className={cn(
+          "flex size-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-brand disabled:opacity-60",
+          listening ? "animate-pulse bg-brand text-brand-fg" : "bg-white text-brand",
+        )}
+      >
+        {listening ? <Square aria-hidden="true" className="size-5" /> : <Mic aria-hidden="true" className="size-5" />}
+      </button>
+    );
   }
 
   return (
