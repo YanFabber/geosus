@@ -29,6 +29,12 @@ describe("occupancy", () => {
     expect(occupancyLine(null)).toBe(NO_OCCUPANCY_LINE);
   });
 
+  it("id da oferta e id da unidade dão a mesma lotação", () => {
+    const store = memoryStore();
+    saveOccupancy(store, "upa-oceania", "lotado", T0);
+    expect(occupancyOf("upa-oceania:upa", store, T0)).toMatchObject({ nivel: "lotado", simulacao: false });
+  });
+
   it("a resposta da unidade substitui a simulação", () => {
     const store = memoryStore();
     saveOccupancy(store, "upa-bancarios", "tranquilo", T0);

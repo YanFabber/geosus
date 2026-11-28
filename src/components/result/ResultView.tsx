@@ -4,17 +4,27 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LoadingState } from "@/components/base/LoadingState";
 import { DemoBanner } from "@/components/base/DemoBanner";
-import type { FlowState, Origem, TriageResultado } from "@/lib/ui/contracts";
+import type { FlowState, Origem, TriageResultado, Urgencia } from "@/lib/ui/contracts";
 import { clearFlow, sessionFlowStorage, useClientReady, useFlowState, writeFlow } from "@/lib/ui/flow-store";
 import { alarmFromResult, routeForFlow } from "@/lib/ui/result-route";
 import { DECISION_FOOTER, resultTitle, SAFE_FALLBACK_SUBTITLE, searchAnnouncement } from "@/lib/ui/result-copy";
 import { unitsStateComesBeforeWarnings } from "@/lib/ui/result-order";
 import { LocationPicker } from "@/components/flow/LocationPicker";
+import { PresenceCheckin, type PresenceUnit } from "@/components/occupancy/PresenceCheckin";
+import { toServicoFila } from "@/lib/ui/queue-display";
 import { ResultActions } from "./ResultActions";
 import { NeedBairroState } from "./ResultStates";
 import { UnitsSection } from "./UnitsSection";
+import { useLiveLocation } from "./useLiveLocation";
 import { useResultData } from "./useResultData";
 import { WarningSigns } from "./WarningSigns";
+import { cn } from "@/lib/utils";
+
+const URGENCY_TONE: Record<Urgencia, { label: string; card: string; eyebrow: string }> = {
+  nao_urgente: { label: "Pouco urgente · hoje", card: "bg-ok-bg text-ink", eyebrow: "text-ok" },
+  urgente: { label: "Urgente · vá hoje", card: "bg-warn-bg text-ink", eyebrow: "text-warn" },
+  emergencia: { label: "Muito urgente · vá agora", card: "bg-alarm text-alarm-fg", eyebrow: "text-alarm-fg" },
+};
 
 /** Orquestra /resultado a partir do estado do fluxo (sessionStorage). */
 export function ResultView() {
@@ -38,16 +48,27 @@ export function ResultView() {
 
 function ResultBody({ flow, resultado }: { flow: FlowState; resultado: TriageResultado }) {
   const router = useRouter();
+  const { position, reference, tracking } = useLiveLocation(flow.origem);
   const { data, retry } = useResultData({
     servico: resultado.servico,
     urgencia: resultado.urgencia,
-    origem: flow.origem,
+    origem: reference,
   });
   const summaryRequest = useMemo(
     () => ({ relato: flow.relato, turnos: flow.turnos, urgencia: resultado.urgencia }),
     [flow.relato, flow.turnos, resultado.urgencia],
   );
   const [activeId, setActiveId] = useState<string | null>(null);
+  const presenceUnits = useMemo<PresenceUnit[]>(() => {
+    if (data.status !== "ok") return [];
+    return data.cards.map(({ unidade: u }) => ({
+      id: u.id,
+      nome: u.nome,
+      lat: u.lat,
+      lng: u.lng,
+      servico: toServicoFila(resultado.servico, u.perfil),
+    }));
+  }, [data, resultado.servico]);
 
   // Defesa extra: o backend manda `fluxo_alarme` para SAMU, que /resultado já desvia antes.
   useEffect(() => {
@@ -64,11 +85,13 @@ function ResultBody({ flow, resultado }: { flow: FlowState; resultado: TriageRes
     router.push("/");
   }
 
-  const unitsSection = flow.origem ? (
+  const unitsSection = position && reference ? (
     <UnitsSection
       data={data}
       resultado={resultado}
-      origem={flow.origem}
+      origem={position}
+      origemBusca={reference}
+      tracking={tracking}
       activeId={activeId}
       onActivate={setActiveId}
       onRetry={retry}
@@ -94,9 +117,12 @@ function ResultBody({ flow, resultado }: { flow: FlowState; resultado: TriageRes
           <LocationPicker value={null} onChange={changeOrigin} variant="full" />
         </NeedBairroState>
       ) : (
-        <LocationPicker value={flow.origem} onChange={changeOrigin} variant="full" />
+        <LocationPicker value={position} onChange={changeOrigin} variant="full" />
       )}
       {unitsFirst ? null : unitsSection}
+      {presenceUnits.length > 0 && position?.tipo === "gps" ? (
+        <PresenceCheckin units={presenceUnits} position={position} />
+      ) : null}
       <ResultActions
         summaryRequest={summaryRequest}
         onRestart={restart}
@@ -111,18 +137,16 @@ function ResultHeader({ flow, resultado }: { flow: FlowState; resultado: TriageR
   useEffect(() => headingRef.current?.focus(), []);
   const safeFallback = flow.source === "fallback_seguro";
   const title = resultTitle(resultado.servico);
+  const tone = URGENCY_TONE[resultado.urgencia];
   return (
-    <header className="space-y-2">
-      <h1 ref={headingRef} tabIndex={-1} className="text-2xl leading-tight font-semibold text-ink outline-none">
+    <header className={cn("space-y-2 rounded-2xl p-4", tone.card)}>
+      <p className={cn("text-small font-bold tracking-wide uppercase", tone.eyebrow)}>{tone.label}</p>
+      <h1 ref={headingRef} tabIndex={-1} className="text-2xl leading-tight font-semibold outline-none">
         {title.titulo}
       </h1>
-      <p className="text-lg text-ink">{safeFallback ? SAFE_FALLBACK_SUBTITLE : title.subtitulo}</p>
-      {safeFallback ? null : (
-        <p className="text-base text-ink">
-          <span className="font-semibold">Por que esta orientação: </span>
-          {resultado.justificativa}
-        </p>
-      )}
+      <p className="text-base">
+        {safeFallback ? SAFE_FALLBACK_SUBTITLE : `${title.subtitulo} ${resultado.justificativa}`}
+      </p>
     </header>
   );
 }

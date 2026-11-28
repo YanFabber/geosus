@@ -11,7 +11,7 @@ interface ResultActionsProps {
 }
 
 const SECONDARY =
-  "flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-line bg-white px-4 text-lg font-semibold text-ink";
+  "flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-line bg-card px-4 text-lg font-semibold text-ink";
 
 export function ResultActions({ summaryRequest, onRestart }: ResultActionsProps) {
   const [summaryOpen, setSummaryOpen] = useState(false);

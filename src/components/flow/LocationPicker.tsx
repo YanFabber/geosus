@@ -2,6 +2,7 @@
 
 import { type RefObject, useEffect, useId, useRef, useState } from "react";
 import { LocateFixed, MapPin } from "lucide-react";
+import { bairroAt } from "@/lib/ui/bairro-geography";
 import { BAIRROS } from "@/lib/ui/bairros";
 import type { Origem } from "@/lib/ui/contracts";
 import { geoErrorMessage, requestPosition } from "@/lib/ui/geolocation";
@@ -15,10 +16,10 @@ interface LocationPickerProps {
 type Mode = "idle" | "locating" | "bairro";
 
 const SECONDARY_BUTTON =
-  "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-brand bg-white px-4 text-base font-semibold text-brand disabled:opacity-60";
+  "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-brand bg-card px-4 text-base font-semibold text-brand disabled:opacity-60";
 
 function describeOrigem(origem: Origem): string {
-  return origem.tipo === "gps" ? "sua localização" : origem.bairro;
+  return origem.tipo === "gps" ? (origem.bairro ?? "sua localização") : origem.bairro;
 }
 
 /**
@@ -58,7 +59,11 @@ export function LocationPicker({ value, onChange, variant }: LocationPickerProps
     setMode("locating");
     setMessage("Procurando sua localização…");
     const outcome = await requestPosition(navigator.geolocation);
-    if (outcome.ok) return choose({ tipo: "gps", lat: outcome.lat, lng: outcome.lng });
+    if (outcome.ok) {
+      const { lat, lng } = outcome;
+      const bairro = await bairroAt({ lat, lng }).catch(() => undefined);
+      return choose({ tipo: "gps", lat, lng, bairro });
+    }
     setMessage(geoErrorMessage(outcome.kind));
     setMode("bairro");
   }
@@ -85,7 +90,7 @@ export function LocationPicker({ value, onChange, variant }: LocationPickerProps
         Onde você está?
       </TitleTag>
       {variant === "full" ? (
-        <p className="text-base text-ink">Assim achamos a unidade aberta mais perto de você.</p>
+        <p className="text-base text-ink">Usamos a sua localização para calcular a distância e estimar o tempo até as unidades.</p>
       ) : null}
       <button
         ref={gpsButtonRef}
@@ -100,7 +105,7 @@ export function LocationPicker({ value, onChange, variant }: LocationPickerProps
       {mode !== "bairro" ? (
         <button type="button" onClick={() => setMode("bairro")} className={SECONDARY_BUTTON}>
           <MapPin aria-hidden="true" className="size-5" />
-          Escolher bairro
+          Escolher bairro manualmente
         </button>
       ) : null}
       <p role="status" aria-live="polite" className={message ? "text-small text-ink" : "sr-only"}>
@@ -116,7 +121,7 @@ export function LocationPicker({ value, onChange, variant }: LocationPickerProps
             id={selectId}
             defaultValue=""
             onChange={(e) => e.target.value && choose({ tipo: "bairro", bairro: e.target.value })}
-            className="min-h-12 w-full rounded-xl border-[1.5px] border-line bg-white px-3 text-lg text-ink"
+            className="min-h-12 w-full rounded-xl border-[1.5px] border-line bg-card px-3 text-lg text-ink"
           >
             <option value="">Escolha o bairro</option>
             {BAIRROS.map((bairro) => (

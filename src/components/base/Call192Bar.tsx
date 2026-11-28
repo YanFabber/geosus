@@ -4,7 +4,7 @@ import { Phone } from "lucide-react";
 export function Call192Bar() {
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-divider bg-white"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-divider bg-card"
       style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
     >
       <div className="mx-auto max-w-[420px] px-4 pt-2">

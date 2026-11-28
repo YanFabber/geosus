@@ -187,9 +187,9 @@ export function collapseHorario(horario: HorarioBackend | null, agora: Date): Un
  * Unidade da UI. `id` é o id da OFERTA (`unidade:servico`): é com ele que se consulta e se relata
  * o movimento, então o resto da tela não precisa conhecer a diferença.
  */
-export function toUiUnit(raw: UnidadeBackend, servico: Servico, agora: Date): Unidade | null {
+export function toUiUnit(raw: UnidadeBackend, servico: Servico, agora: Date, ofertaId?: string): Unidade | null {
   const tipo = mapTipo(raw.tipo);
-  const oferta = pickOferta(raw.ofertas, servico);
+  const oferta = raw.ofertas.find((offer) => offer.id === ofertaId) ?? pickOferta(raw.ofertas, servico);
   if (!tipo || !oferta) return null;
   return {
     id: oferta.id,
@@ -211,18 +211,42 @@ interface Candidate {
   unidade: Unidade;
   distanciaKm: number;
   comoChegarUrl: string;
+  movimento: CategoriaFila | null;
+  simulado: boolean;
 }
 
-function toCandidates(busca: BuscaOfertasBackend, servico: Servico, from: Coords | null, agora: Date): Candidate[] {
+function toCandidates(busca: BuscaOfertasBackend, ctx: LookupContext, only24h = false): Candidate[] {
+  const { servico, from, agora, approximate } = ctx;
   const list: Candidate[] = [];
+  const priority = new Map<CategoriaFila | null, number>();
   for (const c of busca.candidatos) {
-    const unidade = toUiUnit(c.unidade, servico, agora);
-    if (!unidade) continue;
-    const km = c.distanciaKm ?? (from ? haversineKm(from, unidade) : Number.NaN);
-    list.push({ unidade, distanciaKm: km, comoChegarUrl: c.unidade.comoChegarUrl ?? directionsUrl(unidade.lat, unidade.lng) });
+    const recent = busca.criterioOrdenacao === "movimento_recente" ? c.movimentoRecente : null;
+    const agregado = recent?.agregado;
+    const unitOffer = c.unidade.ofertas.find((oferta) => oferta.id === recent?.ofertaId && oferta.servico === servico);
+    const movimento = recent?.fonte === "relatos_usuarios" && unitOffer && agregado?.estado === "recente"
+      && agregado.categoria && Object.hasOwn(NIVEL_BY_CATEGORIA, agregado.categoria)
+      ? agregado.categoria
+      : null;
+    const unidade = toUiUnit(c.unidade, servico, agora, movimento ? unitOffer?.id : undefined);
+    if (!unidade || (only24h && !("24h" in unidade.horario))) continue;
+    const km = from && (!approximate || c.distanciaKm === null)
+      ? haversineKm(from, unidade)
+      : c.distanciaKm ?? Number.NaN;
+    if (movimento && !priority.has(movimento)) priority.set(movimento, priority.size);
+    list.push({
+      unidade,
+      distanciaKm: km,
+      comoChegarUrl: c.unidade.comoChegarUrl ?? directionsUrl(unidade.lat, unidade.lng),
+      movimento,
+      simulado: movimento !== null && agregado?.simulacao === true,
+    });
   }
-  // Sem distância do servidor (GPS), a ordem do backend não vale: ordenamos pelo cálculo local.
-  return list.sort((a, b) => (a.distanciaKm || 0) - (b.distanciaKm || 0));
+
+  const rank = (candidate: Candidate) => priority.get(candidate.movimento) ?? priority.size;
+  const distance = (candidate: Candidate) =>
+    Number.isFinite(candidate.distanciaKm) ? candidate.distanciaKm : Infinity;
+
+  return list.sort((a, b) => (priority.size > 1 ? rank(a) - rank(b) : 0) || distance(a) - distance(b));
 }
 
 export interface LookupContext {
@@ -234,10 +258,22 @@ export interface LookupContext {
   agora: Date;
 }
 
-function motivoFor(approximate: boolean): string {
-  return approximate
-    ? "Aberta agora. Distância aproximada, a partir do centro do bairro."
-    : "Aberta agora e a mais perto de você.";
+function motivoFor(list: Candidate[], approximate: boolean): string {
+  const [first, ...alternatives] = list;
+  const hasMovementComparison = first.movimento
+    && alternatives.some(({ movimento }) => movimento !== null && movimento !== first.movimento);
+  if (hasMovementComparison) {
+    return first.simulado
+      ? "Menor movimento nos relatos recentes da simulação."
+      : "Menor movimento entre as opções com relatos recentes comparáveis.";
+  }
+  if (Number.isFinite(first.distanciaKm)) {
+    if (approximate) return alternatives.length > 0
+      ? "Mais próxima entre as opções confirmadas, pela distância aproximada do bairro."
+      : "Única opção confirmada. Distância aproximada pelo centro do bairro.";
+    if (alternatives.length > 0) return "A mais próxima entre as opções com atendimento confirmado.";
+  }
+  return alternatives.length === 0 ? "Única opção com atendimento confirmado nesta busca." : "";
 }
 
 function toUnitsResponse(list: Candidate[], ctx: LookupContext, fallback?: string): UnitsResponse {
@@ -246,7 +282,8 @@ function toUnitsResponse(list: Candidate[], ctx: LookupContext, fallback?: strin
     unidade: first.unidade,
     distanciaKm: first.distanciaKm,
     abertaAgora: true, // o backend só devolve ofertas abertas
-    motivo: motivoFor(ctx.approximate),
+    motivo: motivoFor(list, ctx.approximate),
+    origemMapa: ctx.approximate && ctx.from ? ctx.from : undefined,
     fallback,
     comoChegarUrl: first.comoChegarUrl,
     alternativas: rest.slice(0, 2).map((c) => ({ unidade: c.unidade, distanciaKm: c.distanciaKm })),
@@ -257,7 +294,7 @@ function toUnitsResponse(list: Candidate[], ctx: LookupContext, fallback?: strin
 export function toUnitsLookup(busca: BuscaOfertasBackend, ctx: LookupContext): UnitsLookup {
   if (busca.motivo === "fluxo_alarme") return { kind: "alarme" };
   if (busca.motivo === "bairro_necessario") return { kind: "need_bairro" };
-  const list = toCandidates(busca, ctx.servico, ctx.from, ctx.agora);
+  const list = toCandidates(busca, ctx);
   if (list.length === 0) return { kind: "none" };
   return { kind: "ok", units: toUnitsResponse(list, ctx) };
 }
@@ -265,7 +302,7 @@ export function toUnitsLookup(busca: BuscaOfertasBackend, ctx: LookupContext): U
 /** Só UPA 24h serve de saída quando falta oferta confirmada; devolve `none` se não houver. */
 export function toUpaFallbackLookup(busca: BuscaOfertasBackend, ctx: LookupContext): UnitsLookup {
   const upaCtx = { ...ctx, servico: "upa" as const };
-  const only24h = toCandidates(busca, "upa", ctx.from, ctx.agora).filter((c) => "24h" in c.unidade.horario);
+  const only24h = toCandidates(busca, upaCtx, true);
   if (only24h.length === 0) return { kind: "none" };
   return { kind: "ok", units: toUnitsResponse(only24h, upaCtx, UPA_FALLBACK_NOTE) };
 }

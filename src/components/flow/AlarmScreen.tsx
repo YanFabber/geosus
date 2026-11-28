@@ -61,7 +61,7 @@ export function AlarmScreen({ sinal, motivo, showCvv, nearest }: AlarmScreenProp
 
 function CvvBlock() {
   return (
-    <div className="space-y-3 rounded-xl border-[1.5px] border-line bg-white p-4">
+    <div className="space-y-3 rounded-xl border-[1.5px] border-line bg-card p-4">
       <p className="text-lg text-ink">
         Você não está sozinho. Ligue também para o CVV: {CVV_PHONE}, 24 horas, grátis.
       </p>
@@ -85,7 +85,7 @@ function HospitalFallback({ nearest }: { nearest: UnitsResponse | null }) {
           href={nearest.comoChegarUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-12 w-full items-center justify-center rounded-xl border-[1.5px] border-brand bg-white px-4 text-base font-semibold text-brand"
+          className="flex min-h-12 w-full items-center justify-center rounded-xl border-[1.5px] border-brand bg-card px-4 text-base font-semibold text-brand"
         >
           Como chegar ao hospital<span className="sr-only"> (abre o Google Maps)</span>
         </a>

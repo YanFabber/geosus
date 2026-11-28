@@ -124,6 +124,40 @@ describe("toUnitsLookup", () => {
     expect(result.units.abertaAgora).toBe(true);
   });
 
+  it("mantém a unidade menos movimentada em primeiro sem esconder o quanto fica mais longe", () => {
+    const result = toUnitsLookup({
+      ...busca([
+        {
+          unidade: far,
+          distanciaKm: null,
+          movimentoRecente: { ofertaId: far.ofertas[0].id, fonte: "relatos_usuarios", agregado: FILA_JSON.agregado },
+        },
+        {
+          unidade: near,
+          distanciaKm: null,
+          movimentoRecente: {
+            ofertaId: near.ofertas[0].id,
+            fonte: "relatos_usuarios",
+            agregado: { ...FILA_JSON.agregado, categoria: "muito_cheia" },
+          },
+        },
+      ]),
+      criterioOrdenacao: "movimento_recente",
+    }, GPS_CTX);
+
+    if (result.kind !== "ok") throw new Error("esperava ok");
+    expect(result.units.unidade.id).toBe("longe:upa");
+    expect(result.units.distanciaKm).toBeGreaterThan(result.units.alternativas[0].distanciaKm);
+    expect(result.units.motivo).toBe("Menor movimento nos relatos recentes da simulação.");
+  });
+
+  it("mantém a referência aproximada do bairro para exibir no mapa", () => {
+    const result = toUnitsLookup(busca([{ unidade: near, distanciaKm: 2.3 }]), { ...GPS_CTX, approximate: true });
+
+    if (result.kind !== "ok") throw new Error("esperava ok");
+    expect(result.units.origemMapa).toEqual(GPS_CTX.from);
+  });
+
   it("com bairro mantém a distância do servidor e avisa que é aproximada", () => {
     const result = toUnitsLookup(busca([{ unidade: near, distanciaKm: 2.3 }]), { ...GPS_CTX, from: null, approximate: true });
     if (result.kind !== "ok") throw new Error("esperava ok");

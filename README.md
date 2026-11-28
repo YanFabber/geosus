@@ -11,7 +11,7 @@ O GeoSUS é um web app instalável no celular (PWA). A pessoa descreve os sintom
 | 📄 **Documento** | _[preencher no envio]_ |
 | 💻 **Repositório** | https://github.com/YanFabber/geosus |
 
-> ⚠️ **Orientação, não diagnóstico.** O GeoSUS não substitui avaliação profissional. Em emergência, **ligue 192**. Tudo o que aparece com o selo **"Simulação"** (lotação, tempos, painel do gestor) é fictício.
+> ⚠️ **Orientação, não diagnóstico.** O GeoSUS não substitui avaliação profissional. Em emergência, **ligue 192**. Tudo o que aparece com o selo **"Simulação"** (lotação, tempos, movimento da unidade) é fictício.
 
 <!-- TODO no envio: print ou GIF das telas (relato → resultado → 192) -->
 
@@ -71,7 +71,7 @@ Funcionalidades:
 - **Unidade recomendada** a partir do GPS (só depois que a pessoa toca no botão) ou do bairro, com distância, horário, fonte dos dados, mapa e botão **"Como chegar"** (Google Maps).
 - **Resumo para a recepção**: queixa, início e respostas, sem diagnóstico, com botões para copiar ou compartilhar.
 - **Mapa das unidades** (`/mapa`).
-- **Lotação informada pela unidade**: tela da equipe (`/unidade`) e **painel do gestor** (`/gestor`), ambos em simulação.
+- **Lotação informada pela unidade**: tela da equipe (`/unidade`) e **ficha da unidade** (ao tocar no pino do mapa), com dados em simulação.
 - **PWA**: instalável na tela inicial e abre em tela cheia.
 - **Modo demonstração**: o app funciona sem nenhuma chave de API.
 
@@ -81,7 +81,7 @@ Funcionalidades:
 - **Menos viagem perdida.** O app só indica unidade **aberta agora**, mostra a distância e avisa quando a informação vem de fonte pública e deve ser confirmada por telefone.
 - **Recepção mais rápida.** O resumo organiza o que a pessoa contou (o que sente, desde quando, respostas às perguntas) para mostrar no balcão.
 - **Acesso para quem tem dificuldade de ler ou digitar**, com voz e exemplos tocáveis, em linguagem simples e com botões grandes.
-- **Informação para a gestão.** O painel do gestor mostra, de forma agregada e anônima, para onde as pessoas estão sendo orientadas, a procura por horário e por bairro, e a lotação informada pelas unidades. Hoje esses números são simulados.
+- **Informação para a gestão.** A ficha de cada unidade no mapa mostra, de forma agregada e anônima, a lotação, o movimento por horário e o tempo médio de permanência. Hoje esses números são simulados.
 
 Público: qualquer pessoa com celular em João Pessoa, principalmente quem não conhece a rede ou não sabe se o caso é urgente.
 
@@ -252,10 +252,10 @@ Outros alarmes para testar: `minha mãe tá com a boca torta e a fala enrolada` 
 1. Toque na aba **Mapa** no rodapé, ou abra `/mapa`.
 2. Escolha um bairro. Esperado: as unidades próximas no mapa.
 
-### Caso 5 — Tela da equipe da unidade e painel do gestor (simulação)
+### Caso 5 — Tela da equipe da unidade e ficha da unidade (simulação)
 
 1. Em `/mapa`, toque em **"Sou da unidade"** (ou abra `/unidade`). Escolha uma unidade e toque em **Tranquilo**, **Moderado** ou **Lotado**.
-2. Toque em **"Painel do gestor"** (ou abra `/gestor`). Esperado: o painel com "Para onde as pessoas foram orientadas hoje", a lotação por unidade, a procura por horário e os bairros com mais procura, tudo com o selo **"Simulação"**.
+2. Volte ao `/mapa` e toque no pino dessa unidade. Esperado: a ficha com a lotação "informado pela unidade agora", o tempo estimado, o tempo médio de permanência e o "Movimento hoje", com o selo **"Simulação"** nos números fictícios.
 
 ### Caso 6 — Instalar como app
 
@@ -292,12 +292,12 @@ Os três primeiros rodam no CI (GitHub Actions) em cada pull request.
 - **Coordenadas:** OpenStreetMap (© contribuidores do OpenStreetMap, licença ODbL).
 - **Endereços:** cruzados com a imprensa local.
 - **Dados incertos:** marcados como "verificar"; a tela pede para confirmar por telefone.
-- **Simulação:** lotação, tempos de atendimento e painel do gestor com o selo **"Simulação"** são fictícios.
+- **Simulação:** lotação, tempos de atendimento e movimento da unidade com o selo **"Simulação"** são fictícios.
 
 ## 12. Estrutura do código
 
 ```
-src/app/                 páginas: / (chat), /triagem, /resultado, /alarme, /mapa, /unidade, /gestor
+src/app/                 páginas: / (chat), /triagem, /resultado, /alarme, /mapa, /unidade
 src/app/api/             triage, summary, units, units/recommendations, neighborhoods, queue
 src/lib/redflags.ts      sinais de alarme (determinístico)
 src/lib/triage/          prompt, schema Zod, cliente Groq, modo demonstração, pós-checagem
@@ -315,7 +315,7 @@ Documentação técnica: [arquitetura](docs/architecture.md) · [contrato de API
 ## 13. Limitações e próximos passos
 
 - **Cobertura:** só João Pessoa, com 24 unidades curadas. Nas USFs sem fonte, o horário é o padrão assumido (seg–sex).
-- **Lotação e painel do gestor:** ainda são simulados. Próximo passo: integrar dados oficiais e a lotação informada pelas equipes.
+- **Lotação e movimento da unidade:** ainda são simulados. Próximo passo: integrar dados oficiais e a lotação informada pelas equipes.
 - **Sinais de alarme:** ainda não foram validados clinicamente. Próximo passo: validar com a regulação médica.
 - **Internet:** o app precisa de conexão. Não há modo offline, de propósito, para não mostrar lotação desatualizada.
 - **Próximos recursos:** leitura da resposta em voz alta e expansão para a Paraíba via CNES.

@@ -49,6 +49,14 @@ Retorna `{ motivo, limiteDestaques: 2, criterioOrdenacao, candidatos: [{ unidade
 
 `movimentoRecente` é `null` ou `{ ofertaId, fonte: "relatos_usuarios", agregado }`. Quando pelo menos duas unidades elegíveis têm categorias recentes diferentes, `criterioOrdenacao` é `movimento_recente`. As opções com amostra ficam em ordem de movimento, com distância no desempate. As opções sem amostra aparecem a seguir, mantendo a ordem por distância. Se a comparação não for possível, a ordem usa `proximidade` quando há distância ou `sem_dados_para_ordenar` quando o cliente ainda precisa determinar a distância. O serviço `samu` segue para o alarme, sem consulta da fila.
 
+### `POST /api/routes`
+
+Recebe `{ origem: { lat, lng }, ofertas: [ofertaId, ...] }` com até duas ofertas do catálogo. O backend resolve os destinos e consulta o serviço Table do OSRM com perfil de carro. Retorna `{ rotas: [{ ofertaId, distanciaMetros, duracaoSegundos }] }`; pode retornar apenas as ofertas para as quais encontrou um trajeto.
+
+Responde 400 para entrada inválida, 404 para oferta desconhecida, 204 quando o roteador está desativado ou a origem está a mais de 20 km dos destinos e 503 quando o roteador falha. O cliente mantém a estimativa em linha reta quando falta rota. A ordem das opções é definida pela busca de unidades.
+
+Configure `OSRM_BASE_URL` no servidor para uma instância da equipe com o extrato OSM de João Pessoa. O serviço recebe somente coordenadas arredondadas da origem e das unidades, sem relato de saúde. Use a instância privada, sem registrar as coordenadas em logs. [Preparação do extrato e execução do OSRM](https://github.com/Project-OSRM/osrm-backend#quick-start)
+
 ### `GET /api/queue?ofertaId=…`
 Retorna `{ agregado, relatos }`. O agregado inclui `estado` (`recente`, `historico`, `indisponivel`), `categoria` (ou `null`), `amostra`, `janela` (`ultimos_30_min` ou `mesma_faixa_8_semanas`), `atualizadoEm` e `simulacao`. O feed inclui até 20 relatos dos últimos 30 minutos, cada um com `id`, `ofertaId`, `apelido`, `categoria`, `statusAtendimento`, `tempoNaUnidade`, `criadoEm` e `statusAtualizadoEm`. Horários estão em ISO 8601. Oferta desconhecida retorna 404.
 

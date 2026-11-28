@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Sua orientação | GeoSUS" };
 
 export default function ResultadoPage() {
   return (
-    <PageShell back={{ href: "/" }}>
+    <PageShell back={{ href: "/" }} wide>
       <ResultView />
     </PageShell>
   );

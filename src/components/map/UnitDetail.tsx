@@ -1,0 +1,62 @@
+"use client";
+
+import { MapPin, Navigation } from "lucide-react";
+import { UnitCover } from "@/components/base/UnitCover";
+import { BottomSheet } from "@/components/result/BottomSheet";
+import { OccupancyBadge } from "@/components/occupancy/OccupancyBadge";
+import { MovementToday } from "@/components/occupancy/MovementToday";
+import { OccupancyLine } from "@/components/occupancy/OccupancyLine";
+import { useOccupancy } from "@/components/occupancy/useOccupancy";
+import type { TipoUnidade } from "@/lib/ui/contracts";
+import type { MapUnit } from "@/lib/ui/map-units";
+import { directionsUrl } from "@/lib/ui/maps-url";
+import { formatDistance, isOpenNow, openingLine } from "@/lib/ui/result-copy";
+
+const TIPO_LABEL: Record<TipoUnidade, string> = { usf: "USF", upa: "UPA", hospital: "Hospital" };
+
+/** Ficha da unidade aberta ao tocar no pino: imagem, situação agora e movimento do dia. */
+export function UnitDetail({ unit, onClose }: { unit: MapUnit | null; onClose: () => void }) {
+  return (
+    <BottomSheet open={unit !== null} onOpenChange={(open) => (open ? undefined : onClose())} title={unit?.unidade.nome ?? ""}>
+      {unit ? <UnitDetailBody unit={unit} /> : null}
+    </BottomSheet>
+  );
+}
+
+function UnitDetailBody({ unit }: { unit: MapUnit }) {
+  const u = unit.unidade;
+  const occupancy = useOccupancy().get(u.id);
+  const agora = new Date();
+
+  return (
+    <>
+      <UnitCover tipo={u.tipo} className="h-24 overflow-hidden rounded-xl border border-divider" />
+      <div className="space-y-3">
+        <div className="flex items-start justify-between gap-3">
+          <p className="min-w-0 text-small text-meta">
+            {TIPO_LABEL[u.tipo]} · {openingLine(u, isOpenNow(u, agora), agora)}
+            {Number.isFinite(unit.distanciaKm) ? ` · ${formatDistance(unit.distanciaKm)}` : ""}
+          </p>
+          <OccupancyBadge occupancy={occupancy} />
+        </div>
+        <p className="flex items-start gap-1 text-base text-ink">
+          <MapPin aria-hidden="true" className="mt-1 size-4 shrink-0" />
+          {u.endereco} · {u.bairro}
+        </p>
+        <OccupancyLine occupancy={occupancy} tipo={u.tipo} />
+
+        <MovementToday unitId={u.id} tipo={u.tipo} />
+
+        <a
+          href={directionsUrl(u.lat, u.lng)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-4 text-base font-semibold text-brand-fg"
+        >
+          <Navigation aria-hidden="true" className="size-4" />
+          Abrir rota
+        </a>
+      </div>
+    </>
+  );
+}

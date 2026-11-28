@@ -1,7 +1,9 @@
 import {
   IdempotencyKeys,
   buildQueueReportBody,
+  haversineKm,
   originCoords,
+  toUiUnit,
   outcomeFromStatus,
   parseBairros,
   parseBusca,
@@ -14,7 +16,7 @@ import {
   type LookupContext,
   type UnitsLookup,
 } from "./backend-adapter";
-import type { BairroBackend, BuscaOfertasBackend } from "./backend-types";
+import type { BairroBackend, BuscaOfertasBackend, UnidadeBackend } from "./backend-types";
 import type {
   ApiResult,
   Origem,
@@ -24,6 +26,7 @@ import type {
   Servico,
   SummaryRequest,
   SummaryResponse,
+  Unidade,
   TriageRequest,
   TriageResponse,
   TriageResultado,
@@ -125,9 +128,13 @@ async function fetchBairros(fetchImpl: Fetcher): Promise<BairroBackend[] | null>
 }
 
 // GPS fica no navegador (só vira distância local); bairro vira `bairroId` pelo catálogo, ou pelo slug do nome.
-async function resolvePlace(origem: Origem, fetchImpl: Fetcher): Promise<Place> {
-  if (origem.tipo === "gps") return { bairroId: null, coords: null };
-  const found = resolveBairro(origem.bairro, await fetchBairros(fetchImpl));
+async function resolvePlace(origem: Origem, servico: Servico, fetchImpl: Fetcher): Promise<Place> {
+  const bairro = origem.bairro;
+  if (!bairro || (origem.tipo === "gps" && servico !== "usf")) {
+    return { bairroId: null, coords: null };
+  }
+  const found = resolveBairro(bairro, await fetchBairros(fetchImpl));
+  if (origem.tipo === "gps" && !found.coords) return { bairroId: null, coords: null };
   return { bairroId: found.id, coords: found.coords };
 }
 
@@ -171,7 +178,7 @@ export async function lookupUnits(
   fetchImpl: Fetcher = fetch,
   agora: Date = new Date(),
 ): Promise<ApiResult<UnitsLookup>> {
-  const place = await resolvePlace(origem, fetchImpl);
+  const place = await resolvePlace(origem, servico, fetchImpl);
   const ctx: LookupContext = {
     servico,
     from: originCoords(origem, place.coords),
@@ -180,11 +187,41 @@ export async function lookupUnits(
   };
   const outcome = await searchOffers(servico, place.bairroId, fetchImpl);
   if (outcome === "mock") return { value: { kind: "ok", units: mockUnits(servico) }, source: "mock" };
-  if (outcome === "none") return { value: { kind: "none" }, source: "api" };
-  const lookup = toUnitsLookup(outcome, ctx);
-  const canFallBack = lookup.kind === "none" && servico !== "upa" && servico !== "samu";
-  if (!canFallBack) return { value: lookup, source: "api" };
+  const canFallBack = servico !== "upa" && servico !== "samu";
+  // GPS sem bairro reconhecido não tem como "pedir bairro" de novo: trata como sem oferta e cai na UPA.
+  const lookup: UnitsLookup = outcome === "none" ? { kind: "none" } : toUnitsLookup(outcome, ctx);
+  const noOffer = lookup.kind === "none" || (lookup.kind === "need_bairro" && origem.tipo === "gps");
+  if (!noOffer) return { value: lookup, source: "api" };
+  if (!canFallBack) return { value: { kind: "none" }, source: "api" };
   return { value: await upaFallback(ctx, place.bairroId, fetchImpl), source: "api" };
+}
+
+/**
+ * Todas as unidades do catálogo (abertas ou não), da mais perto para a mais longe: é o que a aba Mapa mostra.
+ * Devolve null quando a rota não existe (o chamador usa os dados de exemplo). Lança UnitsLoadError em falha.
+ */
+export async function lookupCatalog(
+  origem: Origem | null,
+  fetchImpl: Fetcher = fetch,
+  agora: Date = new Date(),
+): Promise<Array<{ unidade: Unidade; distanciaKm: number }> | null> {
+  const [place, res] = await Promise.all([
+    origem ? resolvePlace(origem, "upa", fetchImpl) : null,
+    request("/api/units", {}, UNITS_TIMEOUT_MS, fetchImpl),
+  ]);
+  if (isMissingRoute(res)) return null;
+  const body: unknown = res.ok ? await readJson(res) : null;
+  const raw = body && typeof body === "object" ? (body as { unidades?: unknown }).unidades : null;
+  if (!Array.isArray(raw)) throw new UnitsLoadError(`status ${res.status}, formato inesperado`);
+  // Sem local escolhido, o mapa mostra a cidade inteira e a distância fica sem cálculo.
+  const from = origem && place ? originCoords(origem, place.coords) : null;
+  return (raw as UnidadeBackend[])
+    .flatMap((u) => {
+      const servico = Array.isArray(u?.ofertas) ? u.ofertas[0]?.servico : undefined;
+      const unidade = servico ? toUiUnit(u, servico as Servico, agora) : null;
+      return unidade ? [{ unidade, distanciaKm: from ? haversineKm(from, unidade) : Number.NaN }] : [];
+    })
+    .sort((a, b) => (a.distanciaKm || 0) - (b.distanciaKm || 0));
 }
 
 /** Versão simples de lookupUnits: `value: null` quando não há unidade para mostrar. */

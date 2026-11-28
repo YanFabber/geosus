@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
@@ -9,8 +10,10 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "GeoSUS" },
 };
 
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
+
 // Sem maximumScale: a pessoa pode dar zoom (acessibilidade).
-// themeColor acompanha o cabeçalho branco e o `theme_color` de manifest.ts (identidade visual, PR #11).
 export const viewport: Viewport = {
   themeColor: "#FFFFFF",
   viewportFit: "cover",
@@ -26,7 +29,7 @@ const TOAST_OPTIONS = { classNames: { toast: "cn-toast" }, style: { fontSize: "1
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className="h-full antialiased">
+    <html lang="pt-BR" className={`${inter.variable} ${jetbrains.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         {children}
         <Toaster
