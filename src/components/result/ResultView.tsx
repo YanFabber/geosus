@@ -98,10 +98,7 @@ function ResultBody({ flow, resultado }: { flow: FlowState; resultado: TriageRes
       )}
       {unitsFirst ? null : unitsSection}
       <ResultActions
-        data={data}
-        resultado={resultado}
         summaryRequest={summaryRequest}
-        activeId={activeId}
         onRestart={restart}
       />
       <p className="text-base font-medium text-ink">{DECISION_FOOTER}</p>

@@ -25,7 +25,7 @@ export function UnitsSection({ data, resultado, origem, activeId, onActivate, on
   if (data.status === "needBairro" || data.status === "alarm") return null; // ResultView trata
   if (data.status === "error") return <UnitsErrorState onRetry={onRetry} />;
 
-  const { cards, units, agora, queues, queuesLoaded } = data;
+  const { cards, units, agora } = data;
   const current = activeId ?? cards[0].unidade.id;
   const pins = cards.map((c) => ({
     id: c.unidade.id,
@@ -49,15 +49,13 @@ export function UnitsSection({ data, resultado, origem, activeId, onActivate, on
             urgencia: resultado.urgencia,
             servico: resultado.servico,
           });
-          const queue = showQueue ? (queues[card.unidade.id] ?? null) : null;
           // O mapa vem depois do 1º cartão: em 390px a unidade indicada aparece sem rolar (ok do humano, 28/11).
           return (
             <div key={card.unidade.id} className="space-y-4">
               <UnitCard
                 {...card}
                 agora={agora}
-                queue={queue}
-                queuePending={showQueue && !queuesLoaded}
+                showOccupancy={showQueue}
                 highlighted={cards.length > 1 && card.unidade.id === current}
                 onShowOnMap={cards.length > 1 ? () => onActivate(card.unidade.id) : undefined}
               />
