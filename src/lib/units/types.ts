@@ -52,4 +52,5 @@ export type BuscaOfertasResponse = {
   motivo: "ofertas_elegiveis" | "fluxo_alarme" | "bairro_necessario" | "sem_oferta_confirmada";
   limiteDestaques: 2;
   candidatos: { unidade: UnidadeMapa; distanciaKm: number | null }[];
+  confirmacaoTerritorial?: { titulo: string; mensagem: string; url: string };
 };

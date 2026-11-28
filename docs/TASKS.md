@@ -25,7 +25,7 @@ Regra: cada um trabalha em arquivos próprios (ver AGENTS.md › Pastas). Integr
 
 ## 13:00–14:50 — Polimento e casos
 - **A**: UI fila (badge + "Simulação" + botões curta/média/longa); "Resumo para a recepção" (copiar/compartilhar, fonte grande); acessibilidade (contraste, foco, tamanho).
-- **B**: validar mais ofertas e a cobertura das USFs. Integrar com A os dois destaques no mapa, a confirmação da visita e a apresentação dos relatos. Os tipos e a transição do cliente legado estão no contrato da API. Revisar com o time a proposta de coletar espera após atendimento antes de alterar o fluxo do pino.
+- **B**: validar mais ofertas e a cobertura das USFs. A busca já oferece a orientação oficial de confirmação territorial quando faltar uma oferta de USF confirmada. Integrar com A os dois destaques no mapa, a confirmação da visita e a apresentação dos relatos. Os tipos e a transição do cliente legado estão no contrato da API. Revisar com o time a proposta de coletar espera após atendimento antes de alterar o fluxo do pino.
 - **C**: testes automatizados dos 10 casos em DEMO_MODE (CI local); opcional *texto livre → categoria de fila* — **cortar primeiro se atrasar**.
 - **D**: README completo (rodar sem chave), documento final, slides/roteiro do pitch, gravar vídeo de backup **às 14:30** com a versão atual.
 
