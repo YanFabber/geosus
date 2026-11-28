@@ -1,8 +1,8 @@
 # TASKS — Hack IA Brasil, 28/11
 
-Marcos: **09:20 começa · 11:20 ponta a ponta no celular (feio, mas funcionando) · 13:00 almoço escalonado · 14:50 congelar features · 15:45 enviar · 16:00 prazo · 16:30 pitch**
+Marcos: **09:20 começa · 11:20 ponta a ponta no celular (feio, mas funcionando) · 13:00 almoço escalonado · 15:45 enviar · 16:00 prazo · 16:30 pitch**
 
-Regra: cada um trabalha em arquivos próprios (ver AGENTS.md › Pastas). Todo código entra por PR com CI verde e preview testado; branches curtos (≤ 1 h), merge pelo próprio autor (squash). Depois das 14:50, só o Yan faz merge. Detalhes em AGENTS.md › Fluxo de Git.
+Regra: cada um trabalha em arquivos próprios (ver AGENTS.md › Pastas). Todo código entra por PR com CI verde e preview testado; branches curtos (≤ 1 h), merge pelo próprio autor (squash). Sem congelamento: desenvolvimento segue até o envio. Detalhes em AGENTS.md › Fluxo de Git.
 
 ## 09:20–09:50 — Setup (D lidera, todos assistem 5 min)
 - **D**: executar RUNBOOK-0920 (repo, scaffold, drafts, env, primeiro deploy). Link público no grupo às 09:50.
@@ -23,17 +23,15 @@ Regra: cada um trabalha em arquivos próprios (ver AGENTS.md › Pastas). Todo c
 - **C**: prompt final + 3 perguntas; pós-checagem (emergencia→alarme, falha→urgente); `/api/summary` + template DEMO; rodar os 10 casos contra a IA real e ajustar prompt.
 - **D**: documento do projeto (rascunho), roteiro da demo ensaiado 1x, lista de perguntas dos jurados.
 
-## 13:00–14:50 — Polimento e casos
+## 13:00–15:45 — Desenvolvimento, polimento e casos
 - **A**: UI fila (badge + "Simulação" + botões curta/média/longa); "Resumo para a recepção" (copiar/compartilhar, fonte grande); acessibilidade (contraste, foco, tamanho).
 - **B**: validação de dados (marcar `verificado`), alternativas (2 próximas), parâmetro `agora` para demo; ajudar A na integração.
 - **C**: testes automatizados dos 10 casos em DEMO_MODE (CI local); opcional *texto livre → categoria de fila* — **cortar primeiro se atrasar**.
 - **D**: README completo (rodar sem chave), documento final, slides/roteiro do pitch, gravar vídeo de backup **às 14:30** com a versão atual.
 
-## 14:50 — CONGELAR
-Só correções de bug. Nenhuma dependência nova. D faz tag `v1.0-demo` e confere deploy.
-
-## 14:50–15:45 — Ensaio e entrega
-- Todos: 2 ensaios do pitch cronometrados (3 min) + rodada de perguntas (jury-qa.md).
+## Em paralelo ao desenvolvimento — Ensaio e entrega
+- Sem congelamento de código. Quem não estiver no meio de um PR ensaia: 2 ensaios do pitch cronometrados (3 min) + rodada de perguntas (jury-qa.md).
+- Antes de cada ensaio/gravação, conferir que a `master` em produção está funcionando no celular.
 - **D**: regravar vídeo se a versão mudou; conferir checklist; **15:45 enviar** (repo, link público, README, documento, vídeo).
 - **A/B/C**: testar o link num celular "limpo" (aba anônima), modo avião→hotspot, DEMO_MODE ligado como plano B.
 
