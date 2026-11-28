@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   levelFromOfficialWait,
+  lowRiskMaxWaitMin,
   officialReading,
   parseOfficialFeed,
   simulatedOfficialFeed,
@@ -11,39 +12,62 @@ import { occupancyOf } from "../../src/lib/ui/occupancy";
 const T0 = 1_800_000_000_000;
 const MIN = 60_000;
 
+const entryAt = (minutesAgo: number, verdeMax: number | null, azulMax: number | null = 10) => ({
+  unidadeId: "upa-x",
+  atualizadoEm: new Date(T0 - minutesAgo * MIN).toISOString(),
+  pacientesNaUnidade: 40,
+  porCor: [
+    { cor: "azul" as const, aguardando: 4, tempoMaxMin: azulMax },
+    { cor: "verde" as const, aguardando: 12, tempoMaxMin: verdeMax },
+    { cor: "amarelo" as const, aguardando: 5, tempoMaxMin: 400 },
+    { cor: "vermelho" as const, aguardando: 0, tempoMaxMin: null },
+  ],
+});
+
 describe("levelFromOfficialWait", () => {
-  it("classifica pela espera média: menos de 30 min, até 2 h, 2 h ou mais", () => {
-    expect([0, 29].map(levelFromOfficialWait)).toEqual(["tranquilo", "tranquilo"]);
-    expect([30, 119].map(levelFromOfficialWait)).toEqual(["moderado", "moderado"]);
-    expect([120, 400].map(levelFromOfficialWait)).toEqual(["lotado", "lotado"]);
+  it("classifica pelo tempo máximo de espera: menos de 1 h, até 3 h, 3 h ou mais", () => {
+    expect([0, 59].map(levelFromOfficialWait)).toEqual(["tranquilo", "tranquilo"]);
+    expect([60, 179].map(levelFromOfficialWait)).toEqual(["moderado", "moderado"]);
+    expect([180, 900].map(levelFromOfficialWait)).toEqual(["lotado", "lotado"]);
+  });
+});
+
+describe("lowRiskMaxWaitMin", () => {
+  it("olha só azul e verde (os casos que o app orienta), não amarelo nem vermelho", () => {
+    expect(lowRiskMaxWaitMin(entryAt(5, 90, 130))).toBe(130);
+    expect(lowRiskMaxWaitMin(entryAt(5, 90))).toBe(90);
+  });
+
+  it("fila vazia nessas cores conta como zero", () => {
+    expect(lowRiskMaxWaitMin(entryAt(5, null, null))).toBe(0);
   });
 });
 
 describe("parseOfficialFeed", () => {
-  const entry = { unidadeId: "upa-x", atualizadoEm: new Date(T0).toISOString(), aguardando: 12, esperaMediaMin: 45 };
+  const entry = entryAt(5, 45);
 
-  it("aceita o formato esperado", () => {
+  it("aceita o formato do painel", () => {
     expect(parseOfficialFeed({ unidades: [entry] })).toEqual([entry]);
   });
 
   it("recusa formato inesperado em vez de inventar dado", () => {
     expect(parseOfficialFeed(null)).toBeNull();
     expect(parseOfficialFeed({ unidades: "x" })).toBeNull();
-    expect(parseOfficialFeed({ unidades: [{ ...entry, esperaMediaMin: "45" }] })).toBeNull();
     expect(parseOfficialFeed({ unidades: [{ ...entry, atualizadoEm: "ontem" }] })).toBeNull();
-    expect(parseOfficialFeed({ unidades: [{ ...entry, aguardando: -1 }] })).toBeNull();
+    expect(parseOfficialFeed({ unidades: [{ ...entry, pacientesNaUnidade: -1 }] })).toBeNull();
+    expect(parseOfficialFeed({ unidades: [{ ...entry, porCor: [{ cor: "roxo", aguardando: 1, tempoMaxMin: 5 }] }] })).toBeNull();
+    expect(parseOfficialFeed({ unidades: [{ ...entry, porCor: [{ cor: "verde", aguardando: 1, tempoMaxMin: "01:10:00" }] }] })).toBeNull();
   });
 });
 
 describe("officialReading", () => {
-  it("vira leitura de lotação com a idade do dado", () => {
-    const entry = { unidadeId: "upa-x", atualizadoEm: new Date(T0 - 7 * MIN).toISOString(), aguardando: 30, esperaMediaMin: 150 };
-    expect(officialReading(entry, T0, true)).toEqual({
+  it("vira leitura de lotação com a idade do dado e o total aguardando", () => {
+    expect(officialReading(entryAt(7, 200), T0, true)).toEqual({
       fonte: "oficial",
       nivel: "lotado",
       minutosAtras: 7,
       simulacao: true,
-      amostra: 30,
+      amostra: 21,
     });
   });
 });
