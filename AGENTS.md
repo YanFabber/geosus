@@ -9,7 +9,7 @@ Assistente web (PWA mobile-first) que ajuda pessoas com sintomas a decidir **a q
 - Leaflet + OpenStreetMap (`react-leaflet`, carregado só no cliente)
 - Web Speech API (pt-BR) com fallback para texto
 - Vitest para testes de regras puras
-- Deploy: Vercel via GitHub (push na `master` = produção)
+- Deploy: Vercel via GitHub (merge na `master` = produção; cada PR ganha um link de preview)
 
 ## Pastas
 ```
@@ -42,7 +42,7 @@ public/icons/                # ícones PWA 192/512
 
 ## Comandos
 ```
-pnpm install
+pnpm install        # requer Node >= 22.12 (vitest/rolldown)
 pnpm dev            # http://localhost:3000
 pnpm test           # vitest run
 pnpm lint
@@ -84,7 +84,18 @@ O app **tem que rodar com zero variáveis** (`pnpm dev` → DEMO_MODE + unidades
 - Tipos compartilhados em `lib/triage/schema.ts` (ver `api.md`). Validar toda entrada de API com Zod.
 - Texto da UI em português simples, frases curtas, botões grandes (≥ 48px), contraste AA.
 - Fuso: `America/Recife` para "aberto agora".
-- Commits pequenos e frequentes, mensagem em português (`feat:`, `fix:`, `docs:`). Push direto na `master` só depois de `pnpm build` local passar.
+- Commits pequenos e frequentes, mensagem em português (`feat:`, `fix:`, `docs:`, `chore:`).
+
+## Fluxo de Git (obrigatório)
+A `master` é protegida: **ninguém dá push direto**. Todo código entra por pull request.
+1. Atualize: `git switch master && git pull`.
+2. Crie um branch curto por tarefa: `git switch -c <papel>/<tarefa>` — prefixos `ux/` (A), `feat/` (B e C), `docs/` (D), `fix/` (qualquer um).
+3. Antes de abrir o PR, rode `pnpm lint && pnpm test && pnpm build` e traga a `master`: `git pull origin master`.
+4. `git push -u origin HEAD` e `gh pr create --fill`. A Vercel comenta o **link de preview** no PR — teste no celular.
+5. CI verde (lint + testes + build) + preview ok → **o próprio autor faz o merge** (squash). O branch é apagado automaticamente.
+6. Branch vive no máximo ~1 h. Integre cedo e várias vezes; os marcos (11:20, 13:00) são checagens no celular, não o momento de juntar código.
+7. A partir das **14:50 (congelamento)**, só o Yan (papel D) faz merge, e só de `fix/`.
+8. Conflito em arquivo de outra frente: chame o dono do arquivo antes de resolver.
 - Não adicionar dependências sem avisar o papel D.
 
 ## Divisão por papel
