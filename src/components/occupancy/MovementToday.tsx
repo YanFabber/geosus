@@ -14,7 +14,7 @@ export function MovementToday({ unitId, tipo }: { unitId: string; tipo: TipoUnid
     <div className="rounded-xl bg-surface p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-base font-semibold text-ink">Movimento hoje</h3>
-        <span className="inline-flex items-center gap-1 rounded-full bg-warn-bg px-2 py-0.5 text-small font-medium text-warn">
+        <span className="gs-pill text-warn">
           <FlaskConical aria-hidden="true" className="size-3.5" />
           {SIMULATION_LABEL}
         </span>
@@ -27,7 +27,7 @@ export function MovementToday({ unitId, tipo }: { unitId: string; tipo: TipoUnid
         {demand.porHora.map((h, i) => (
           <span
             key={h.hora}
-            className={cn("flex-1 rounded-t-md", i === demand.pico ? "bg-alarm" : "bg-line/50")}
+            className={cn("flex-1 rounded-t-sm", i === demand.pico ? "bg-brand" : "bg-line/50")}
             style={{ height: `${Math.max(8, Math.round((h.pessoas / max) * 100))}%` }}
           />
         ))}

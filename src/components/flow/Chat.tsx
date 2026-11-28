@@ -258,8 +258,8 @@ function BotBubble({ children, meta }: { children: ReactNode; meta?: string }) {
       >
         <BrandMark size={20} />
       </span>
-      <div className="max-w-[85%] rounded-2xl rounded-bl-md border border-divider bg-card px-4 py-2.5 shadow-sm">
-        {meta ? <p className="text-small font-medium text-meta">{meta}</p> : null}
+      <div className="max-w-[85%] rounded-2xl rounded-bl-sm border border-divider bg-card px-4 py-2.5">
+        {meta ? <p className="gs-label mb-1 text-brand">{meta}</p> : null}
         <p className="text-lg text-ink">
           <span className="sr-only">GeoSUS: </span>
           {children}
@@ -271,7 +271,7 @@ function BotBubble({ children, meta }: { children: ReactNode; meta?: string }) {
 
 function UserBubble({ children }: { children: ReactNode }) {
   return (
-    <p className="ml-auto max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-brand px-4 py-2.5 text-lg text-brand-fg motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1">
+    <p className="ml-auto max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-sm bg-brand px-4 py-2.5 text-lg font-medium text-brand-fg motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1">
       <span className="sr-only">Você: </span>
       {children}
     </p>

@@ -10,8 +10,7 @@ interface AppHeaderProps {
 }
 
 /**
- * Cabeçalho branco de 56px com a marca colorida ("Geo" navy, "SUS" verde), como no Figma,
- * e "Voltar" opcional. O degradê saiu em 28/11/2026 por decisão de identidade visual.
+ * Cabeçalho de 56px com a marca ("SUS" na cor de sinal) e "Voltar" opcional.
  */
 export function AppHeader({ back, wide = false }: AppHeaderProps) {
   return (
@@ -22,7 +21,7 @@ export function AppHeader({ back, wide = false }: AppHeaderProps) {
         <div className="flex items-center gap-2">
           <BrandMark />
           <span className="text-xl font-bold tracking-tight">
-            <span className="text-brand">Geo</span>
+            <span className="text-ink">Geo</span>
             <span className="text-brand-leaf">SUS</span>
           </span>
         </div>

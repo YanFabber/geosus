@@ -1,6 +1,7 @@
 "use client";
 
 import { MapPin, Navigation } from "lucide-react";
+import { UnitCover } from "@/components/base/UnitCover";
 import { BottomSheet } from "@/components/result/BottomSheet";
 import { OccupancyBadge } from "@/components/occupancy/OccupancyBadge";
 import { MovementToday } from "@/components/occupancy/MovementToday";
@@ -29,14 +30,7 @@ function UnitDetailBody({ unit }: { unit: MapUnit }) {
 
   return (
     <>
-      <div className="relative overflow-hidden rounded-xl">
-        {/* Ilustração por tipo de unidade: ainda não há foto real de cada uma. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/posters/${u.tipo}.svg`} alt="" className="h-36 w-full object-cover" />
-        <span className="absolute bottom-2 left-3 rounded-full bg-card/90 px-2 py-0.5 text-small font-medium text-ink">
-          Imagem ilustrativa
-        </span>
-      </div>
+      <UnitCover tipo={u.tipo} className="h-24 overflow-hidden rounded-xl border border-divider" />
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
           <p className="min-w-0 text-small text-meta">

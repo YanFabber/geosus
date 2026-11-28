@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Copy, FlaskConical, Navigation } from "lucide-react";
 import { PrimaryButton } from "@/components/base/PrimaryButton";
 import { OccupancyBadge } from "@/components/occupancy/OccupancyBadge";
+import { UnitCover } from "@/components/base/UnitCover";
 import { MovementToday } from "@/components/occupancy/MovementToday";
 import { OccupancyLine } from "@/components/occupancy/OccupancyLine";
 import { useOccupancy } from "@/components/occupancy/useOccupancy";
@@ -58,11 +59,11 @@ export function UnitCard(props: UnitCardProps) {
         aria-current={highlighted ? "true" : undefined}
         className={cn("overflow-hidden rounded-2xl border bg-card", highlighted ? "border-brand ring-2 ring-brand" : "border-divider")}
       >
-        <Poster tipo={unidade.tipo} className="h-24" />
+        <UnitCover tipo={unidade.tipo} className="h-20" />
         <div className="p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-small font-semibold text-meta">Outra opção · {unitTypeLabel(unidade.tipo)}</p>
+            <p className="gs-label text-meta">Outra opção · {unitTypeLabel(unidade.tipo)}</p>
             <h3 id={titleId} className="text-lg leading-snug font-semibold text-ink">{unidade.nome}</h3>
             <p className="text-small text-meta">
               {opening} · {formatDistance(distance)}
@@ -103,21 +104,34 @@ export function UnitCard(props: UnitCardProps) {
     <article
       aria-labelledby={titleId}
       aria-current={highlighted ? "true" : undefined}
-      className={cn("overflow-hidden rounded-2xl border-2 bg-card", highlighted ? "border-brand" : "border-ok")}
+      className="gs-glow overflow-hidden rounded-2xl border border-brand bg-card"
     >
-      <Poster tipo={unidade.tipo} className="h-36" />
+      <UnitCover tipo={unidade.tipo} className="h-24" />
       <div className="space-y-3 p-4">
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-small font-semibold text-brand">Opção sugerida · {unitTypeLabel(unidade.tipo)}</p>
+          <p className="gs-label text-brand">Opção sugerida · {unitTypeLabel(unidade.tipo)}</p>
           <h3 id={titleId} className="text-xl leading-snug font-semibold text-ink">{unidade.nome}</h3>
-          <p className="text-small text-meta">
-            {opening} · {formatDistance(distance)}
-            {drivingEstimate ? ` · ${drivingEstimate.toLowerCase()}` : ""}
-          </p>
+          <p className="text-small text-meta">{opening}</p>
         </div>
         <OccupancyBadge occupancy={occupancy} />
       </header>
+      <dl className="grid grid-cols-3 gap-2">
+        {[
+          { label: "Distância", value: Number.isFinite(distance) ? formatDistance(distance) : null, brand: false },
+          { label: "De carro", value: drivingEstimate ? drivingEstimate.replace(/^Cerca de /i, "~").replace(/ de carro$/i, "") : null, brand: false },
+          { label: "Atendimento", value: occupancy ? careTimeShort(occupancy.nivel, unidade.tipo).replace("espera ", "") : null, brand: true },
+        ].flatMap((k) =>
+          k.value
+            ? [
+                <div key={k.label} className="rounded-lg border border-divider bg-surface px-2 py-1.5">
+                  <dd className={cn("font-mono text-base font-bold", k.brand ? "text-brand" : "text-ink")}>{k.value}</dd>
+                  <dt className="gs-label text-meta">{k.label}</dt>
+                </div>,
+              ]
+            : [],
+        )}
+      </dl>
       {Number.isFinite(distance) ? (
         <p className="text-small text-meta">
           {distanceReference}
@@ -148,22 +162,9 @@ export function UnitCard(props: UnitCardProps) {
   );
 }
 
-function Poster({ tipo, className }: { tipo: Unidade["tipo"]; className: string }) {
-  return (
-    <div className={cn("relative overflow-hidden", className)}>
-      {/* Ilustração por tipo de unidade: ainda não há foto real de cada uma. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/posters/${tipo}.svg`} alt="" className="size-full object-cover" />
-      <span className="absolute bottom-2 left-3 rounded-full bg-card/90 px-2 py-0.5 text-small font-medium text-ink">
-        Imagem ilustrativa
-      </span>
-    </div>
-  );
-}
-
 function SimulationNote() {
   return (
-    <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-warn-bg px-2 py-0.5 text-small font-medium text-warn">
+    <p className="mt-2 gs-pill text-warn">
       <FlaskConical aria-hidden="true" className="size-3.5" />
       {SIMULATION_LABEL}
     </p>
