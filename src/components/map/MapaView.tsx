@@ -126,8 +126,12 @@ export function MapaView() {
                   lng: u.unidade.lng,
                   name: u.unidade.nome,
                 }))}
-                origin={origem.tipo === "gps" ? { lat: origem.lat, lng: origem.lng } : null}
-                activeId={activeId}
+                origin={origem.tipo === "gps" ? { lat: origem.lat, lng: origem.lng, tipo: "gps", label: "Você está aqui" } : null}
+                fitOrigin={origem.tipo === "gps" ? { lat: origem.lat, lng: origem.lng } : null}
+                activeId={active?.unidade.id ?? visible[0].unidade.id}
+                overview={active === null}
+                fitRevision={0}
+                onOverviewChange={(all) => setActiveId(all ? null : visible[0].unidade.id)}
                 onPinClick={setActiveId}
               />
               <p className="text-base font-semibold text-ink" aria-live="polite">

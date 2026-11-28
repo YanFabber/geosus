@@ -31,7 +31,7 @@ interface Query {
 }
 
 function originKey(origem: Origem): string {
-  return origem.tipo === "gps" ? `gps:${origem.lat},${origem.lng}` : `bairro:${origem.bairro}`;
+  return origem.tipo === "gps" ? `gps:${origem.lat},${origem.lng}:${origem.bairro ?? ""}` : `bairro:${origem.bairro}`;
 }
 
 async function loadQueues(
