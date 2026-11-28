@@ -33,6 +33,7 @@ export function UnitCard(props: UnitCardProps) {
   return (
     <article
       aria-labelledby={titleId}
+      aria-current={highlighted ? "true" : undefined}
       className={cn(
         "space-y-3 rounded-2xl border bg-card p-4",
         highlighted ? "border-brand ring-2 ring-brand" : "border-divider",
@@ -87,16 +88,24 @@ function Actions({ unidade, comoChegarUrl, onShowOnMap, highlighted }: UnitCardP
       <PrimaryButton asLink={{ href: comoChegarUrl, external: true }}>
         <MapPin aria-hidden="true" className="size-5" />
         Como chegar
-        <span className="sr-only">(abre o Google Maps)</span>
+        <span className="sr-only"> a {unidade.nome} (abre o Google Maps)</span>
       </PrimaryButton>
       <div className="flex gap-2">
         <button type="button" onClick={() => void onCopy()} className={SECONDARY_BUTTON}>
           {copied ? <Check aria-hidden="true" className="size-5" /> : <Copy aria-hidden="true" className="size-5" />}
           {copied ? "Endereço copiado" : "Copiar endereço"}
+          <span className="sr-only"> de {unidade.nome}</span>
         </button>
-        {onShowOnMap && !highlighted ? (
-          <button type="button" onClick={onShowOnMap} className={SECONDARY_BUTTON}>
+        {onShowOnMap ? (
+          // Continua na tela quando ativo (aria-pressed): sumir tiraria o foco de quem usa teclado.
+          <button
+            type="button"
+            onClick={onShowOnMap}
+            aria-pressed={highlighted === true}
+            className={cn(SECONDARY_BUTTON, highlighted && "border-brand bg-surface font-semibold text-brand")}
+          >
             Ver no mapa
+            <span className="sr-only"> {unidade.nome}</span>
           </button>
         ) : null}
       </div>
