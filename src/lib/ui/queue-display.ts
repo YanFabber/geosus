@@ -5,7 +5,7 @@ import type {
   Servico,
   ServicoFila,
   Urgencia,
-} from "./provisional-contracts";
+} from "./contracts";
 
 export const QUEUE_PRIORITY_NOTE =
   "Caso grave é atendido primeiro, mesmo com a unidade cheia.";

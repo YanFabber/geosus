@@ -4,6 +4,7 @@ import {
   formatDistance,
   formatHour,
   goToUpaSigns,
+  isOpenNow,
   LIST_CHECKED_AT,
   openingLine,
   recifeClock,
@@ -11,7 +12,7 @@ import {
   sourceLine,
   unitKindLine,
 } from "../../src/lib/ui/result-copy";
-import type { Unidade } from "../../src/lib/ui/provisional-contracts";
+import type { Unidade } from "../../src/lib/ui/contracts";
 
 const UPA: Unidade = {
   id: "upa-bancarios",
@@ -115,6 +116,22 @@ describe("openingLine", () => {
   it("USF fechada na terça à noite abre amanhã", () => {
     const tuesdayNight = new Date("2026-12-02T01:00:00Z"); // terça 22h em Recife
     expect(openingLine(USF, false, tuesdayNight)).toBe("Fechado agora · abre amanhã às 7h");
+  });
+});
+
+describe("isOpenNow", () => {
+  it("24h está sempre aberta", () => {
+    expect(isOpenNow(UPA, SATURDAY_NOON)).toBe(true);
+  });
+
+  it("USF aberta em dia útil dentro do horário", () => {
+    expect(isOpenNow(USF, WEDNESDAY_NOON)).toBe(true);
+  });
+
+  it("USF fechada antes de abrir, no fim de semana e na hora de fechar", () => {
+    expect(isOpenNow(USF, WEDNESDAY_5AM)).toBe(false);
+    expect(isOpenNow(USF, SATURDAY_NOON)).toBe(false);
+    expect(isOpenNow(USF, new Date("2026-12-02T20:00:00Z"))).toBe(false); // 17:00 em Recife
   });
 });
 

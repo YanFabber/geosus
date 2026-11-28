@@ -1,4 +1,4 @@
-import type { SummaryRequest, SummaryResponse, Turno, Urgencia } from "./provisional-contracts";
+import type { SummaryRequest, SummaryResponse, Turno, Urgencia } from "./contracts";
 
 const MAX_COMPLAINT_CHARS = 280;
 const NOT_INFORMED = "não informado";

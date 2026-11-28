@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   DEVICE_STORAGE_KEY,
   getDeviceId,
+  makeRandomId,
   resetDeviceIdMemory,
 } from "../../src/lib/ui/device-id";
 
@@ -50,5 +51,19 @@ describe("getDeviceId", () => {
 
   it("sem storage, ainda devolve um id", () => {
     expect(getDeviceId(undefined, () => ID_A)).toBe(ID_A);
+  });
+});
+
+describe("makeRandomId", () => {
+  it("devolve 32 hex e é aceito por getDeviceId", () => {
+    const fakeCrypto = {
+      getRandomValues<T extends ArrayBufferView | null>(array: T): T {
+        (array as unknown as Uint8Array).fill(171);
+        return array;
+      },
+    };
+    const id = makeRandomId(fakeCrypto);
+    expect(id).toBe("ab".repeat(16));
+    expect(getDeviceId(new FakeStorage(), () => id)).toBe(id);
   });
 });

@@ -1,4 +1,4 @@
-import type { Servico, TipoUnidade, Unidade } from "./provisional-contracts";
+import type { Servico, TipoUnidade, Unidade } from "./contracts";
 
 // Papel D confirma a data da conferência da lista de unidades.
 export const LIST_CHECKED_AT = "27/11/2026";
@@ -158,6 +158,15 @@ export function openingLine(unidade: Unidade, abertaAgora: boolean, agora: Date)
   if (abertaAgora) return `${feminine ? "Aberta" : "Aberto"} até ${formatHour(horario.fecha)}`;
   const next = nextOpeningLabel(horario, agora);
   return next ? `Fechado agora · ${next}` : "Fechado agora";
+}
+
+/** Aberta neste instante (fuso de Recife)? Usada nas alternativas, que a API devolve sem `abertaAgora`. */
+export function isOpenNow(unidade: Unidade, agora: Date): boolean {
+  const horario = unidade.horario;
+  if ("24h" in horario) return true;
+  const clock = recifeClock(agora);
+  if (!horario.dias.includes(clock.day)) return false;
+  return clock.minutes >= toMinutes(horario.abre) && clock.minutes < toMinutes(horario.fecha);
 }
 
 /** Cabeçalho do cartão. Ex.: "UPA · Aberta 24h". */

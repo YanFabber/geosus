@@ -42,6 +42,16 @@ function writeStored(storage: DeviceStorage | undefined, id: string): boolean {
   }
 }
 
+/**
+ * 32 caracteres hex aleatórios. `crypto.randomUUID` só existe em contexto seguro (https),
+ * e o teste pela rede local é http; `getRandomValues` funciona nos dois.
+ * Ex.: getDeviceId(localStorage, () => makeRandomId(crypto)).
+ */
+export function makeRandomId(source: Pick<Crypto, "getRandomValues">): string {
+  const bytes = source.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 /** Só para testes: esquece o id guardado em memória. */
 export function resetDeviceIdMemory(): void {
   memoryId = null;
