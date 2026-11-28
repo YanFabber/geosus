@@ -207,7 +207,7 @@ describe("achados da revisão", () => {
     expect(await responder(["Não", "Não", visao])).toMatchObject({ urgencia: "nao_urgente", servico: "usf" });
   });
 
-  it.each(["Não", "Não sei"])('demo: visão não normal ("%s") escala para UPA', async (visao) => {
+  it.each(["Não", "Não sei", "Normal não, está embaçada", "Sim, mas está embaçada"])('demo: visão não normal ("%s") escala para UPA', async (visao) => {
     expect(await responder(["Não", "Não", visao])).toMatchObject({ urgencia: "urgente", servico: "upa" });
   });
 

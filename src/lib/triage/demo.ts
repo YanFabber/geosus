@@ -140,7 +140,7 @@ export function demoTriage(req: TriageRequest): PassoDemo {
   // Em perguntas cujo "sim" é tranquilizador (ex.: "visão está normal?"), escala o que não for resposta tranquilizadora.
   const deAlerta = (t: { pergunta: string; resposta: string }) => {
     const r = normalizar(t.resposta);
-    return /normal|consegu|parou/.test(normalizar(t.pergunta)) ? !/^(sim|normal|esta normal|consigo|parou)\b/.test(r) : RESPOSTA_DE_ALERTA.test(r);
+    return /normal|consegu|parou/.test(normalizar(t.pergunta)) ? !/^(sim|normal|esta normal|consigo|parou)[.!]?$/.test(r) : RESPOSTA_DE_ALERTA.test(r);
   };
   if (caso.passos.some((p, i) => p.emergencia && req.turnos[i] && deAlerta(req.turnos[i]))) {
     return {
