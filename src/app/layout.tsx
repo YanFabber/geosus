@@ -24,9 +24,17 @@ const TOAST_OFFSET = { top: 64 };
 // `toastOptions` substitui o do wrapper do shadcn, por isso a classe "cn-toast" é repetida aqui.
 const TOAST_OPTIONS = { classNames: { toast: "cn-toast" }, style: { fontSize: "1rem" } };
 
+// Aplica o tema antes da primeira pintura (sem piscar): escolha salva ou, sem ela, a preferência do aparelho.
+const THEME_SCRIPT =
+  "try{var t=localStorage.getItem('geosus.tema');" +
+  "if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}";
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className="h-full antialiased">
+    <html lang="pt-BR" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         {children}
         <Toaster

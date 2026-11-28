@@ -14,11 +14,11 @@ export function BrandMark({ size = 28 }: { size?: number }) {
       <path
         d="M17.5 2.1A11 11 0 0 1 27 12.2c-1.4.2-5.8-2.4-7.4-4.8-1.2-1.8-1.7-3.5-2.1-5.3Z"
         fill="var(--brand-leaf)"
-        stroke="#ffffff"
+        stroke="var(--brand-fg)"
         strokeWidth="0.9"
         strokeLinejoin="round"
       />
-      <path d="M13.2 8.6h3.6v4.7h4.7v3.6h-4.7v4.7h-3.6v-4.7H8.5v-3.6h4.7V8.6Z" fill="#ffffff" />
+      <path d="M13.2 8.6h3.6v4.7h4.7v3.6h-4.7v4.7h-3.6v-4.7H8.5v-3.6h4.7V8.6Z" fill="var(--brand-fg)" />
     </svg>
   );
 }

@@ -119,6 +119,11 @@ export function careTimeLine(nivel: Lotacao, tipo: keyof typeof CARE_MIN): strin
   return `Tempo estimado de atendimento: cerca de ${durationLabel(CARE_MIN[tipo][nivel])}`;
 }
 
+/** Versão curta para linhas compactas. Ex.: careTimeShort("lotado", "upa") -> "espera ~3 h". Sempre simulado no MVP. */
+export function careTimeShort(nivel: Lotacao, tipo: keyof typeof CARE_MIN): string {
+  return `espera ~${durationLabel(CARE_MIN[tipo][nivel])}`;
+}
+
 /** Desvio máximo aceito para trocar a unidade mais próxima por uma menos cheia. */
 export const MAX_DETOUR_KM = 5;
 const RANK: Record<Lotacao, number> = { tranquilo: 0, moderado: 1, lotado: 2 };

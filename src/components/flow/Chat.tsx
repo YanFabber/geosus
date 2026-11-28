@@ -146,7 +146,7 @@ export function Chat() {
       </main>
 
       <div
-        className="border-t border-divider bg-white"
+        className="border-t border-divider bg-card"
       >
         <div className="mx-auto w-full max-w-[420px] px-4 pt-2">
           {resultado ? null : (
@@ -174,7 +174,7 @@ export function Chat() {
                     void send(draft);
                   }
                 }}
-                className="max-h-32 min-h-12 flex-1 resize-none rounded-3xl border-[1.5px] border-line bg-white px-4 py-2.5 text-lg text-ink [field-sizing:content] placeholder:text-meta"
+                className="max-h-32 min-h-12 flex-1 resize-none rounded-3xl border-[1.5px] border-line bg-card px-4 py-2.5 text-lg text-ink [field-sizing:content] placeholder:text-meta"
               />
               <MicButton
                 variant="icon"
@@ -233,7 +233,7 @@ function ResultStep({ flow, resultado }: { flow: FlowState; resultado: TriageRes
         <strong className="block font-semibold">{title.titulo}</strong>
         {resultado.justificativa}
       </BotBubble>
-      <div className="ml-10 space-y-3 rounded-2xl border border-divider bg-white p-4 shadow-sm">
+      <div className="ml-10 space-y-3 rounded-2xl border border-divider bg-card p-4 shadow-sm">
         <LocationPicker value={flow.origem} onChange={changeOrigem} variant="full" />
         {flow.origem ? (
           <>
@@ -253,11 +253,11 @@ function BotBubble({ children, meta }: { children: ReactNode; meta?: string }) {
     <div className="flex items-end gap-2 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1">
       <span
         aria-hidden="true"
-        className="flex size-8 shrink-0 items-center justify-center rounded-full border border-divider bg-white"
+        className="flex size-8 shrink-0 items-center justify-center rounded-full border border-divider bg-card"
       >
         <BrandMark size={20} />
       </span>
-      <div className="max-w-[85%] rounded-2xl rounded-bl-md border border-divider bg-white px-4 py-2.5 shadow-sm">
+      <div className="max-w-[85%] rounded-2xl rounded-bl-md border border-divider bg-card px-4 py-2.5 shadow-sm">
         {meta ? <p className="text-small font-medium text-meta">{meta}</p> : null}
         <p className="text-lg text-ink">
           <span className="sr-only">GeoSUS: </span>
@@ -283,7 +283,7 @@ function QuickReply({ label, onSelect }: { label: string; onSelect: () => void }
       type="button"
       onClick={onSelect}
       className={cn(
-        "min-h-12 rounded-full border-[1.5px] border-brand bg-white px-4 py-2 text-left text-base font-semibold text-brand",
+        "min-h-12 rounded-full border-[1.5px] border-brand bg-card px-4 py-2 text-left text-base font-semibold text-brand",
         "active:bg-brand active:text-brand-fg",
       )}
     >
@@ -297,11 +297,11 @@ function Typing() {
     <div className="flex items-end gap-2" role="status">
       <span
         aria-hidden="true"
-        className="flex size-8 shrink-0 items-center justify-center rounded-full border border-divider bg-white"
+        className="flex size-8 shrink-0 items-center justify-center rounded-full border border-divider bg-card"
       >
         <BrandMark size={20} />
       </span>
-      <div className="flex gap-1 rounded-2xl rounded-bl-md border border-divider bg-white px-4 py-4 shadow-sm">
+      <div className="flex gap-1 rounded-2xl rounded-bl-md border border-divider bg-card px-4 py-4 shadow-sm">
         <span className="sr-only">Pensando na melhor orientação…</span>
         {[0, 150, 300].map((delay) => (
           <span

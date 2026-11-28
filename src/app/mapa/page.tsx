@@ -14,7 +14,7 @@ export default function MapaPage() {
           <MapaView />
         </div>
       </main>
-      <div className="border-t border-divider bg-white pt-1">
+      <div className="border-t border-divider bg-card pt-1">
         <BottomTabs active="mapa" />
       </div>
     </div>

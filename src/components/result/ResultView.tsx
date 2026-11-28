@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LoadingState } from "@/components/base/LoadingState";
 import { DemoBanner } from "@/components/base/DemoBanner";
-import type { FlowState, Origem, TriageResultado } from "@/lib/ui/contracts";
+import type { FlowState, Origem, TriageResultado, Urgencia } from "@/lib/ui/contracts";
 import { clearFlow, sessionFlowStorage, useClientReady, useFlowState, writeFlow } from "@/lib/ui/flow-store";
 import { alarmFromResult, routeForFlow } from "@/lib/ui/result-route";
 import { DECISION_FOOTER, resultTitle, SAFE_FALLBACK_SUBTITLE, searchAnnouncement } from "@/lib/ui/result-copy";
@@ -16,6 +16,13 @@ import { UnitsSection } from "./UnitsSection";
 import { useLiveLocation } from "./useLiveLocation";
 import { useResultData } from "./useResultData";
 import { WarningSigns } from "./WarningSigns";
+import { cn } from "@/lib/utils";
+
+const URGENCY_TONE: Record<Urgencia, { label: string; card: string; eyebrow: string }> = {
+  nao_urgente: { label: "Pouco urgente · hoje", card: "bg-ok-bg text-ink", eyebrow: "text-ok" },
+  urgente: { label: "Urgente · vá hoje", card: "bg-warn-bg text-ink", eyebrow: "text-warn" },
+  emergencia: { label: "Muito urgente · vá agora", card: "bg-alarm text-alarm-fg", eyebrow: "text-alarm-fg" },
+};
 
 /** Orquestra /resultado a partir do estado do fluxo (sessionStorage). */
 export function ResultView() {
@@ -115,18 +122,16 @@ function ResultHeader({ flow, resultado }: { flow: FlowState; resultado: TriageR
   useEffect(() => headingRef.current?.focus(), []);
   const safeFallback = flow.source === "fallback_seguro";
   const title = resultTitle(resultado.servico);
+  const tone = URGENCY_TONE[resultado.urgencia];
   return (
-    <header className="space-y-2">
-      <h1 ref={headingRef} tabIndex={-1} className="text-2xl leading-tight font-semibold text-ink outline-none">
+    <header className={cn("space-y-2 rounded-2xl p-4", tone.card)}>
+      <p className={cn("text-small font-bold tracking-wide uppercase", tone.eyebrow)}>{tone.label}</p>
+      <h1 ref={headingRef} tabIndex={-1} className="text-2xl leading-tight font-semibold outline-none">
         {title.titulo}
       </h1>
-      <p className="text-lg text-ink">{safeFallback ? SAFE_FALLBACK_SUBTITLE : title.subtitulo}</p>
-      {safeFallback ? null : (
-        <p className="text-base text-ink">
-          <span className="font-semibold">Por que esta orientação: </span>
-          {resultado.justificativa}
-        </p>
-      )}
+      <p className="text-base">
+        {safeFallback ? SAFE_FALLBACK_SUBTITLE : `${title.subtitulo} ${resultado.justificativa}`}
+      </p>
     </header>
   );
 }

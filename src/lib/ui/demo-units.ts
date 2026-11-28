@@ -9,7 +9,7 @@ export interface StaffUnit {
 
 const TIPOS: readonly string[] = ["upa", "hospital", "usf"];
 
-/** Unidades do catálogo para as telas da unidade e do gestor, UPAs e hospitais primeiro. */
+/** Unidades do catálogo para a tela da unidade, UPAs e hospitais primeiro. */
 export const DEMO_UNITS: readonly StaffUnit[] = units
   .filter((u) => TIPOS.includes(u.tipo))
   .map((u) => ({ id: u.id, nome: u.nome, tipo: u.tipo as TipoUnidade }))

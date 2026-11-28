@@ -16,7 +16,7 @@ interface LocationPickerProps {
 type Mode = "idle" | "locating" | "bairro";
 
 const SECONDARY_BUTTON =
-  "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-brand bg-white px-4 text-base font-semibold text-brand disabled:opacity-60";
+  "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-brand bg-card px-4 text-base font-semibold text-brand disabled:opacity-60";
 
 function describeOrigem(origem: Origem): string {
   return origem.tipo === "gps" ? (origem.bairro ?? "sua localização") : origem.bairro;
@@ -121,7 +121,7 @@ export function LocationPicker({ value, onChange, variant }: LocationPickerProps
             id={selectId}
             defaultValue=""
             onChange={(e) => e.target.value && choose({ tipo: "bairro", bairro: e.target.value })}
-            className="min-h-12 w-full rounded-xl border-[1.5px] border-line bg-white px-3 text-lg text-ink"
+            className="min-h-12 w-full rounded-xl border-[1.5px] border-line bg-card px-3 text-lg text-ink"
           >
             <option value="">Escolha o bairro</option>
             {BAIRROS.map((bairro) => (

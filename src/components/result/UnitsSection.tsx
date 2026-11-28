@@ -112,9 +112,9 @@ function AvailableUnits({ data, resultado, origem, origemBusca, tracking, active
             onOverviewChange={setOverview}
           />
         </section>
-        <section aria-labelledby="units-title" className="min-w-0 space-y-4">
+        <section aria-labelledby="units-title" className="min-w-0 space-y-3">
           <h2 id="units-title" className="text-xl font-semibold text-ink">
-            {cards.length > 1 ? "Opções de atendimento" : "Opção de atendimento"}
+            Para onde ir
           </h2>
           {cards.map((card) => {
             const showQueue = shouldShowQueue({

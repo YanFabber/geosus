@@ -135,7 +135,7 @@ export default function UnitMap({
         {origin && selected && !overview ? (
           <Polyline
             positions={[[origin.lat, origin.lng], [selected.lat, selected.lng]]}
-            pathOptions={{ color: "#164a68", dashArray: "5 7", opacity: 0.8, weight: 3 }}
+            pathOptions={{ color: "#3d8fb8", dashArray: "5 7", opacity: 0.8, weight: 3 }}
             interactive={false}
           />
         ) : null}

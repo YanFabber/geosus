@@ -39,7 +39,7 @@ export function StaffCheckin() {
           id={selectId}
           value={unitId}
           onChange={(e) => setUnitId(e.target.value)}
-          className="mt-1 min-h-12 w-full rounded-xl border-[1.5px] border-line bg-white px-3 text-base text-ink"
+          className="mt-1 min-h-12 w-full rounded-xl border-[1.5px] border-line bg-card px-3 text-base text-ink"
         >
           {DEMO_UNITS.map((u) => (
             <option key={u.id} value={u.id}>
@@ -70,7 +70,7 @@ export function StaffCheckin() {
 
       <div role="status" aria-live="polite">
         {answered ? (
-          <p className="flex items-start gap-2 rounded-2xl border border-divider bg-white p-4 text-base text-ink">
+          <p className="flex items-start gap-2 rounded-2xl border border-divider bg-card p-4 text-base text-ink">
             <CheckCircle2 aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-ok" />
             <span>
               Registrado: <strong>{lotacaoLabel(answered.nivel)}</strong> ({agoLabel(answered.minutosAtras)}). Vamos

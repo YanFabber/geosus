@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { MapPin, Navigation, Phone } from "lucide-react";
+import { MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { DemoBanner } from "@/components/base/DemoBanner";
 import { LocationPicker } from "@/components/flow/LocationPicker";
@@ -12,9 +12,9 @@ import { lookupCatalog, lookupUnits } from "@/lib/ui/api-client";
 import type { Origem, TipoUnidade, Unidade } from "@/lib/ui/contracts";
 import { sessionFlowStorage, useClientReady, useFlowState, writeFlow } from "@/lib/ui/flow-store";
 import { collectUnits, filterUnits, MAP_FILTERS, type MapFilter, type MapUnit } from "@/lib/ui/map-units";
-import { directionsUrl } from "@/lib/ui/maps-url";
 import { formatDistance, isOpenNow, openingLine } from "@/lib/ui/result-copy";
 import { cn } from "@/lib/utils";
+import { UnitDetail } from "./UnitDetail";
 
 const SERVICOS: TipoUnidade[] = ["usf", "upa", "hospital"];
 const TIPO_LABEL: Record<TipoUnidade, string> = { usf: "USF", upa: "UPA", hospital: "Hospital" };
@@ -34,6 +34,7 @@ export function MapaView() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [filter, setFilter] = useState<MapFilter>("todas");
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!origem || !key) return;
@@ -68,6 +69,11 @@ export function MapaView() {
   const current = loaded && loaded.key === key ? loaded : null;
   const visible = useMemo(() => filterUnits(current?.units ?? [], filter), [current, filter]);
   const active = visible.find((u) => u.unidade.id === activeId) ?? null;
+  const detail = visible.find((u) => u.unidade.id === detailId) ?? null;
+  const openDetail = (id: string) => {
+    setActiveId(id);
+    setDetailId(id);
+  };
 
   function changeOrigem(next: Origem) {
     writeFlow(sessionFlowStorage(), { origem: next });
@@ -96,7 +102,7 @@ export function MapaView() {
                 }}
                 className={cn(
                   "min-h-12 flex-1 rounded-xl border-[1.5px] px-1 text-[15px] font-semibold whitespace-nowrap",
-                  filter === f.id ? "border-brand bg-brand text-brand-fg" : "border-divider bg-white text-brand",
+                  filter === f.id ? "border-brand bg-brand text-brand-fg" : "border-divider bg-card text-brand",
                 )}
               >
                 {f.label}
@@ -109,11 +115,11 @@ export function MapaView() {
               Buscando unidades…
             </p>
           ) : current.failed ? (
-            <p role="alert" className="rounded-2xl border border-divider bg-white p-4 text-base text-ink">
+            <p role="alert" className="rounded-2xl border border-divider bg-card p-4 text-base text-ink">
               Não conseguimos carregar as unidades agora. Em caso de urgência, procure a UPA mais próxima ou ligue 192.
             </p>
           ) : visible.length === 0 ? (
-            <p className="rounded-2xl border border-divider bg-white p-4 text-base text-ink">
+            <p className="rounded-2xl border border-divider bg-card p-4 text-base text-ink">
               Nenhuma unidade deste tipo encontrada perto deste local.
             </p>
           ) : (
@@ -132,8 +138,9 @@ export function MapaView() {
                 overview={active === null}
                 fitRevision={0}
                 onOverviewChange={(all) => setActiveId(all ? null : visible[0].unidade.id)}
-                onPinClick={setActiveId}
+                onPinClick={openDetail}
               />
+              <UnitDetail unit={detail} onClose={() => setDetailId(null)} />
               <p className="text-base font-semibold text-ink" aria-live="polite">
                 {visible.length === 1 ? "1 unidade no mapa" : `${visible.length} unidades no mapa`}
               </p>
@@ -144,7 +151,7 @@ export function MapaView() {
                     index={i + 1}
                     unit={u}
                     active={u.unidade.id === active?.unidade.id}
-                    onSelect={() => setActiveId(u.unidade.id)}
+                    onSelect={() => openDetail(u.unidade.id)}
                   />
                 ))}
               </ul>
@@ -164,9 +171,6 @@ export function MapaView() {
         <Link href="/unidade" className="flex min-h-12 items-center text-brand underline underline-offset-4">
           Sou da unidade
         </Link>
-        <Link href="/gestor" className="flex min-h-12 items-center text-brand underline underline-offset-4">
-          Painel do gestor
-        </Link>
       </p>
     </>
   );
@@ -180,7 +184,7 @@ function UnitRow(props: { index: number; unit: MapUnit; active: boolean; onSelec
   return (
     <li
       className={cn(
-        "rounded-2xl border bg-white p-3",
+        "rounded-2xl border bg-card p-3",
         active ? "border-brand ring-2 ring-brand" : "border-divider",
       )}
     >
@@ -203,17 +207,6 @@ function UnitRow(props: { index: number; unit: MapUnit; active: boolean; onSelec
           <OccupancyLine occupancy={occupancy.get(u.id)} tipo={u.tipo} />
         </span>
       </button>
-      {active ? (
-        <a
-          href={directionsUrl(u.lat, u.lng)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-4 text-base font-semibold text-brand-fg"
-        >
-          <Navigation aria-hidden="true" className="size-4" />
-          Como chegar
-        </a>
-      ) : null}
     </li>
   );
 }

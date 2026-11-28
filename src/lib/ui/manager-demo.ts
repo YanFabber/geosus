@@ -1,25 +1,37 @@
-/** Números fictícios do painel do gestor. Sempre exibidos com a etiqueta "Simulação". */
-export const DEMAND_BY_HOUR: ReadonlyArray<{ hora: string; buscas: number }> = [
-  { hora: "6h", buscas: 12 },
-  { hora: "9h", buscas: 41 },
-  { hora: "12h", buscas: 33 },
-  { hora: "15h", buscas: 28 },
-  { hora: "18h", buscas: 52 },
-  { hora: "21h", buscas: 37 },
-  { hora: "0h", buscas: 14 },
-];
+/** Números fictícios do movimento de cada unidade. Sempre exibidos com a etiqueta "Simulação". */
+export const DEMAND_HOURS = ["6h", "9h", "12h", "15h", "18h", "21h"] as const;
 
-export const DEMAND_BY_BAIRRO: ReadonlyArray<{ bairro: string; buscas: number }> = [
-  { bairro: "Mangabeira", buscas: 58 },
-  { bairro: "Valentina Figueiredo", buscas: 44 },
-  { bairro: "Bancários", buscas: 39 },
-  { bairro: "Cruz das Armas", buscas: 31 },
-  { bairro: "Cristo Redentor", buscas: 22 },
-];
+const CURVE = [0.35, 0.8, 0.65, 0.55, 1, 0.7];
 
-export const ROUTING_TODAY = { orientacoes: 217, paraPosto: 126, paraUpa: 74, para192: 17 };
+function hash(text: string): number {
+  let h = 0;
+  for (const char of text) h = (h * 31 + char.charCodeAt(0)) >>> 0;
+  return h;
+}
 
-/** Ex.: share(126, 217) -> 58 */
-export function share(part: number, total: number): number {
-  return total > 0 ? Math.round((part / total) * 100) : 0;
+export interface UnitDemand {
+  /** Pessoas orientadas pelo GeoSUS para esta unidade hoje. */
+  orientacoes: number;
+  porHora: Array<{ hora: string; pessoas: number }>;
+  /** Índice do horário de maior movimento em `porHora`. */
+  pico: number;
+}
+
+/**
+ * Movimento simulado de uma unidade, estável para o mesmo id (o id da oferta e o da unidade dão o mesmo resultado).
+ * Ex.: unitDemand("upa-oceania:upa").porHora[0].hora -> "6h"
+ */
+export function unitDemand(unitId: string): UnitDemand {
+  const seed = hash(unitId.split(":")[0]);
+  const base = 12 + (seed % 30);
+  const porHora = DEMAND_HOURS.map((hora, i) => ({
+    hora,
+    pessoas: Math.round(base * CURVE[i] * (0.8 + ((seed >> (i * 3)) % 5) / 10)),
+  }));
+  const max = Math.max(...porHora.map((h) => h.pessoas));
+  return {
+    orientacoes: porHora.reduce((sum, h) => sum + h.pessoas, 0),
+    porHora,
+    pico: porHora.findIndex((h) => h.pessoas === max),
+  };
 }
