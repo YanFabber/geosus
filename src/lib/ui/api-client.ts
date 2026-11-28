@@ -187,11 +187,12 @@ export async function lookupUnits(
   };
   const outcome = await searchOffers(servico, place.bairroId, fetchImpl);
   if (outcome === "mock") return { value: { kind: "ok", units: mockUnits(servico) }, source: "mock" };
-  if (outcome === "none") return { value: { kind: "none" }, source: "api" };
-  const lookup = toUnitsLookup(outcome, ctx);
-  if (lookup.kind === "need_bairro" && origem.tipo === "gps") return { value: { kind: "none" }, source: "api" };
-  const canFallBack = lookup.kind === "none" && servico !== "upa" && servico !== "samu";
-  if (!canFallBack) return { value: lookup, source: "api" };
+  const canFallBack = servico !== "upa" && servico !== "samu";
+  // GPS sem bairro reconhecido não tem como "pedir bairro" de novo: trata como sem oferta e cai na UPA.
+  const lookup: UnitsLookup = outcome === "none" ? { kind: "none" } : toUnitsLookup(outcome, ctx);
+  const noOffer = lookup.kind === "none" || (lookup.kind === "need_bairro" && origem.tipo === "gps");
+  if (!noOffer) return { value: lookup, source: "api" };
+  if (!canFallBack) return { value: { kind: "none" }, source: "api" };
   return { value: await upaFallback(ctx, place.bairroId, fetchImpl), source: "api" };
 }
 
