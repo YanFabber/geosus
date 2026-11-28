@@ -47,12 +47,16 @@ export function medianStayMinutes(stays: readonly UnitStay[]): number | null {
   return minutes.length > 0 ? median(minutes) : null;
 }
 
+/** Nível para uma permanência em minutos. Ex.: levelFromStayMinutes(95) -> "moderado" */
+export function levelFromStayMinutes(minutes: number): Lotacao {
+  if (minutes >= CROWDED_FROM_MIN) return "lotado";
+  return minutes >= MODERATE_FROM_MIN ? "moderado" : "tranquilo";
+}
+
 /** Nível pela permanência mediana; null com menos de MIN_STAYS_TO_PUBLISH permanências válidas. */
 export function levelFromStays(stays: readonly UnitStay[]): Lotacao | null {
   if (validMinutes(stays).length < MIN_STAYS_TO_PUBLISH) return null;
-  const typical = medianStayMinutes(stays) ?? 0;
-  if (typical >= CROWDED_FROM_MIN) return "lotado";
-  return typical >= MODERATE_FROM_MIN ? "moderado" : "tranquilo";
+  return levelFromStayMinutes(medianStayMinutes(stays) ?? 0);
 }
 
 /**
