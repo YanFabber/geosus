@@ -32,3 +32,20 @@ export type QueueReport = ReportInput & {
 export type WriteResult =
   | { outcome: "created" | "replay"; report: QueueReport }
   | { outcome: "conflict" | "rate_limited" };
+
+export type RelatoPublico = Pick<
+  QueueReport,
+  "id" | "ofertaId" | "categoria" | "statusAtendimento" | "tempoNaUnidade" | "criadoEm" | "statusAtualizadoEm"
+> & { apelido: string };
+
+export type AgregadoFila = {
+  estado: "recente" | "historico" | "indisponivel";
+  categoria: Category | null;
+  amostra: number;
+  janela: "ultimos_30_min" | "mesma_faixa_8_semanas";
+  atualizadoEm: string;
+  simulacao: boolean;
+};
+
+export type ConsultaFilaResponse = { agregado: AgregadoFila; relatos: RelatoPublico[] };
+export type MutacaoFilaResponse = ConsultaFilaResponse & { relato: RelatoPublico };

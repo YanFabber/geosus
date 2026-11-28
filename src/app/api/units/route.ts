@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { apiError, queryParams } from "@/lib/api";
 import { findNeighborhood, unitCard, units } from "@/lib/units/catalog";
-import { bairroId, tipoUnidade } from "@/lib/units/types";
+import { bairroId, tipoUnidade, type CatalogoResponse } from "@/lib/units/types";
 
 const query = z.strictObject({
   tipo: tipoUnidade.optional(),
@@ -17,5 +17,5 @@ export function GET(request: Request) {
   const matching = units.filter((unit) =>
     (!tipo || unit.tipo === tipo) && (!bairroId || unit.bairroId === bairroId),
   );
-  return Response.json({ unidades: matching.map(unitCard) });
+  return Response.json({ unidades: matching.map(unitCard) } satisfies CatalogoResponse);
 }

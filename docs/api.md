@@ -74,6 +74,18 @@ Informações relatadas: • … • …
 Classificação sugerida pelo app: urgente (não é diagnóstico)
 ```
 
+## Integração do cliente
+
+A fundação do frontend na master (`0e733b3`) usa o contrato anterior. Para conectar às rotas atuais:
+
+| Operação | Contrato atual |
+|---|---|
+| Destinos sugeridos | Usar `GET /api/units/recommendations` com `servico` e `bairroId` opcional. O navegador mantém o GPS e pode usar `haversineKm` de `src/lib/geo/haversine.ts`. Uma lista vazia com status 200 representa busca sem oferta. |
+| Consulta de movimento | Usar o ID de `unidade.ofertas` em `GET /api/queue?ofertaId=…`. O cartão usa `agregado` para o indicador e `relatos` para o histórico curto do pino. |
+| Publicação e atualização | Enviar o hash do identificador local com uma chave UUID por tentativa, reutilizada em reenvios. Atualizar o mesmo relato com `PATCH` para preservar o voto. |
+
+O cliente pode importar apenas os tipos de resposta de `src/lib/units/types.ts` (`BairrosResponse`, `CatalogoResponse`, `BuscaOfertasResponse`) e `src/lib/queue/types.ts` (`ConsultaFilaResponse`, `MutacaoFilaResponse`) com `import type`. O fluxo de alarme segue direto para 192. Movimento é um dado informativo após a seleção por oferta.
+
 ## Schema Zod da saída da IA (triagem) — Groq strict mode
 Strict mode da Groq (`openai/gpt-oss-120b`) exige **todos os campos `required`** e `additionalProperties: false`; por isso: objeto único, campos ausentes como `null` (não `.optional()`), sem união na raiz. O servidor converte para `TriageResponse` depois.
 ```ts

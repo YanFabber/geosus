@@ -2,7 +2,7 @@ import { z } from "zod";
 import { apiError, queryParams, readJson } from "@/lib/api";
 import { publicReport } from "@/lib/queue/rule";
 import { readQueue, recordQueueReport } from "@/lib/queue/store";
-import { createReport } from "@/lib/queue/types";
+import { createReport, type MutacaoFilaResponse } from "@/lib/queue/types";
 import { findOffer } from "@/lib/units/catalog";
 import { ofertaId } from "@/lib/units/types";
 
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     }
     const now = new Date(Math.max(Date.now(), Date.parse(result.report.criadoEm)));
     const snapshot = await readQueue(result.report.ofertaId, now);
-    return Response.json({ relato: publicReport(result.report), ...snapshot }, {
+    return Response.json({ relato: publicReport(result.report), ...snapshot } satisfies MutacaoFilaResponse, {
       status: result.outcome === "created" ? 201 : 200,
       headers: noCache,
     });

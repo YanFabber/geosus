@@ -1,8 +1,8 @@
-import neighborhoods from "../data/neighborhoods.json";
+import neighborhoodData from "../data/neighborhoods.json";
 import unitData from "../data/units.json";
-import type { Unidade } from "./types";
+import type { Bairro, Unidade, UnidadeMapa } from "./types";
 
-export { neighborhoods };
+export const neighborhoods: Bairro[] = neighborhoodData;
 export const units = unitData as Unidade[];
 
 const neighborhoodsById = new Map(neighborhoods.map((bairro) => [bairro.id, bairro]));
@@ -18,7 +18,7 @@ export function findOffer(id: string) {
   return offersById.get(id);
 }
 
-export function unitCard(unit: Unidade) {
+export function unitCard(unit: Unidade): UnidadeMapa {
   const { pendencia, ...fields } = unit;
   const possuiOfertaVerificada = unit.ofertas.some((offer) => offer.verificadaEm !== null);
   const comoChegarUrl = unit.endereco && possuiOfertaVerificada

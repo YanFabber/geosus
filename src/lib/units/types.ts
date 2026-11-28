@@ -38,3 +38,18 @@ export type Unidade = {
   pendencia: string | null;
   ofertas: Oferta[];
 };
+
+export type Bairro = { id: string; nome: string; lat: number; lng: number };
+export type BairrosResponse = { bairros: Bairro[]; precisao: "aproximada" };
+
+export type UnidadeMapa = Omit<Unidade, "pendencia"> & {
+  dadosPendentes: boolean;
+  comoChegarUrl: string | null;
+};
+export type CatalogoResponse = { unidades: UnidadeMapa[] };
+
+export type BuscaOfertasResponse = {
+  motivo: "ofertas_elegiveis" | "fluxo_alarme" | "bairro_necessario" | "sem_oferta_confirmada";
+  limiteDestaques: 2;
+  candidatos: { unidade: UnidadeMapa; distanciaKm: number | null }[];
+};

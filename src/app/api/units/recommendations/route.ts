@@ -2,7 +2,7 @@ import { z } from "zod";
 import { apiError, queryParams } from "@/lib/api";
 import { findNeighborhood, unitCard, units } from "@/lib/units/catalog";
 import { eligibleOffers } from "@/lib/units/select";
-import { bairroId, servicoBusca } from "@/lib/units/types";
+import { bairroId, servicoBusca, type BuscaOfertasResponse } from "@/lib/units/types";
 
 const query = z.strictObject({ servico: servicoBusca, bairroId: bairroId.optional() });
 
@@ -29,5 +29,5 @@ export function GET(request: Request) {
       unidade: { ...unitCard(unit), ofertas: offers },
       distanciaKm: distance === null ? null : Math.round(distance * 10) / 10,
     })),
-  }, { headers: { "Cache-Control": "no-store" } });
+  } satisfies BuscaOfertasResponse, { headers: { "Cache-Control": "no-store" } });
 }

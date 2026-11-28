@@ -1,5 +1,5 @@
 import { recifeTime } from "../geo/recife";
-import type { Category, QueueReport } from "./types";
+import type { AgregadoFila, Category, ConsultaFilaResponse, QueueReport, RelatoPublico } from "./types";
 
 export const recentWindowMs = 30 * 60 * 1000;
 // Include the entire two-hour slot on the earliest matching day.
@@ -14,7 +14,7 @@ function majority(reports: QueueReport[]): Category | null {
   return null;
 }
 
-export function publicReport(report: QueueReport) {
+export function publicReport(report: QueueReport): RelatoPublico {
   return {
     id: report.id,
     ofertaId: report.ofertaId,
@@ -27,7 +27,7 @@ export function publicReport(report: QueueReport) {
   };
 }
 
-export function queueSnapshot(reports: QueueReport[], now: Date, simulacao: boolean) {
+export function queueSnapshot(reports: QueueReport[], now: Date, simulacao: boolean): ConsultaFilaResponse {
   const nowMs = now.getTime();
   const recent = reports.filter(({ criadoEm }) => {
     const age = nowMs - Date.parse(criadoEm);
@@ -35,10 +35,10 @@ export function queueSnapshot(reports: QueueReport[], now: Date, simulacao: bool
   });
 
   const latest = recent.toSorted((a, b) => b.criadoEm.localeCompare(a.criadoEm) || a.id.localeCompare(b.id));
-  let estado: "recente" | "historico" | "indisponivel" = "indisponivel";
+  let estado: AgregadoFila["estado"] = "indisponivel";
   let categoria: Category | null = null;
   let amostra = recent.length;
-  let janela: "ultimos_30_min" | "mesma_faixa_8_semanas" = "ultimos_30_min";
+  let janela: AgregadoFila["janela"] = "ultimos_30_min";
 
   if (recent.length >= 4) {
     categoria = majority(recent);
